@@ -1,0 +1,20 @@
+[project]
+name = "mn-orchastrator"
+version = "0.1.0"
+description = "Synapse orchestrator for composing MirrorNeuron agents and skills into blueprint plans."
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+    { name = "MirrorNeuron" }
+]
+dependencies = []
+
+[project.scripts]
+mn-orchastrator = "mn_orchastrator.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
