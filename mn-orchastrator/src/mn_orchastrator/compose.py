@@ -19,7 +19,39 @@ from .text import keyword_overlap, slugify, tokenize
 DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
     "finance": ("finance", "portfolio", "credit", "claim", "market", "liquidity", "property", "investment"),
     "science": ("science", "experiment", "lab", "climate", "traffic", "drug", "outbreak", "ecosystem"),
-    "security": ("security", "risk", "sandbox", "compliance", "audit", "governance", "safety", "policy"),
+    "security": (
+        "security",
+        "risk",
+        "sandbox",
+        "compliance",
+        "audit",
+        "governance",
+        "safety",
+        "policy",
+        "network",
+        "spamware",
+        "spyware",
+        "malware",
+        "hack",
+        "hacker",
+        "intrusion",
+        "suspicious",
+        "alarm",
+        "alert",
+        "firewall",
+        "packet",
+        "dns",
+        "phishing",
+        "suspect",
+        "suspected",
+        "behavior",
+        "behaviour",
+        "cyber",
+        "authentication",
+        "activity",
+        "rmf",
+        "evidence",
+    ),
     "engineering": ("code", "developer", "runtime", "sdk", "pipeline", "telemetry", "workflow", "agent"),
     "business": ("business", "customer", "ticket", "vendor", "revenue", "support", "sales", "supply", "capacity", "pricing"),
 }
@@ -69,9 +101,10 @@ def recommend_blueprints(
     scored: list[tuple[int, str, BlueprintReference]] = []
     for blueprint in loaded.blueprints:
         score = keyword_overlap(query, " ".join([blueprint.blueprint_id, blueprint.category, blueprint.description]))
-        if blueprint.category == normalized.domain:
+        score += _domain_reference_score(normalized.domain, blueprint)
+        if blueprint.category.lower() == normalized.domain:
             score += 5
-        if normalized.domain in blueprint.blueprint_id:
+        if normalized.domain in blueprint.blueprint_id.lower():
             score += 3
         if score > 0:
             scored.append((score, blueprint.blueprint_id, blueprint))
@@ -89,10 +122,14 @@ def compose_blueprint(
 
     normalized = _coerce_brief(brief)
     loaded = catalog or load_catalog(workspace_root)
-    references = recommend_blueprints(normalized, workspace_root=workspace_root, catalog=loaded)
+    blueprint_id = _blueprint_id(normalized)
+    references = tuple(
+        reference
+        for reference in recommend_blueprints(normalized, workspace_root=workspace_root, catalog=loaded)
+        if reference.blueprint_id != blueprint_id
+    )
     agents = _select_agents(normalized, loaded, references)
     skills = _select_skills(normalized, loaded)
-    blueprint_id = _blueprint_id(normalized)
     stages = _build_stages(normalized, agents, skills)
     selected_agent_ids = tuple(selection.template_id for selection in agents)
     selected_skill_ids = tuple(selection.skill_id for selection in skills)
@@ -144,12 +181,35 @@ def _title_from_text(text: str) -> str:
 
 def _infer_domain(text: str) -> str:
     tokens = tokenize(text)
+    if "network" in tokens and ("traffic" in tokens or tokens.intersection({"alarm", "alert", "hack", "malware", "spamware", "spyware"})):
+        return "security"
     scored = {
         domain: len(tokens.intersection(words))
         for domain, words in DOMAIN_KEYWORDS.items()
     }
     domain, score = max(scored.items(), key=lambda item: item[1])
     return domain if score else "general"
+
+
+def _domain_reference_score(domain: str, blueprint: BlueprintReference) -> int:
+    if domain not in DOMAIN_KEYWORDS:
+        return 0
+    blueprint_text = " ".join([blueprint.blueprint_id, blueprint.category, blueprint.description])
+    tokens = tokenize(blueprint_text)
+    score = min(8, len(tokens.intersection(DOMAIN_KEYWORDS[domain])) * 2)
+    if domain == "security":
+        blueprint_id = blueprint.blueprint_id.lower()
+        if "secuirty" in blueprint_id:
+            score += 8
+        if tokens.intersection({"cyber", "suspicious", "authentication", "rmf", "evidence"}):
+            score += 6
+        if tokens.intersection({"telemetry", "stream", "monitor", "monitoring", "live"}):
+            score += 3
+        if tokens.intersection({"detect", "escalate", "observation", "observations", "streams"}):
+            score += 4
+        if blueprint.category.lower() == "science" and not tokens.intersection({"traffic", "telemetry", "stream", "streams"}):
+            score -= 4
+    return score
 
 
 def _infer_outputs(text: str) -> tuple[str, ...]:
@@ -216,11 +276,11 @@ def _select_agents(
         ("mn-agents.control_output_fanout", "Write and fan out final artifacts after local run-store output."),
     ]
 
-    if any(word in query for word in ("stream", "live", "webhook", "socket", "watch", "ticket", "email")):
+    if any(word in query for word in ("stream", "live", "webhook", "socket", "watch", "monitor", "monitoring", "network", "traffic", "ticket", "email")):
         wanted.append(("mn-agents.control_input_listener", "Receive external, connector-backed, or streaming inputs."))
         wanted.append(("mn-agents.data_observer", "Normalize incoming observations before decision stages."))
 
-    if any(word in query for word in ("approval", "compliance", "regulated", "risk", "safety", "governance")):
+    if any(word in query for word in ("approval", "compliance", "regulated", "risk", "safety", "governance", "hack", "malware", "spamware", "spyware", "intrusion")):
         wanted.append(("mn-agents.control_approval_gate", "Gate sensitive recommendations before action."))
 
     if any(word in query for word in ("retry", "robust", "production", "failure", "resilience")):
@@ -272,7 +332,7 @@ def _select_skills(brief: ProblemBrief, catalog: Catalog) -> tuple[SkillSelectio
         (("fake", "synthetic", "simulate", "mock"), "generate_fake_data_skill", "Create deterministic mock data for demos and tests."),
         (("websocket", "socket", "stream"), "websocket_stream_skill", "Represent declarative WebSocket stream inputs or outputs."),
         (("slack",), "slack_communicate_skill", "Prepare Slack output integration metadata."),
-        (("email",), "email_delivery_skill", "Prepare dry-run/live email delivery helpers."),
+        (("email", "alarm", "alert"), "email_delivery_skill", "Prepare dry-run/live alert delivery helpers."),
     )
     for words, skill_id, reason in skill_rules:
         if any(word in query for word in words):

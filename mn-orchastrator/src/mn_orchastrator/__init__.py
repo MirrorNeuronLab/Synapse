@@ -14,6 +14,7 @@ from .models import (
     WorkflowStage,
 )
 from .render import plan_to_markdown
+from .scaffold import scaffold_blueprint
 from .validate import validate_blueprint_plan
 
 __all__ = [
@@ -32,6 +33,7 @@ __all__ = [
     "compose_blueprint",
     "load_catalog",
     "plan_to_markdown",
+    "scaffold_blueprint",
     "recommend_blueprints",
     "validate_blueprint_plan",
 ]

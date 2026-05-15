@@ -85,11 +85,11 @@ def create_server() -> Any:
 
     mcp = FastMCP("mn-orchastrator")
 
-    @mcp.tool()
+    @mcp.tool(name="analyze_problem")
     def analyze_problem_mcp(request: str) -> dict[str, Any]:
         return analyze_problem_tool(request)
 
-    @mcp.tool()
+    @mcp.tool(name="recommend_blueprint")
     def recommend_blueprint_mcp(
         problem: str,
         limit: int = 3,
@@ -97,11 +97,11 @@ def create_server() -> Any:
     ) -> dict[str, Any]:
         return recommend_blueprint_tool(problem, limit=limit, workspace_root=workspace_root)
 
-    @mcp.tool()
+    @mcp.tool(name="compose_blueprint")
     def compose_blueprint_mcp(problem: str, workspace_root: str | None = None) -> dict[str, Any]:
         return compose_blueprint_tool(problem, workspace_root=workspace_root)
 
-    @mcp.tool()
+    @mcp.tool(name="validate_blueprint_plan")
     def validate_blueprint_plan_mcp(plan: dict[str, Any], workspace_root: str | None = None) -> dict[str, Any]:
         return validate_blueprint_plan_tool(plan, workspace_root=workspace_root)
 

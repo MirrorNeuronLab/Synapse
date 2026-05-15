@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import importlib.util
 import json
 import tempfile
 import unittest
@@ -14,6 +15,7 @@ from mn_orchastrator import (
     load_catalog,
     plan_to_markdown,
     recommend_blueprints,
+    scaffold_blueprint,
     validate_blueprint_plan,
 )
 from mn_orchastrator.cli import main as cli_main
@@ -52,6 +54,24 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(plan.category, "business")
         self.assertGreaterEqual(len(plan.reference_blueprints), 1)
         self.assertGreaterEqual(len(plan.workflow_stages), 1)
+        self.assertTrue(validation.valid, validation.errors)
+
+    def test_compose_network_security_monitoring_problem(self) -> None:
+        plan = compose_blueprint(
+            "Monitoring the network traffic and alarm me about suspected spamware or hack behavior.",
+            workspace_root=WORKSPACE_ROOT,
+        )
+        validation = validate_blueprint_plan(plan, workspace_root=WORKSPACE_ROOT)
+        selected_agents = {agent.template_id for agent in plan.selected_agents}
+        selected_skills = {skill.skill_id for skill in plan.selected_skills}
+
+        self.assertEqual(plan.category, "security")
+        self.assertTrue(plan.blueprint_id.startswith("security_"))
+        self.assertIn("secuirty_rmf_user_activity", plan.reference_blueprints)
+        self.assertIn("mn-agents.control_input_listener", selected_agents)
+        self.assertIn("mn-agents.data_observer", selected_agents)
+        self.assertIn("mn-agents.control_approval_gate", selected_agents)
+        self.assertIn("email_delivery_skill", selected_skills)
         self.assertTrue(validation.valid, validation.errors)
 
     def test_plan_round_trips_through_dict_and_markdown(self) -> None:
@@ -201,6 +221,63 @@ class OrchestratorTests(unittest.TestCase):
         self.assertIn("mn-agents.data_test_agent", catalog.agents_by_id)
         self.assertIn("test_skill", catalog.skills_by_id)
         self.assertIn("general_test_blueprint", catalog.blueprints_by_id)
+
+    def test_scaffold_creates_runnable_blueprint_folder(self) -> None:
+        plan = compose_blueprint(
+            "Monitoring the network traffic and alarm me about suspected spamware or hack behavior.",
+            workspace_root=WORKSPACE_ROOT,
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            result = scaffold_blueprint(
+                plan,
+                workspace_root=WORKSPACE_ROOT,
+                output_root=temp_dir,
+            )
+            blueprint_dir = Path(result["blueprint_dir"])
+            manifest = json.loads((blueprint_dir / "manifest.json").read_text())
+
+            self.assertEqual(manifest["metadata"]["blueprint_id"], plan.blueprint_id)
+            self.assertTrue((blueprint_dir / "config" / "default.json").exists())
+            self.assertTrue((blueprint_dir / "payloads" / "network_monitor" / "scripts" / "run_blueprint.py").exists())
+            self.assertTrue((blueprint_dir / "inputs" / "sample_network_events.jsonl").exists())
+
+            runner_path = blueprint_dir / "payloads" / "network_monitor" / "scripts" / "run_blueprint.py"
+            spec = importlib.util.spec_from_file_location("generated_network_runner_test", runner_path)
+            self.assertIsNotNone(spec)
+            self.assertIsNotNone(spec.loader)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            run_result = module.run_blueprint(
+                events_path=blueprint_dir / "inputs" / "sample_network_events.jsonl",
+                config_path=blueprint_dir / "config" / "default.json",
+                runs_root=Path(temp_dir) / "runs",
+                run_id="test-run",
+            )
+
+            self.assertEqual(run_result["alarm"]["alarm_status"], "ALARM")
+            self.assertTrue(Path(run_result["artifacts"]["final_artifact"]).exists())
+
+    def test_cli_scaffold_writes_blueprint_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                exit_code = cli_main(
+                    [
+                        "scaffold",
+                        "Monitoring the network traffic and alarm me about suspected spamware or hack behavior.",
+                        "--workspace-root",
+                        str(WORKSPACE_ROOT),
+                        "--output-root",
+                        temp_dir,
+                    ]
+                )
+
+            payload = json.loads(stdout.getvalue())
+            blueprint_dir = Path(payload["blueprint_dir"])
+
+        self.assertEqual(exit_code, 0)
+        self.assertTrue(payload["validation"]["valid"], payload["validation"]["errors"])
+        self.assertEqual(blueprint_dir.name, "security_monitoring_the_network_traffic_and_alarm_me_about_suspected_spamware")
 
 
 if __name__ == "__main__":
