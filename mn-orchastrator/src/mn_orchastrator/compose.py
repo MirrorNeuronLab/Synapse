@@ -314,25 +314,25 @@ def _select_skills(brief: ProblemBrief, catalog: Catalog) -> tuple[SkillSelectio
     existing = catalog.skills_by_id
     query = _brief_search_text(brief).lower()
     wanted: list[tuple[str, str]] = [
-        ("blueprint_support_skill", "Use standard blueprint config, run-store, and artifact helpers."),
+        ("blueprint-support-skill", "Use standard blueprint config, run-store, and artifact helpers."),
     ]
     skill_rules: tuple[tuple[tuple[str, ...], str, str], ...] = (
-        (("code", "script", "generate", "developer"), "code_generation_skill", "Draft code/script specs and safe Python skeletons."),
-        (("plan", "roadmap", "implementation"), "implementation_plan_skill", "Structure milestones, dependencies, and risks."),
-        (("process", "workflow", "flow"), "process_map_skill", "Describe workflow stages and handoffs."),
-        (("web", "url", "site", "research"), "web_fetch_skill", "Fetch and normalize web source material."),
-        (("pdf",), "pdf_extract_skill", "Extract PDF text for input normalization."),
-        (("document", "docx", "file"), "document_reading_skill", "Read and normalize document inputs."),
-        (("meeting", "transcript"), "meeting_summary_skill", "Parse meeting notes and action items."),
-        (("spreadsheet", "csv", "table"), "spreadsheet_analysis_skill", "Profile tabular data and summarize numeric fields."),
-        (("vendor", "rfp"), "vendor_comparison_skill", "Score and compare vendors."),
-        (("market", "competitor"), "market_research_skill", "Synthesize market research inputs."),
-        (("report", "client"), "client_report_skill", "Render customer-facing report artifacts."),
-        (("llm", "recommend", "triage", "decide", "analyze"), "litellm_communicate_skill", "Call LLM-compatible providers through named config."),
-        (("fake", "synthetic", "simulate", "mock"), "generate_fake_data_skill", "Create deterministic mock data for demos and tests."),
-        (("websocket", "socket", "stream"), "websocket_stream_skill", "Represent declarative WebSocket stream inputs or outputs."),
-        (("slack",), "slack_communicate_skill", "Prepare Slack output integration metadata."),
-        (("email", "alarm", "alert"), "email_delivery_skill", "Prepare dry-run/live alert delivery helpers."),
+        (("code", "script", "generate", "developer"), "code-generation-skill", "Draft code/script specs and safe Python skeletons."),
+        (("plan", "roadmap", "implementation"), "implementation-plan-skill", "Structure milestones, dependencies, and risks."),
+        (("process", "workflow", "flow"), "process-map-skill", "Describe workflow stages and handoffs."),
+        (("web", "url", "site", "research"), "web-fetch-skill", "Fetch and normalize web source material."),
+        (("pdf",), "pdf-extract-skill", "Extract PDF text for input normalization."),
+        (("document", "docx", "file"), "document-reading-skill", "Read and normalize document inputs."),
+        (("meeting", "transcript"), "meeting-summary-skill", "Parse meeting notes and action items."),
+        (("spreadsheet", "csv", "table"), "spreadsheet-analysis-skill", "Profile tabular data and summarize numeric fields."),
+        (("vendor", "rfp"), "vendor-comparison-skill", "Score and compare vendors."),
+        (("market", "competitor"), "market-research-skill", "Synthesize market research inputs."),
+        (("report", "client"), "client-report-skill", "Render customer-facing report artifacts."),
+        (("llm", "recommend", "triage", "decide", "analyze"), "litellm-communicate-skill", "Call LLM-compatible providers through named config."),
+        (("fake", "synthetic", "simulate", "mock"), "generate-fake-data-skill", "Create deterministic mock data for demos and tests."),
+        (("websocket", "socket", "stream"), "websocket-stream-skill", "Represent declarative WebSocket stream inputs or outputs."),
+        (("slack",), "slack-communicate-skill", "Prepare Slack output integration metadata."),
+        (("email", "alarm", "alert"), "email-delivery-skill", "Prepare dry-run/live alert delivery helpers."),
     )
     for words, skill_id, reason in skill_rules:
         if any(word in query for word in words):
@@ -386,7 +386,7 @@ def _build_stages(
         WorkflowStage(
             name="reference_match",
             agent_template="mn-agents.data_python_executor",
-            skills=("blueprint_support_skill",),
+            skills=("blueprint-support-skill",),
             description="Compare the brief against existing blueprint patterns and catalog metadata.",
             emits=("reference_blueprints",),
         ),
@@ -400,7 +400,7 @@ def _build_stages(
         WorkflowStage(
             name="validate",
             agent_template="mn-agents.data_python_executor",
-            skills=("blueprint_support_skill",),
+            skills=("blueprint-support-skill",),
             description="Check catalog references, safety boundaries, and scaffold readiness.",
             emits=("validation_report", "final_artifact"),
         ),
@@ -426,9 +426,9 @@ def _config_surface(agent_ids: tuple[str, ...], skill_ids: tuple[str, ...]) -> t
     ]
     if any(agent_id.startswith("mn-agents.data_llm") for agent_id in agent_ids):
         surface.append("llm_config")
-    if "litellm_communicate_skill" in skill_ids:
+    if "litellm-communicate-skill" in skill_ids:
         surface.append("llm.provider_config_name")
-    if "web_fetch_skill" in skill_ids:
+    if "web-fetch-skill" in skill_ids:
         surface.append("inputs.allowed_urls")
     return tuple(surface)
 

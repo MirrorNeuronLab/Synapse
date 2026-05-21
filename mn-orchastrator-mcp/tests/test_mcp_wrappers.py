@@ -57,7 +57,7 @@ class McpWrapperTests(unittest.TestCase):
 
         self.assertTrue(plan["validation"]["valid"], plan["validation"]["errors"])
         self.assertIn("mn-agents.data_sandboxed_codegen", selected_agents)
-        self.assertIn("code_generation_skill", selected_skills)
+        self.assertIn("code-generation-skill", selected_skills)
         self.assertTrue(any("sandbox" in boundary.lower() for boundary in plan["boundaries"]))
 
     def test_create_server_reports_missing_optional_mcp_sdk(self) -> None:

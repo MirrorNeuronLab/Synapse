@@ -300,7 +300,7 @@ def _config(plan: CompositionPlan) -> dict[str, Any]:
         "output_skills": {
             "email_alarm": {
                 "enabled": False,
-                "skill": "email_delivery_skill",
+                "skill": "email-delivery-skill",
                 "mode": "dry_run",
                 "description": "Enable only after configuring approved recipient and delivery credentials.",
             }

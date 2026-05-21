@@ -29,7 +29,7 @@ class OrchestratorTests(unittest.TestCase):
         catalog = load_catalog(WORKSPACE_ROOT)
 
         self.assertIn("mn-agents.data_python_executor", catalog.agents_by_id)
-        self.assertIn("blueprint_support_skill", catalog.skills_by_id)
+        self.assertIn("blueprint-support-skill", catalog.skills_by_id)
         self.assertIn("general_sandboxed_llm_codegen_review_loop", catalog.blueprints_by_id)
 
     def test_compose_code_problem_adds_sandbox_boundary(self) -> None:
@@ -71,7 +71,7 @@ class OrchestratorTests(unittest.TestCase):
         self.assertIn("mn-agents.control_input_listener", selected_agents)
         self.assertIn("mn-agents.data_observer", selected_agents)
         self.assertIn("mn-agents.control_approval_gate", selected_agents)
-        self.assertIn("email_delivery_skill", selected_skills)
+        self.assertIn("email-delivery-skill", selected_skills)
         self.assertTrue(validation.valid, validation.errors)
 
     def test_plan_round_trips_through_dict_and_markdown(self) -> None:
