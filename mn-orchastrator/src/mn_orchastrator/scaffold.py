@@ -88,7 +88,6 @@ def _manifest(plan: CompositionPlan) -> dict[str, Any]:
         "manifest_version": "1.0",
         "name": plan.title,
         "description": plan.problem_summary,
-        "daemon": False,
         "graph_id": f"{plan.blueprint_id}_v1",
         "job_name": plan.blueprint_id.replace("_", "-"),
         "entrypoints": ["ingress"],
