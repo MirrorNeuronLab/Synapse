@@ -14,6 +14,12 @@ It should become a planning and scaffold-generation layer that combines:
 
 The current first step is documentation only. Do not assume a Python package, CLI, MCP server, or generated blueprint scaffold already exists unless those files are present in the repo.
 
+## Issue Fixing Policy
+
+- Unless the user explicitly asks for a temporary workaround, fix the root cause in the intended layer or contract.
+- Avoid adding fallback paths, compatibility shims, feature flags, or temp solutions that mask a broken primary path.
+- If fallback behavior is already product-specified, keep it narrow, documented, and tested; do not use it to avoid fixing the primary path.
+
 ## Product Intent
 
 Treat Synapse as self-organizing blueprint construction software.
