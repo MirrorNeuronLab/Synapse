@@ -47,7 +47,11 @@ class Catalog:
 
     @property
     def skills_by_id(self) -> dict[str, SkillPackage]:
-        return {skill.skill_id: skill for skill in self.skills}
+        skills: dict[str, SkillPackage] = {}
+        for skill in self.skills:
+            skills[skill.skill_id] = skill
+            skills.setdefault(skill.skill_id.replace("-", "_"), skill)
+        return skills
 
     @property
     def blueprints_by_id(self) -> dict[str, BlueprintReference]:
@@ -131,7 +135,7 @@ def load_skill_packages(skills_dir: str | Path) -> list[SkillPackage]:
         package_name = str(project.get("name") or pyproject.parent.name)
         skills.append(
             SkillPackage(
-                skill_id=pyproject.parent.name,
+                skill_id=_skill_id_from_package_name(package_name, pyproject.parent.name),
                 package_name=package_name,
                 description=str(project.get("description") or ""),
                 path=pyproject.parent,
@@ -189,6 +193,14 @@ def _category_from_id(blueprint_id: str) -> str:
     if "_" in blueprint_id:
         return blueprint_id.split("_", 1)[0]
     return "general"
+
+
+def _skill_id_from_package_name(package_name: str, fallback: str) -> str:
+    if package_name.startswith("mirrorneuron-"):
+        return package_name.removeprefix("mirrorneuron-")
+    if package_name:
+        return package_name
+    return fallback.replace("_", "-")
 
 
 def _read_json(path: Path) -> dict[str, Any]:
