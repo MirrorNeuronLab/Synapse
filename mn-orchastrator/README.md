@@ -9,7 +9,7 @@ The distribution name intentionally follows the requested spelling: `mn-orchastr
 ## Quick Start
 
 ```bash
-PYTHONPATH=src python3 -m mn_orchastrator.cli compose \
+PYTHONPATH=src .venv/bin/python -m mn_orchastrator.cli compose \
   "Build a support triage workflow that reads tickets, ranks escalation risk, and writes a report." \
   --workspace-root ../..
 ```

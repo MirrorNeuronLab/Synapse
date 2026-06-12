@@ -43,7 +43,7 @@ def scaffold_blueprint(
         "config": str(blueprint_dir / "config" / "default.json"),
         "runner": str(blueprint_dir / "payloads" / "network_monitor" / "scripts" / "run_blueprint.py"),
         "quick_test": (
-            "python3 payloads/network_monitor/scripts/run_blueprint.py "
+            "python3.11 payloads/network_monitor/scripts/run_blueprint.py "
             "--events inputs/sample_network_events.jsonl --runs-root /tmp/mirror-neuron-runs"
         ),
         "validation": validation.to_dict(),
@@ -147,7 +147,7 @@ def _manifest(plan: CompositionPlan) -> dict[str, Any]:
             },
             "quick_test": {
                 "enabled": True,
-                "command": "python3 payloads/network_monitor/scripts/run_blueprint.py --events inputs/sample_network_events.jsonl --runs-root /tmp/mirror-neuron-runs",
+                "command": "python3.11 payloads/network_monitor/scripts/run_blueprint.py --events inputs/sample_network_events.jsonl --runs-root /tmp/mirror-neuron-runs",
             },
             "runtime_features": [
                 "network event normalization",
@@ -200,7 +200,7 @@ def _manifest(plan: CompositionPlan) -> dict[str, Any]:
                     "output_message_type": "security_alarm",
                 },
                 "config": {
-                    "command": ["python3", "scripts/run_blueprint.py"],
+                    "command": ["python3.11", "scripts/run_blueprint.py"],
                     "upload_path": "network_monitor",
                     "upload_as": "network_monitor",
                     "workdir": "/sandbox/job/network_monitor",
@@ -338,7 +338,7 @@ This generated blueprint monitors network events, scores suspicious spamware/mal
 
 ```bash
 cd mn-blueprints/{plan.blueprint_id}
-python3 payloads/network_monitor/scripts/run_blueprint.py \\
+python3.11 payloads/network_monitor/scripts/run_blueprint.py \\
   --events inputs/sample_network_events.jsonl \\
   --runs-root /tmp/mirror-neuron-runs
 ```
@@ -417,7 +417,7 @@ SAMPLE_EVENTS = """\
 """
 
 
-RUNNER_SOURCE = r'''#!/usr/bin/env python3
+RUNNER_SOURCE = r'''#!/usr/bin/env python3.11
 from __future__ import annotations
 
 import argparse

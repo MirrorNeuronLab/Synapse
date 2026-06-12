@@ -10,7 +10,7 @@ Try the offline orchestrator:
 
 ```bash
 cd mn-orchastrator
-PYTHONPATH=src python3 -m mn_orchastrator.cli compose \
+PYTHONPATH=src .venv/bin/python -m mn_orchastrator.cli compose \
   "Build a support triage workflow that ranks escalation risk and writes a report." \
   --workspace-root ../..
 ```
@@ -18,7 +18,7 @@ PYTHONPATH=src python3 -m mn_orchastrator.cli compose \
 Run package tests from each Python package folder:
 
 ```bash
-python3 -m pytest -q
+.venv/bin/python -m pytest -q
 ```
 
 ## Details
