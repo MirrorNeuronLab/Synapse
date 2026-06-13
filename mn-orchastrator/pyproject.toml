@@ -2,6 +2,7 @@
 name = "mn-orchastrator"
 version = "0.1.0"
 description = "Synapse orchestrator for composing MirrorNeuron agents and skills into blueprint plans."
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [

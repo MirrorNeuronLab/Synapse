@@ -2,6 +2,7 @@
 name = "mn-orchastrator-mcp"
 version = "0.1.0"
 description = "MCP server wrapper for the Synapse mn-orchastrator package."
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [
