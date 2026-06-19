@@ -1,6 +1,6 @@
 [project]
 name = "mn-orchastrator-mcp"
-version = "1.2.5"
+version = "1.2.6"
 description = "MCP server wrapper for the Synapse mn-orchastrator package."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -9,7 +9,7 @@ authors = [
     { name = "MirrorNeuron" }
 ]
 dependencies = [
-    "mn-orchastrator>=0.1.0",
+    "mn-orchastrator>=1.2.6",
 ]
 
 [project.optional-dependencies]
