@@ -1,6 +1,6 @@
 [project]
 name = "mn-orchastrator-mcp"
-version = "0.1.0"
+version = "1.2.5"
 description = "MCP server wrapper for the Synapse mn-orchastrator package."
 readme = "README.md"
 requires-python = ">=3.11"
