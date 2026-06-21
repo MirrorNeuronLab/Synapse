@@ -1,6 +1,6 @@
 [project]
 name = "mn-orchastrator"
-version = "1.2.7"
+version = "1.2.8"
 description = "Synapse orchestrator for composing MirrorNeuron agents and skills into blueprint plans."
 readme = "README.md"
 requires-python = ">=3.11"
