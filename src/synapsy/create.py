@@ -282,6 +282,15 @@ def reference_plan(
         package_path(root, relative)
         if relative not in reserved:
             assets[relative] = read_text(file)
+    sandbox_notes = [
+        paragraph
+        for document in ("SPEC.md", "README.md", "SAFETY.md")
+        for paragraph in assets.get(document, "").split("\n\n")
+        if not paragraph.lstrip().startswith("#")
+        and re.search(
+            r"\b(sandbox|isolation|openshell|docker|container)\b", paragraph, re.IGNORECASE
+        )
+    ]
     return BlueprintPlan(
         id=identifier or manifest["id"],
         name=name or manifest["name"],
@@ -296,12 +305,20 @@ def reference_plan(
         references=[manifest["id"]],
         extensions=extensions,
         files=assets,
+        sandbox="\n\n".join(sandbox_notes),
         **docs,
     )
 
 
 def assemble(plan: BlueprintPlan, root: Path) -> None:
     """Only writes a new private staging directory; never runs proposed code."""
+    if (
+        any(path.startswith("payloads/") and path.endswith((".py", ".sh")) for path in plan.files)
+        and not plan.sandbox.strip()
+    ):
+        raise SynapsyError(
+            "Executable payloads require an explicit sandbox note in the composition plan"
+        )
     documents = {}
     manifest = {
         "$schema": SCHEMA_ROOT + "manifest.schema.json",
@@ -477,6 +494,7 @@ def create_blueprint(
                     "plan_hash": fingerprint(plan.model_dump()),
                     "catalog_hash": catalog.fingerprint,
                     "schema_source": schemas.source,
+                    "schema_hash": schemas.fingerprint,
                     "references": plan.references,
                 }
             ),

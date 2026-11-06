@@ -1,7 +1,7 @@
 {
   "files": {
     "authoring.json": "2d2e8a89f1d8505d0c0198744ad11a5e0fbd13ddc02a62af4d7a64a1889db659",
-    "catalog.json": "fec1ebb4a45ef9569a3adfb75aa1cf4d8edda0076ddad64b86ba4a562bb8fe38",
+    "catalog.json": "0688de4aed1305db7469477341e04f1edcec09490fc785cbf520f1e33739d832",
     "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
     "schemas/dependencies.schema.json": "ceb2f485e35f5aefba3f73ed969b7eca07ea15dc976bdb94f9c079b1f99230c9",
     "schemas/execution.schema.json": "2058fcf21c88c4a107fd572bb2f0507a510339e8d5169977be147f5a994bed14",
@@ -28,7 +28,7 @@
   "note": "A versioned authoring reference, not proof of installed runtime capabilities. Configured sources replace their bundled catalogs.",
   "sources": {
     "mn-agents": "319c91910a93613aa9e11fc264879a3cb3b207b7",
-    "mn-python-sdk": "a925431227892d8dbfdfe42baa0bfd48c45b8a43",
+    "mn-python-sdk": "bb44e560b7a8782e9911506b85dd7a70d91f13a9",
     "mn-skills": "60f2213a851523490712ead13ce368e34f2ec8a4"
   }
 }

@@ -1,36 +1,246 @@
-# Synapse
+# Synapsy
 
-Synapse is the blueprint-composition layer for MirrorNeuron. It studies a
-problem brief, selects reusable agents and skills, compares against existing
-blueprints, and produces an inspectable composition plan.
+`synapsy` is a standalone Python CLI and pip package for
+composing and deeply verifying canonical MirrorNeuron format-v1 blueprints.
+It reads runtime contracts and catalogs; it does not modify or schedule the runtime.
 
-## Quick Start
+The CLI uses [Typer](https://typer.tiangolo.com/) for typed commands, help and shell
+completion, with [Rich](https://rich.readthedocs.io/en/latest/) for progress, tables,
+findings and file trees. JSON and Markdown reports work in CI.
 
-Try the offline orchestrator:
+## Install
 
-```bash
-cd mn-orchastrator
-PYTHONPATH=src .venv/bin/python -m mn_orchastrator.cli compose \
-  "Build a support triage workflow that ranks escalation risk and writes a report." \
-  --workspace-root ../..
+Python 3.12 or newer:
+
+```sh
+python -m pip install .
+synapsy --help
 ```
 
-Run package tests from each Python package folder:
+For native provider routing through [LiteLLM](https://docs.litellm.ai/docs/):
 
-```bash
-.venv/bin/python -m pytest -q
+```sh
+python -m pip install '.[llm]'
 ```
 
-## Details
+OpenAI-compatible endpoints, including the supplied OpenRouter and remote
+Nemotron fixture formats, work with the base installation. The optional LiteLLM
+adapter supports its native providers. Provider/model availability is determined
+by your configuration and installed adapter. Tests do not need live providers.
 
-- [MirrorNeuron Component Guide](../mn-docs/component-guide.md#synapse)
-- [Synapse specification](SPEC.md)
-- [Orchestrator README](mn-orchastrator/README.md)
-- [MCP wrapper README](mn-orchastrator-mcp/README.md)
+The wheel includes schemas, public authoring contracts and a versioned reference
+catalog. No sibling checkout is required. Runtime SDK installation is separate;
+the optional `sdk` extra requires access to your MirrorNeuron package index.
 
-## Notes
+## Create
 
-- The package names intentionally use the requested spelling
-  `mn-orchastrator` and `mn-orchastrator-mcp`.
-- Current implementation is deterministic and offline. It does not run
-  MirrorNeuron workflows or call LLM providers.
+Use the provider-shaped JSON from `mn-system-tests/tests/fixtures/models/`:
+
+```sh
+synapsy create \
+  'Review incident evidence, identify gaps, and publish a structured report' \
+  --model-config ../mn-system-tests/tests/fixtures/models/nemotron-3.5-super-vl-remote.json \
+  --workspace .. \
+  --id incident_review \
+  --name 'Incident Review' \
+  --tagline 'Assess incident evidence and identify gaps' \
+  -o ./incident_review
+```
+
+Set the environment variable named by `provider.options.apiKeyEnv` before use.
+Authoring connection settings and credentials are not copied into the blueprint.
+The authoring model and the blueprint's runtime model settings are separate.
+
+The model proposes a typed plan using catalog metadata, relevant references, SDK
+schemas and public Python APIs. Synapsy assembles documents deterministically,
+verifies the complete staging folder, then publishes it. Invalid responses receive
+bounded validation-driven repairs (`--attempts`, default 2, maximum 5). Transport
+errors fail without automatic retries. Failed model calls never become mock plans.
+
+For plan review before file generation:
+
+```sh
+synapsy create 'Assess supplied evidence' \
+  --model-config ./models.json --plan-only -o ./review.plan.json
+synapsy create --plan ./review.plan.json -o ./review
+```
+
+Other explicit creation sources:
+
+```sh
+# Deterministic authoring of the assessment/publication recipe.
+synapsy create 'Assess supplied evidence' --offline -o ./assessment
+
+# Preserve a selected text-based reference's implementation and role paths.
+synapsy create --template /path/to/reference --id review_copy -o ./review_copy
+```
+
+`--offline` means no model call during authoring. Its assessment block still needs
+an operator-configured runtime model. This is a supported assessment workflow,
+not an implementation of arbitrary software described in a brief. Use model
+composition or a concrete plan for other workflow shapes.
+
+The output parent must exist. Existing output paths are never overwritten. The
+accepted plan, verification report and provenance are recorded under `.synapsy/`.
+Review generated domain code and run its behavior tests before live use.
+
+## Verify
+
+```sh
+synapsy verify ./incident_review --workspace ..
+synapsy verify ./incident_review --strict --format json --report ./verification.json
+synapsy verify ./incident_review --format markdown --report ./verification.md
+```
+
+Static verification is offline and never imports or executes blueprint Python.
+It reports severity, rule code, file, JSON pointer or line, and an actionable fix:
+
+- Layout, missing/duplicate role documents, strict JSON and duplicate properties,
+  canonical schemas, extensions, legal references, traversal and symlinks.
+- Identity and semantic version; readable name and its length; the canonical
+  single-line tagline limit of **1–80 Unicode characters**. The SDK has no name
+  maximum; 60 characters is an authoring recommendation, reported as a warning.
+- Logical DAGs, cycles, references, physical graph links, missing implementations,
+  frozen worker defaults, required agent inputs and inherited stereotypes.
+- Block API versions, config schemas, hooks, adapters, upstream dependencies,
+  finite deadlines, publication contracts and required component declarations.
+- Versioned skills, agents and SDK components against the selected catalogs.
+- Output artifacts, primary consistency, embedded schemas, named model configs,
+  Python syntax, missing hooks, public SDK imports, obvious stubs, credential
+  patterns and sandbox documentation for shell-driving code.
+- Documentation/tests presence, file tree, code counts, and explicit check coverage.
+
+For the actual installed SDK compiler:
+
+```sh
+synapsy verify ./incident_review --workspace .. \
+  --compile --python /path/to/runtime/venv/bin/python
+```
+
+Compilation is opt-in because StepSpec modules can execute code. Use trusted code
+and the intended SDK/components. The deadline defaults to 60 seconds (`--timeout`).
+Synapsy does not submit jobs, install dependencies or prepare services. The same
+compile gate is available on `create --compile --python ...` before publication.
+
+Static success and SDK compilation do not establish domain correctness, model
+quality, external service availability or successful live execution. Run behavior
+tests in the intended environment and qualify live workflows separately. The
+credential scan is targeted authoring validation, not a complete security audit.
+Reports distinguish performed checks from these unqualified conditions.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Passed selected checks |
+| `1` | Failed verification, or warnings failed `--strict` |
+| `2` | Argument, configuration, catalog, provider or I/O error |
+
+Save reports outside the inspected blueprint. JSON stdout is a single document
+without progress output. `NO_COLOR=1` disables colors; `--no-layout` hides the
+terminal file tree. Strict mode treats authoring warnings as failures.
+
+## Growing catalogs
+
+```sh
+synapsy catalog --workspace ..
+synapsy catalog --workspace .. --kind block --format json
+synapsy catalog --workspace .. --kind skill --search 'evidence document review'
+```
+
+Discovery runs each command and reads:
+
+- `mn-agents/index.json` and its indexed `resources/agent.json` files.
+- `mn-skills/*/pyproject.toml`, distribution versions and bounded README excerpts.
+- `mn-python-sdk` schemas, public authoring contracts, component metadata and the
+  public data-only `mn_blueprint_blocks.catalog()` API in an isolated subprocess.
+- `mn-blueprints/index.json`, when available, or configured reference directories.
+
+This workspace's runtime consists of `MirrorNeuron`, `mn-python-sdk`, `mn-cli` and
+`mn-api`. Synapsy uses SDK-owned authoring contracts; no `mn-runtime` directory is
+assumed. These repositories remain read-only.
+
+For separate locations, write a catalog config:
+
+```json
+{
+  "sdk": "/path/to/mn-python-sdk",
+  "agents": ["/path/to/mn-agents"],
+  "skills": ["/path/to/mn-skills"],
+  "blueprints": ["/path/to/mn-blueprints", "./private-reference"],
+  "blocks": ["./additional-block-definitions.json"]
+}
+```
+
+```sh
+synapsy create 'Your problem' --model-config ./models.json \
+  --catalog-config ./catalogs.json -o ./new_blueprint
+```
+
+Paths resolve relative to this file. Additional block catalogs use the SDK's data
+contract: `id`, `summary`, `execution`, `config_schema`, `required_hooks`,
+`optional_hooks`, and `capabilities`. New implementations must also be installed
+in the target SDK. Unknown required extensions still need SDK/schema support.
+
+Missing configured paths, malformed catalogs and duplicate identities fail
+clearly. Without a local source for a catalog kind, the standalone package uses
+its labeled versioned reference snapshot. This is not evidence of what a runtime
+has installed. Explicit empty lists disable a kind. New components are discovered
+through their owning metadata; no selection list needs editing in Synapsy.
+
+## Model configuration
+
+See [compatible.json](examples/models/compatible.json) and
+[native.json](examples/models/native.json). A compatible endpoint example:
+
+```json
+{
+  "provider": {
+    "openai-compatible": {
+      "options": {
+        "baseURL": "http://localhost:8000/v1",
+        "apiKeyEnv": "SYNAPSY_MODEL_KEY"
+      },
+      "models": {
+        "your-model-id": {
+          "model": "openai/your-model-id",
+          "timeout_seconds": 120,
+          "max_output_tokens": 8192
+        }
+      }
+    }
+  }
+}
+```
+
+Omit `apiKeyEnv` for an intentionally unauthenticated local endpoint; declared
+variables must be set. Select `--model provider/model-id` for multi-model files.
+Supported model options include `temperature`, `extra_body` and
+`hardware_safe_max_output_tokens`; the smaller output limit wins. Literal API keys
+and credential-bearing URLs are rejected. Explicit `adapter: "litellm"` enables
+native routing; it is the default when no baseURL is supplied.
+
+## Development and qualification
+
+```sh
+python -m pip install -e '.[dev]'
+python -m pytest
+ruff check src tests scripts
+python -m build
+```
+
+The default suite is offline. To additionally compile generated output and test
+real SDK block composition/replay with synthetic I/O, without launching a job:
+
+```sh
+SYNAPSY_TEST_RUNTIME_PYTHON=/path/to/runtime/venv/bin/python python -m pytest
+```
+
+Public APIs live in `synapsy.catalog`, `synapsy.create` and `synapsy.verify`.
+Provider clients implement `ModelClient`. See [SPEC.md](SPEC.md) for contracts and
+limits. Refresh bundled reference data explicitly, then review and test it:
+
+```sh
+python scripts/sync_contracts.py --workspace /path/to/mirror-neuron-set
+```
+
+`data/provenance.json` records source revisions and content hashes. Builds produce
+installable wheels and sdists; they do not publish to a public package index.

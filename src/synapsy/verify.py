@@ -305,9 +305,10 @@ def verify_blueprint(
                 "/default_config",
             )
     check_document_values(documents, paths, root, report)
-    check_source(root, files, documents, paths, report, schemas)
+    check_source(root, files, documents, paths, report, schemas, catalog)
     report.checks["source"] = "completed: AST, file references, and credential patterns"
     report.metrics["catalog_fingerprint"] = catalog.fingerprint
+    report.metrics["schema_fingerprint"] = schemas.fingerprint
     if compile_sdk:
         if report.valid:
             _compile(root, report, runtime_python, timeout)

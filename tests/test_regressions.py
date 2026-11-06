@@ -74,6 +74,88 @@ def test_secrets_and_json_in_unreferenced_assets(blueprint, catalog, schemas):
     assert "keep-private" not in json.dumps(report.to_dict())
 
 
+def test_skill_imports_require_catalog_distribution(blueprint, catalog, schemas):
+    entry = next(entry for entry in catalog.of_kind("skill") if entry.metadata.get("modules"))
+    module = entry.metadata["modules"][0]
+    (blueprint / "payloads/import_skill.py").write_text(f"import {module}\n")
+    report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas)
+    assert "source.undeclared_dependency" in codes(report)
+
+
+def test_missing_stepspec_and_agent_binding(blueprint, catalog, schemas):
+    edit_json(blueprint, "extensions/mn.blocks.json", lambda data: data["steps"].pop("assess"))
+    edit_json(
+        blueprint,
+        "workflow.json",
+        lambda data: data["steps"][0].update(run={"definition": "steps.missing"}),
+    )
+    report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas)
+    assert "source.missing_module" in codes(report)
+    edit_json(
+        blueprint,
+        "workflow.json",
+        lambda data: data["steps"][0].update(run={"agent": "missing_binding"}),
+    )
+    assert "graph.agent_binding" in codes(
+        verify_blueprint(blueprint, catalog=catalog, schemas=schemas)
+    )
+
+
+def test_executable_generation_needs_explicit_sandbox_note(tmp_path, plan, catalog, schemas):
+    from synapsy.io import SynapsyError
+
+    plan.files["payloads/domain/simple.py"] = "def run(context, value):\n    return value\n"
+    plan.sandbox = ""
+    with pytest.raises(SynapsyError, match="sandbox note"):
+        create_blueprint(plan, tmp_path / "code", catalog=catalog, schemas=schemas)
+
+
+def test_reports_cannot_replace_blueprint_files(blueprint):
+    from typer.testing import CliRunner
+
+    from synapsy.cli import app
+
+    before = (blueprint / "manifest.json").read_bytes()
+    result = CliRunner().invoke(
+        app,
+        [
+            "verify",
+            str(blueprint),
+            "--report",
+            str(blueprint / "manifest.json"),
+            "--format",
+            "json",
+        ],
+    )
+    assert result.exit_code == 2
+    assert (blueprint / "manifest.json").read_bytes() == before
+
+
+def test_invalid_create_identity_has_no_traceback(tmp_path):
+    from typer.testing import CliRunner
+
+    from synapsy.cli import app
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "create",
+            "Assess",
+            "--offline",
+            "--id",
+            "not valid",
+            "-o",
+            str(tmp_path / "invalid"),
+            "--workspace",
+            str(tmp_path),
+            "--format",
+            "json",
+        ],
+    )
+    assert result.exit_code == 2
+    assert "Invalid authoring parameters" in json.loads(result.stdout)["error"]
+
+
 def test_reference_preserves_custom_paths_legal_terms_and_documentation(
     tmp_path, blueprint, catalog, schemas
 ):

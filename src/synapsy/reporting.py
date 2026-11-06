@@ -95,8 +95,8 @@ def render_report(report: VerificationReport, console: Console, *, show_files: b
     if report.findings:
         table = Table(title="Detailed findings", expand=True, show_lines=True)
         table.add_column("Severity", width=8)
-        table.add_column("Rule / location", ratio=2)
-        table.add_column("Finding / fix", ratio=4)
+        table.add_column("Rule / location", ratio=2, overflow="fold")
+        table.add_column("Finding / fix", ratio=4, overflow="fold")
         for finding in report.findings:
             color = {"error": "red", "warning": "yellow", "info": "cyan"}[finding.severity]
             location = finding.path + finding.pointer + (f":{finding.line}" if finding.line else "")

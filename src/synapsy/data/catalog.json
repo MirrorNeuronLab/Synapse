@@ -1339,6 +1339,9 @@
         "dependencies": [],
         "documentation": "# Actor Review Skill\n\nReusable actor-review prompt and finding helpers.\n",
         "entry_points": {},
+        "modules": [
+          "mn_actor_review_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/actor_review_skill",
@@ -1353,6 +1356,9 @@
         "dependencies": [],
         "documentation": "# Autonomous Research Skill\n\n`Package:` `mirrorneuron-autonomous-research-skill`\n\nReusable helpers for isolated research workers that may refine goals, create\nprompts, request allowlisted MirrorNeuron skills on demand, and run bounded\ngenerated Python while producing an auditable execution ledger.\n\nThe package is deliberately runtime-neutral. It does not create a sandbox or\nprovide network access; callers must run it inside OpenShell or an equivalent\ndeclared isolation boundary.\n\nRun the tests with:\n\n```bash\nPYTHONPATH=src python -m pytest tests -q\n```\n",
         "entry_points": {},
+        "modules": [
+          "mn_autonomous_research_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/autonomous_research_skill",
@@ -1374,6 +1380,9 @@
             "mirrorneuron-beam-analysis": "mn_beam_analysis_skill.agent_skill:describe"
           }
         },
+        "modules": [
+          "mn_beam_analysis_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/beam_analysis_skill",
@@ -1388,6 +1397,9 @@
         "dependencies": [],
         "documentation": "# Client Report Skill\n\n`Package:` `mirrorneuron-client-report-skill`\n\nReusable client report outline, Markdown rendering, and quality review helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_client_report_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/client_report_skill",
@@ -1402,6 +1414,9 @@
         "dependencies": [],
         "documentation": "# Code Generation Skill\n\n`Package:` `mirrorneuron-code-generation-skill`\n\nReusable code/script specification, safe filename, and Python skeleton helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_code_generation_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/code_generation_skill",
@@ -1423,6 +1438,9 @@
             "mirrorneuron-code-search": "mn_code_search_skill.agent_skill:describe"
           }
         },
+        "modules": [
+          "mn_code_search_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/code_search_skill",
@@ -1441,6 +1459,9 @@
             "computer_use": "mn_computer_use_skill.runtime:prepare_runtime"
           }
         },
+        "modules": [
+          "mn_computer_use_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/computer_use_skill",
@@ -1459,6 +1480,9 @@
         ],
         "documentation": "# Docs to Markdown\n\n`mirrorneuron-docs-to-markdown-skill` provides one complete-file conversion\nboundary for Markdown, text, JSON, CSV, office documents/spreadsheets, PDF and\ndocument images. PDF/OCR, MarkItDown and selected-folder extraction implementations\nlive here. Import `mn_docs_to_markdown_skill` directly; the separate\ndocument-reading, PDF-extraction and OCR packages have been removed.\n\n```python\nfrom mn_docs_to_markdown_skill import convert_documents\nrecords = convert_documents(paths, source_root=input_root, output_root=shared_root)\n```\n\nThe caller provides trusted roots and optional redaction or extraction adapters.\nEvery record binds original and Markdown hashes and a stable relative artifact\nname. Complete source bodies are preserved without chunk summaries. Failed\nconversion publishes no batch files. Per-file byte limits reject oversized input\nand output. The caller owns Membrane indexing, ACLs and Syncthing replication.\n\nInstall from this package with pip. OCR rendering can use the `pdf-render` extra.\nRun `python -m pytest docs_to_markdown_skill/tests -q` from the repository root.\nSee [SKILL.md](SKILL.md) for the API and ownership contract.\n\nConversion receipts live beside Markdown files in the caller's shared job folder.\nReusing the same output root across runs skips unchanged inputs before preparing\nMarkItDown or OCR. Original and Markdown content hashes, code/dependency identity\nand caller policy must all match. Changed inputs, edited Markdown, corrupt receipts\nor changed converter policy are reprocessed. With custom adapters or redaction,\nprovide a stable `cache_tag` that changes with their behavior; otherwise caching\nis disabled. `pdf_records_factory` receives only cache misses. Each result includes\n`reused`. Replicate receipts through the same shared-files synchronization.\n\nThe default OCR route lazily creates the skill's Docker Model Runner client.\nOn the first scanned PDF or document image it calls the SDK runtime model\npreparation API, installing or reusing the small LightOnOCR-2-1B model on a\ncompatible node. Callers need no factory for this default behavior. Embedded\ntext and valid cached Markdown never prepare or download the OCR model.\n\nPacket intake, text normalization, outlines, hashing and redaction helpers are\nalso available from this package. Bounded packet previews do not replace complete\nMarkdown conversion. The retired document-reading passage index is not part of\nthis conversion package; use SDK SourceCorpus for retrieval.\n",
         "entry_points": {},
+        "modules": [
+          "mn_docs_to_markdown_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/docs_to_markdown_skill",
@@ -1475,6 +1499,9 @@
         ],
         "documentation": "# Email Delivery Skill\n\n`Package:` `mirrorneuron-email-delivery-skill`\n\nBounded SMTP delivery for MirrorNeuron blueprints. Use dedicated provider skills for Resend or Slack; the older fanout module and its exports are removed. The SMTP adapter performs one bounded, allowlisted TLS transaction and leaves approval, recipient policy, and durable idempotency to the calling blueprint.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Never put SMTP usernames, passwords, sender addresses, or live recipients in committed defaults or fixtures. Inject credentials through the worker's narrowly scoped secret environment.\n- SMTP sends are not retried. Callers must reserve the send durably before connecting and treat an interrupted transaction as indeterminate.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_email_delivery_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/email_delivery_skill",
@@ -1491,6 +1518,9 @@
         ],
         "documentation": "# Email Receive Agentmail Skill\n\n`Package:` `mirrorneuron-email-receive-agentmail-skill`\n\nMirrorNeuron skill package for polling and replying to AgentMail inbox messages.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n\n## Reviewed drafts\n\n`AgentMailDraftClient` adds bounded inbox provisioning (`client_id`), message\npagination (`page_token`), message retrieval, and create/get/send draft methods.\n`create_draft` accepts one recipient, plain text, HTML, and optional `in_reply_to`;\nit never schedules sending. `send_draft` is an explicit side effect. The caller\nowns approval, suppression, durable claims, and reconciliation; this client never\nretries a send. Treat a transport failure as an uncertain outcome. Exceptions\ncontain status and Retry-After only, never request content or provider bodies.\nThe endpoint is fixed to the AgentMail HTTPS API. Keys must come from a credential\nstore or the process environment and are excluded from object representations.\n",
         "entry_points": {},
+        "modules": [
+          "mn_email_receive_agentmail_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/email_receive_agentmail_skill",
@@ -1507,6 +1537,9 @@
         ],
         "documentation": "# Email Send Resend Skill\n\n`Package:` `mirrorneuron-email-send-resend-skill`\n\nMirrorNeuron skill package for sending email through Resend.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_email_send_resend_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/email_send_resend_skill",
@@ -1527,6 +1560,9 @@
         ],
         "documentation": "# Evidence Engine Skill\n\nReusable MirrorNeuron helpers for evidence confidence scoring, claim aggregation, evidence graph analysis, truth discovery, and claim-level Bayesian explainability.\n\nBlueprints provide domain-specific claim specs and adapters; this package provides the generic mechanics.\n\nBayesian explainability is intentionally scoped to small caller-specified\nacyclic submodels for important claims. It should be presented as a structured\nbelief update, not as absolute truth or as a replacement for review.\n",
         "entry_points": {},
+        "modules": [
+          "mn_evidence_engine_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/evidence_engine_skill",
@@ -1541,6 +1577,9 @@
         "dependencies": [],
         "documentation": "# First Draft Slides Skill\n\n`Package:` `mirrorneuron-first-draft-slides-skill`\n\nReusable helpers for turning briefs and sections into first-draft slide outlines.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_first_draft_slides_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/first_draft_slides_skill",
@@ -1557,6 +1596,9 @@
         ],
         "documentation": "# Generate Fake Data Skill\n\n`Package:` `mirrorneuron-generate-fake-data-skill`\n\nGenerate batch or streaming fake data from JSON specs for MirrorNeuron blueprints.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_generate_fake_data_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/generate_fake_data_skill",
@@ -1578,6 +1620,9 @@
             "graph_runtime": "mn_graph_analysis_skill.worker_preparation:prepare_worker"
           }
         },
+        "modules": [
+          "mn_graph_analysis_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/graph_analysis_skill",
@@ -1592,6 +1637,9 @@
         "dependencies": [],
         "documentation": "# Implementation Plan Skill\n\n`Package:` `mirrorneuron-implementation-plan-skill`\n\nReusable implementation plan, milestone, dependency, and risk register helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_implementation_plan_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/implementation_plan_skill",
@@ -1606,6 +1654,9 @@
         "dependencies": [],
         "documentation": "# Live Video Analysis Skill\n\n`Package:` `mirrorneuron-live-video-analysis-skill`\n\nReusable stream-only video analysis mechanics for MirrorNeuron blueprints.\n\n## Capabilities\n\n- validates and safely redacts RTSP, RTSPS, RTMP, and RTMPS sources;\n- maintains one run-scoped NVIDIA/FFmpeg connection that atomically publishes\n  the latest JPEG for sparse proxy checks and bounded bursts;\n- owns a reusable adaptive sampling session with baseline cadence, sustained\n  scene gates, pre/post-roll bursts, call-rate limiting, selection, and batch\n  finalization;\n- scores sustained scene change and selects deterministic, diverse frames;\n- writes selected-frame batches without prescribing a blueprint schema;\n- builds OpenAI-compatible image blocks or NVIDIA NIM temporal `video_frames`; and\n- runs an optional bounded HLS preview relay whose failure is independent from\n  analysis.\n\nThe package does not traverse folders, own workflow state, define monitoring\npolicy, call a model, or interpret detections.\n\nSet `SamplingPolicy.sequence_triggers` to the admitted triggers that need short\nsequences (default: scene events only). `model_user_content(...,\nmedia_format=\"video_frames\")` preserves the caller's chronological frame order.\nInclude actual capture timestamps in the prompt; selected frames can be irregularly\nspaced. The endpoint must support this format; unsupported formats fail explicitly.\n\n## Development\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n.venv/bin/python -m pytest -q\n```\n\nThe optional `AdaptiveStreamSampler.candidate_gate` is an injected callback receiving\nJPEG bytes, actual capture time and durable sampler state. It must return a bounded\nmapping with a boolean `admit`. With a callback, periodic baselines and scene-change\nadmission are replaced by semantic candidates; explicit on-demand analysis still\nworks. Configure `semantic_event` in `sequence_triggers` for temporal bursts. The\ncallback can persist inspected frames before admission. Errors fail explicitly;\nthere is no silent heavy-model bypass. Model preparation, encoders and media indexing\nbelong to SDK components; prompts, thresholds and event policy belong to the caller.\nOmitting the callback preserves the existing adaptive-scene behavior.\n\nTemporal video through OpenAI-compatible gateways uses\n`model_user_content(..., media_format=\"video_url\", video_fps=4.0)`. This explicitly\nrequires FFmpeg with libx264 and encodes only the caller-selected JPEGs into one\nMP4 data URL. It preserves their order at the requested transport cadence; actual\ncapture times and irregular gaps must remain in the caller's prompt. Encoding\nuses one thread, a ten-second deadline, at most 64 frames and 32 MiB of input/output.\nEncoding failure is explicit. The existing image and pre-decoded video formats\nretain their contracts. No model call or source reconnect is added.\n",
         "entry_points": {},
+        "modules": [
+          "mn_live_video_analysis_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/live_video_analysis_skill",
@@ -1620,6 +1671,9 @@
         "dependencies": [],
         "documentation": "# macOS logs skill\n\nPython 3.12+ and macOS with Apple's `/usr/bin/log`. No third-party runtime\ndependencies, installation hook, model, credentials or network service.\n\n```python\nfrom mn_macos_logs_skill import read_unified_logs\n\nreceipt = read_unified_logs(start=\"2026-10-06T12:00:00Z\",\n                            end=\"2026-10-07T12:00:00Z\", processes=[\"launchd\"])\n```\n\nThis call reads local logs. Use it only for an authorized diagnostic task.\nThe result returns bounded NDJSON bytes and explicit source availability,\nenumeration and gaps. Callers choose process/time scope and own interpretation,\nprivacy, evidence identity and storage. Raw messages can contain sensitive\nvalues. Retain only the fields the consuming product needs.\n\nDefaults: 4 MiB output, 20 seconds, default/info levels. Maximum caller limits:\n16 MiB and 60 seconds, a seven-day window and 32 literal process names.\nNo shell, sudo, private-data override, file writes, network or automatic retry.\nDenied access fails explicitly. Timeout/capacity produce partial coverage.\nOnly the current readable datastore is queried; archived logs, login-item\ndatabases, execution attribution and missing historical events are not inferred.\n\nRun deterministic tests with `python -m pytest macos_logs_skill/tests -q`.\nRegenerate documentation with `python scripts/sync_agent_skills.py` and verify\nwith `python scripts/sync_agent_skills.py --check`.\n",
         "entry_points": {},
+        "modules": [
+          "mn_macos_logs_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/macos_logs_skill",
@@ -1634,6 +1688,9 @@
         "dependencies": [],
         "documentation": "# Market Research Skill\n\n`Package:` `mirrorneuron-market-research-skill`\n\nReusable market research brief, source synthesis, and outline helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_market_research_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/market_research_skill",
@@ -1648,6 +1705,9 @@
         "dependencies": [],
         "documentation": "# Marketing Email Skill\n\n`Package:` `mirrorneuron-marketing-email-skill`\n\nReusable deterministic email draft, rendering, and quality-check helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_marketing_email_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/marketing_email_skill",
@@ -1662,6 +1722,9 @@
         "dependencies": [],
         "documentation": "# Meeting Summary Skill\n\n`Package:` `mirrorneuron-meeting-summary-skill`\n\nReusable meeting transcript parsing, action extraction, and summary formatting helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_meeting_summary_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/meeting_summary_skill",
@@ -1676,6 +1739,9 @@
         "dependencies": [],
         "documentation": "# OpenCode Skill\n\n`mirrorneuron-opencode-skill` provides a reusable Python and command-line adapter\nfor OpenCode inside an OpenShell worker. It supports generation, editing, and\nread-only review in a caller-selected sandbox folder. It has no Python runtime\ndependencies; OpenCode and OpenShell are optional live dependencies.\n\nThe runtime's explicit `MN_BLUEPRINT_FAKE_LLM=1` or\n`MN_BLUEPRINT_FAKE_SKILLS=1` selection returns a deterministic, marked simulated\ntext event after request validation. This path starts no CLI, model connection,\nor tool and changes no source files. It preserves output bounds and reports no\nmeasured model usage. Omission keeps normal execution.\n\nSDK fake model bindings retain model identity and have an empty API endpoint.\n`OpenCodeGateway` accepts that empty endpoint only with an explicit runtime fake\nflag and returns no provider configuration. Model identity, headers, credentials,\ntransport, folder and output validation remain enabled. Live mode still requires\nan HTTP(S) endpoint; malformed nonempty URLs are rejected in every mode. The\noptional `env` on `provider`, `validated` and `build_command` uses the same\nenvironment overrides as `run_opencode`, including explicit fake-mode disablement.\n\nInstall the package in the worker image:\n\n```bash\npython3 -m pip install /path/to/opencode_skill\n```\n\nThe default model is **Muse Spark 1.3 Free — OpenCode Zen**, whose CLI identifier\nis `opencode/muse-spark-1.3-contributor-free`. The concatenated display label\n`Muse Spark 1.3 FreeOpenCode Zen` is also accepted. Model availability is checked\nby OpenCode at execution; there is no fallback to a paid model.\n\n## Python\n\nRun this code inside the sandbox after the caller has staged the source folder:\n\n```python\nfrom mn_opencode_skill import OpenCodeRequest, run_opencode\n\nresult = run_opencode(OpenCodeRequest(\n    folder=\"/sandbox/job/project\",\n    prompt=\"Implement the requested feature and run its relevant checks.\",\n    mode=\"generate\",\n    # model=\"provider/model\",  # optional override\n    timeout_seconds=600,\n))\nprint(result.text)\n```\n\n`mode=\"edit\"` changes existing code. `mode=\"review\"` returns findings without\nallowing file edits, shell commands, web access, or subagent delegation. The\nreviewer can read and search files; supply a diff in the prompt when needed.\n\n### Scoped input and output\n\nFor tasks that read input and create separate results, pass\n`writable_paths=(output_directory, private_state_directory)` and, optionally,\n`connect_ports=(4000, 443)`. Paths must already exist inside `sandbox_root`.\nThe CLI and every descendant can read within the outer sandbox but can mutate\nfile contents, create, remove, rename and link files only in these directories.\n`/dev/null` remains writable. TCP connections are limited to the selected ports;\nOpenShell still owns host, binary and HTTP endpoint authorization. Use separate\ncontroller and model ports. Empty tuples grant no corresponding rights.\n\nThese opt-in scopes require Linux ARM64/x86-64 with Landlock ABI 4 or later;\nunsupported kernels or failed policy installation reject execution. There is no\nunrestricted fallback. Landlock does not mediate chmod/chown metadata. Retain an\nimmutable input snapshot and validate exported outputs in the caller.\nSupply HOME, XDG_CACHE_HOME, XDG_DATA_HOME, XDG_CONFIG_HOME and TMPDIR through\n`run_opencode(request, env=...)`, pointing at the allowed private state folder.\nOmitting both scope fields preserves the existing launch contract.\n\n### Prepared model gateways\n\nCallers using the SDK's prepared LiteLLM route can bind it without changing the\nchosen model or copying host OpenCode credentials:\n\n```python\nfrom mn_opencode_skill import OpenCodeGateway\n\nrequest = OpenCodeRequest(\n    folder=\"/sandbox/job/project\", prompt=\"Review the supplied source.\", mode=\"review\",\n    model=\"provider/model\", gateway=OpenCodeGateway(\n        api_base=\"http://authorized-gateway:4000/v1\", model=\"exact-prepared-route\",\n        # api_key and headers are supplied privately by the caller when needed.\n    ),\n)\nresult = run_opencode(request)\n```\n\nThe gateway provider configuration is injected into the process environment,\nnot written to the project or returned as an artifact. Gateway mode enables\nonly that provider and disables model discovery. Review permissions, timeout,\noutput bounds and failure semantics are unchanged. Omit `gateway` for the\nexisting provider configuration behavior. Select `transport=\"responses\"`\nexplicitly for a gateway exposing that API. The caller owns route preparation,\nusage attribution and OpenShell's endpoint authorization; this adapter neither\nregisters upstream providers nor falls back to a direct endpoint on failure.\n\n## CLI\n\nFrom an OpenShell worker, with an existing folder and a UTF-8 prompt file:\n\n```bash\nmn-opencode --folder /sandbox/job/project \\\n  --prompt-file /sandbox/job/prompt.md --mode generate \\\n  --result-file /sandbox/job/result.json\n\nmn-opencode --folder /sandbox/job/project \\\n  --prompt \"Review this code for bugs; include file locations and severity.\" \\\n  --mode review --model opencode/muse-spark-1.3-contributor-free\n```\n\n`python3 -m mn_opencode_skill` exposes the same CLI. The caller creates the\nresult-file parent directory. The result includes model, mode, folder, session\nID, text, JSON events, stderr, exit code, and elapsed time. Tool events may\ncontain source code; store results according to the caller's data policy.\n\n## Limits and errors\n\n`sandbox_root` defaults to `/sandbox/job`; the existing folder's resolved path\nmust be inside that root. Default runtime is 600 seconds (maximum 3,600).\nCaptured stdout and stderr are limited to 8 MiB combined (maximum 64 MiB).\nPrompts are limited to 128 KiB. OpenCode is launched directly with an argument\nlist, with no shell interpolation or automatic retry. A missing binary, invalid\ninput, timeout, excess output, failed exit, malformed event stream, or model/tool\nerror raises `OpenCodeError` (invalid inputs raise `ValueError`). The CLI exits\nnonzero and prints a concise error on stderr. Failed results are not success\nartifacts.\n\nOpenCode 1.18.33+ is required for `--pure`, `--dir`, and JSON output. The adapter\ninjects run-local OpenCode permissions and disables sharing and auto-updates;\nit does not modify the project's OpenCode configuration files. The sandbox owns\nthe effective filesystem and network boundary. The default provider uses\n`https://opencode.ai/zen/v1/responses`; model discovery may also use\n`models.dev` unless the image includes a current model cache. Credentials, if\nneeded, remain caller supplied as `OPENCODE_API_KEY` or an OpenShell provider.\n\nSee [OpenCode Zen](https://opencode.ai/docs/zen/),\n[CLI](https://opencode.ai/docs/cli/), and\n[permissions](https://opencode.ai/docs/permissions/) for provider and tool setup.\n\n## Validation\n\nFrom the skill repository root:\n\n```bash\npython -m pytest opencode_skill/tests -q\npython3 scripts/sync_agent_skills.py --check\n```\n\nTests use a local fake executable and make no model or network calls. A live\nrun needs an OpenShell gateway, a compatible worker image, an allowed provider\nendpoint, and credentials if the provider requires them. The workflow owns\nexporting generated files to the native host.\n\n`result.usage` exposes numeric provider receipts from OpenCode's `step_finish`\nevents. Cached input and reasoning output are included; repeated step IDs are\ndeduplicated. Each receipt has a stable `event_id` for the caller's accounting\ncontract. `OpenCodeError.usage` preserves receipts captured before an event or\nprocess-exit failure. Missing or invalid usage remains unmeasured: the adapter\ndoes not tokenize text, estimate usage, make extra network calls, or certify\nthat OpenCode emitted a receipt for every model request.\n",
         "entry_points": {},
+        "modules": [
+          "mn_opencode_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/opencode_skill",
@@ -1690,6 +1756,9 @@
         "dependencies": [],
         "documentation": "# Process Map Skill\n\n`Package:` `mirrorneuron-process-map-skill`\n\nReusable process map node, edge, gap, and Mermaid flowchart helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_process_map_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/process_map_skill",
@@ -1704,6 +1773,9 @@
         "dependencies": [],
         "documentation": "# Public Research Orchestrator Skill\n\nReusable public-safe research planning and source normalization helpers.\n\n`source_records_from_browser_result` converts the web-browser skill's bounded\nresult into deduplicated public-research source records while leaving query,\nquality, and evidence policy with the calling blueprint.\n\n`BrowserResearch(settings, entity=..., verification_target=...)` collects\nbounded browser evidence with `browse_urls(urls, query_label=...)` and\n`research_queries(queries, max_sources=...)`. `sources` and `warnings` retain\nsource identity, blocked statuses and explicit failures. Browser calls/loaders\nare injectable for offline tests. The caller chooses topics, safe public inputs,\nlimits and whether source coverage justifies further searching.\n",
         "entry_points": {},
+        "modules": [
+          "mn_public_research_orchestrator_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/public_research_orchestrator_skill",
@@ -1718,6 +1790,9 @@
         "dependencies": [],
         "documentation": "# Scoring Framework Skill\n\nReusable deterministic scoring helpers for MirrorNeuron blueprints.\n",
         "entry_points": {},
+        "modules": [
+          "mn_scoring_framework_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/scoring_framework_skill",
@@ -1732,6 +1807,9 @@
         "dependencies": [],
         "documentation": "# Slack Communicate Skill\n\n`Package:` `mirrorneuron-slack-communicate-skill`\n\nReusable Slack OAuth bot message helper for MirrorNeuron blueprints.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_slack_communicate_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/slack_communicate_skill",
@@ -1746,6 +1824,9 @@
         "dependencies": [],
         "documentation": "# Spreadsheet Analysis Skill\n\n`Package:` `mirrorneuron-spreadsheet-analysis-skill`\n\nReusable CSV/table profiling, numeric summary, and data quality helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_spreadsheet_analysis_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/spreadsheet_analysis_skill",
@@ -1767,6 +1848,9 @@
             "mirrorneuron-static-code-analysis": "mn_static_code_analysis_skill.agent_skill:describe"
           }
         },
+        "modules": [
+          "mn_static_code_analysis_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/static_code_analysis_skill",
@@ -1783,6 +1867,9 @@
         ],
         "documentation": "# Temporal graph skill\n\nReusable cross-run evidence mechanics for retrospective investigations and\nother evolving local histories. Python 3.12+, standard-library SQLite and the\nexisting graph analysis skill. No model, GPU, graph binary or network is needed\nfor deterministic temporal operators.\n\n```python\nfrom mn_temporal_graph_skill import EvidenceHistory, distinct_occurrences\n\nhistory = EvidenceHistory(\"state/history.sqlite3\", \"explicit-host-epoch\")\ntry:\n    receipt = history.ingest_scan(scan)\n    assertions = history.assertions(receipt[\"revision\"], scope=\"user:example\")\n    count = distinct_occurrences([r for r in assertions if r[\"kind\"] == \"event\"])\nfinally:\n    history.close()\n```\n\nThe caller owns trusted source adapters, identity semantics, authorized paths,\npatterns, negative-evidence rules, case grouping and domain interpretation.\nAn import's declared capabilities are a contract, not proof of authenticity.\nDo not pass model-produced occurrences or adjacency into trusted ingestion.\nReports may contain sensitive evidence; keep the selected storage local.\n\nTransactions serialize scan commits. Immutable assertions have exact locators\nand independent first-known revisions. Repeated acquisitions preserve receipts\nwithout counting new events. Reused ambiguous occurrence keys are conflicts.\nEarlier knowledge queries never expose later supports. Exact reports retain\ntheir original text. A different host epoch requires a separate database.\n\nTemporal paths use the existing graph traversal API, preserving ordered support\nand rejecting incompatible times and scopes. Partial search cannot establish\nan exhaustive negative. Source sequence conflicts remain visible. Snapshot\npresence does not imply continuous state or execution.\nAlternative routes through converging graphs are retained up to a disclosed\n256-path cap. `predecessor_state` retrieves older anchors; `state_at` distinguishes\nan exact observation from a last-known state without inventing continuous validity.\n\nVersion 1 limitations: no identity merge/split ledger, evidence pruning API,\nincremental affected-region scheduler, or baseline policy. Query materialization\nmust be bounded by the caller. Do not claim complete forensic reconstruction.\n\nInstall both skill projects in local mode. Validate with\n`python -m pytest temporal_graph_skill/tests graph_analysis_skill/tests -q`,\n`python scripts/audit_shared_skill_genericity.py`, and\n`python scripts/sync_agent_skills.py --check`.\n",
         "entry_points": {},
+        "modules": [
+          "mn_temporal_graph_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/temporal_graph_skill",
@@ -1797,6 +1884,9 @@
         "dependencies": [],
         "documentation": "# Text Analysis Skill\n\n`Package:` `mirrorneuron-text-analysis-skill`\n\nMirrorNeuron skill package for deterministic text splitting, classification, and chunk aggregation.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_text_analysis_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/text_analysis_skill",
@@ -1811,6 +1901,9 @@
         "dependencies": [],
         "documentation": "# Vendor Comparison Skill\n\n`Package:` `mirrorneuron-vendor-comparison-skill`\n\nReusable vendor comparison matrix, weighted scoring, and recommendation helpers.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {},
+        "modules": [
+          "mn_vendor_comparison_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/vendor_comparison_skill",
@@ -1841,6 +1934,9 @@
             "browser_runtime": "mn_web_browser_skill.worker_preparation:prepare_worker"
           }
         },
+        "modules": [
+          "mn_web_browser_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/web_browser_skill",
@@ -1857,6 +1953,9 @@
         ],
         "documentation": "# mn-web-report-skill\n\nReusable, offline report presentation. Install the independently packaged\n`mirrorneuron-web-report-skill` and import `mn_web_report_skill`.\n\nThe template supplies a calm Geist layout, local fonts, no-logo header, one\nActions dropdown, tabs with progressive disclosure, non-modal evidence Sheet,\nand real shadcn/ui controls built on React, Radix UI and Lucide. Domain-specific\ncharts, evidence policy, authorizations and report data stay in the caller.\n\n```python\nfrom mn_web_report_skill import render_document\n\npage = render_document(\n    title=\"Review\", identity=\"Captured source\",\n    content_html='<main id=\"content\"><h2>Overview</h2><p>Ready for review.</p></main>',\n    script='window.report = MNWebReport.createReport({tabs:[[\"overview\",\"Overview\",\"content\"]]});',\n    data={\"status\": \"ready\"},\n)\n```\n\n`content_html`, `script` and `style` are trusted application sources, never model\nor document content. `data` is JSON encoded and cannot terminate its script tag.\nThe renderer bounds the completed document (32 MiB by default), hashes executable\nscripts/styles for CSP, and embeds assets for offline copies. It does not write\nfiles unless `write_assets(destination)` is explicitly called. That operation\ncopies only packaged assets and refuses symlinks in its destination path.\n\nFor external-asset reports use `asset_bytes`, `asset_names` and `write_assets`.\nThe packaged files contain no domain data or domain-specific UI components.\nNode is needed only to rebuild the components, not to render or read reports.\n\nFor standard reports, `render_report_html(document)` and\n`render_report_markdown(document)` accept the common `ReportDocument` contract\n(`mn.report_document.v1`). Paragraphs, qualified metrics, tables, findings with\nsource references, warnings and relative attachments are rendered from escaped\ndata. Unknown primitives, unsafe attachment paths, malformed tables and oversized\ndocuments fail before rendering. These helpers do not write or publish files.\nThe lower-level `render_document` API remains available for trusted custom views.\n\nAuthoring: Node 22+, `cd frontend && npm ci && npm run build && npm test`.\nPython: `python -m pytest web_report_skill/tests -q`. After editing this manual\nor SKILL.md run `python3 scripts/sync_agent_skills.py` at the repository root.\nSee [the integration contract](references/integration.md) for browser APIs.\n",
         "entry_points": {},
+        "modules": [
+          "mn_web_report_skill"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/web_report_skill",
@@ -1878,10 +1977,13 @@
         ],
         "documentation": "# MirrorNeuron Python SDK\n\n## Blueprint catalog folders and submodules\n\nCatalog entries remain ordinary paths in `index.json`. A package can be a plain\nfolder or a Git submodule. GitHub source preparation initializes submodules\nrecursively and checks out the exact commits recorded by the selected catalog\nrevision; it never follows submodule branch tips. Plain folders need no extra\nGit operation. Missing or unavailable pinned commits fail catalog preparation.\nSubmodule preparation completes before a new clone replaces the previous cache.\nOffline reads use initialized local objects without cloning, fetching or pulling;\nmissing submodules fail explicitly.\n\nLocal source mode (`MN_BLUEPRINT_SOURCE=local`, `MN_BLUEPRINT_LOCAL=<folder>`)\nreads the filesystem directly, including submodule working folders and local\nedits. It never initializes, fetches, resets or checks out Git state. Explicit\nlocal folder sources follow the same rule; revision selection is available only\nfor remote Git catalogs. Deploy this SDK update to catalog consumers before\nswitching a hosted catalog from folders to submodules. Public submodule HTTPS\nURLs let consumers download packages without SSH keys.\n\n## Current contracts\n\nOnly current SDK contracts are supported. Import shared helpers from their owning SDK/component module. Model definitions require an explicit `dmr` or `docker` source. Model registries require version 2 and explicit installation records; DockerWorker build contexts require archive version 2. Native cleanup uses registered resources only. Model usage comes only from `model_usage.jsonl`; missing measurements remain partial. Historical aliases, record upgrades, Redis RAG arguments, and unversioned artifact references are unsupported.\n\nBackward compatibility and automatic migration of obsolete state are unsupported.\n\n## Job timeouts\n\nWorkflow controls are soft inactivity inspection intervals (300 seconds by\ndefault), separate from explicit block/tool/inference operation budgets.\n`mn_sdk_common.preparation.runtime_preparation` brackets bounded lazy model,\ndependency and service setup so it does not consume workflow or local block\nexecution time. Nested setup is excluded once; cancellation stays active.\nNative model requests advertise a bounded external wait during inference,\nafter preparation closes. Automatic beacons never claim useful progress.\n\nDeploy matching Core, SDK, common and blocks components before preparing Jobs.\nCore inspects worker ownership asynchronously at the workflow limit and extends\nhealthy work; stale counters and wait identities cannot renew a stuck step.\nExisting failed runs are not replayed. Lazy pip installs keep their separate\n600-second subprocess bound; model preparation retains its independent RPC\nbudgets and retry identity.\n\nBlueprint authors use named capabilities from `mn_sdk.blueprint`, a declared `block` and a named runner. See [Blueprint authoring API](SPEC.md#blueprint-authoring-api) for the import, preparation and compatibility contracts.\n\n## Inactive Job responders\n\nCreating, updating, or restoring a Job initializes its responder without model\npreparation, RAG ingestion, or source-service startup. Idle Chat preparation no\nlonger takes a whole-PC claim that can reject the Job's own immediate Run start.\nModels and knowledge prepare on their first actual request through the existing\nnative admission path. Response `ready` means initialization is complete;\n`llm_ready` and `rag_ready` report preparation after real use. Deploy the matching\n`job-response` component and restart the native SDK service to update existing\nresponders.\n\nResponder model requests resolve the current Job owner, attached Run, attempt\nand reservation generation from Core. Compose, LLMs and embeddings within that\nRun reuse one reservation without another GPU budget or usage cap. Ownership is\nrequest-local, including durable and streamed replies, and never mutates the\nnative process environment. Idle Jobs use ordinary request admission; stopped or\nuncertain ownership cannot borrow a historical Run. Physical memory checks and\nadmission between different Jobs remain enforced.\n\n## Preparation and result I/O\n\nOne submission preparation reuses identical local-input copies across workers.\nDifferent sources, filters, and overlapping writes invalidate that reuse. Copies\nremain atomic, and the final readiness inventory is independently verified.\nReuse never crosses preparations.\n\nOutput reads reuse a published file's verified digest only within that operation\nand while its file identity remains unchanged. Subsequent reads verify it again.\nBounded recent-event reads scan ordinary JSONL files from the end and visit older\nsegments only when needed; full-history and timestamp-filtered reads retain their\nexisting behavior. Compressed segments are read sequentially.\n\n## Run observer lifecycle\n\nDeploy the matching SDK/RAG, CLI, API and runtime installer together. The\ninstaller writes a private `grpc_auth.token`. Observers carry its fingerprint,\nexit when the installation changes or a run is deleted, and serialize delivery\nwith a per-execution OS lock. Temporary transport loss reconnects to the same\nexecution with backoff. There is no automatic elapsed-time failure deadline for\naccepted work. Process birth fingerprints prevent stale PID records from\nblocking output recovery.\n\n## Blueprint worker uploads\n\nThe blueprint profile uploads authored agent, step, config, prompt, sample-input,\nand knowledge folders only when they contain files. Both root documents and\n`payloads/` assets are supported. The generated runtime descriptor is always\nincluded. Explicit worker upload declarations remain required even if their\nsource is absent, so missing authored dependencies still fail execution.\n\nDocker and OpenShell workers retain their image's executable search path rather\nthan inheriting the submitting host's `PATH` or `MN_DOCKER_BIN`. Explicit worker\npaths remain available for images that declare a virtual environment.\n\n## OpenShell context publication\n\nOpenShell definition preparation publishes its committed archive and readiness\ninventory with a targeted Syncthing scan of that context's digest directory.\nVerified context reuse also requests publication. This uses the SDK's existing\nshared-storage scan mechanism and preserves owner-side digest/inventory checks;\nit never scans unrelated retained submissions or copies a context over SSH.\nConfigured publication must acknowledge the scan within the 30-minute native\npreparation budget before owner-side transfer preparation begins. A failed scan\nstops preparation explicitly.\n\n## Native API endpoint advertisement\n\nNative hardware snapshots also advertise the host's HTTP API under `http_api`\n(`mn.http_api.endpoint.v1`), using the existing `MN_API_PORT` and `MN_API_ENABLED`\nsettings. Core preserves this endpoint in registered node hardware so peer API\nclients can route independently of their own listener port. Invalid or disabled\nlisteners are not advertised as available; credentials are never included.\n\n## Source dependency identity\n\nLocal source builds and block implementation locks use the same project version\nresolver. Editable installation metadata and source egg-info may lag Git; the\nowning checkout's declared SCM version stays authoritative for both compilation\nand staged dependencies. Installed wheels retain their distribution version.\n\n## Explicit fake execution\n\nThe SDK resolves an explicit fake model selection before projecting worker\nenvironments. Fake mode overrides inherited live LLM profiles, including named\nprofiles, without changing the source configuration. Fake model validation uses\nthe same resolved mode for all declared model modalities; source-schema and\nrequired-input validation remain in force. Worker environment projection retains\n`MN_BLUEPRINT_FAKE_LLM` and `MN_BLUEPRINT_FAKE_SKILLS` rather than selecting a\nmanaged model gateway. Mode detection and projection are owned by\n`mn_sdk.execution_mode`; the retained blueprint-support imports remain public.\n\nThat selection also covers direct SDK model calls: chat, vision, embeddings and\nnative JSON transports stay local and never prepare or contact a live model.\nStructured responses use bounded schema samples, and embeddings are deterministic.\nString samples support linear patterns with literals, character classes, escapes,\nwildcards and repetitions, within a 1,024-character generation limit. Required\nsibling fields receive deterministic variation. Unsupported patterns fail explicitly;\nevery generated response still passes the original schema validator.\nContext admission and durable dispatch/replay still run with a defined fake\ntokenizer; its counts describe the simulator, not real serving capacity.\n\n## Activity-supervised workflows\n\nSet `workflow.execution.supervision` to `\"activity\"` to observe long-running work\nthrough Core-owned liveness, progress and terminal receipts. Compilation omits\nimplicit profile phase deadlines and preserves explicitly authored step, block\nand runner budgets. HostLocal executors must enable required live SDK beacons;\nbuffered execution transports are rejected before dispatch.\n\nCommon beacons carry a progress counter distinct from their heartbeat sequence.\nValidated worker activity, completed model responses and committed block\ncheckpoints advance progress. For other bounded work units, call\n`mn_sdk_common.beacon.mark_agent_progress()` after progress. Merely calling\n`context.check()` or sending automatic heartbeats never claims progress.\nCore allows any total duration with progress, detects five minutes of inactivity,\nand retains missing-heartbeat failure and cancellation. Model/tool calls must\nstill bound their individual I/O. Explicit token, call, turn and cost budgets\nremain enforced.\n\n`mn_sdk_common.beacon.agent_waiting(timeout_seconds=...)` advertises a bounded\nexternal wait with a stable identity; automatic beacons cannot renew its expiry.\nThe human-decision API uses it automatically. On return or error it restores\nactive progress. Core persists progress/wait observations and excludes paused\ntime; completed block receipts retain their existing replay and effect fencing.\nDeploy matching Core/SDK/common/blocks and reprepare saved Job definitions;\nupgrading the desktop observer alone does not change retained run definitions.\n\nModel gateway forwarding preserves the calling run's reservation identity.\n`litellm_owner_handoff.py` uses LiteLLM's per-deployment hook and supported body\nextension to carry only the run, Job, attempt, reservation generation and\nresidency scope to private owner routes. This covers local loopback and remote\ngateway hops; model/provider requests receive no added internal metadata.\nDeploy the SDK update and regenerate/restart each gateway through the normal\ngateway sync path; upgrading a worker alone does not reload gateway callbacks.\n\nThe offline HTTP gate uses the installed gateway image's real LiteLLM with fake\nloopback responders. It needs no model, Core, credentials or network access:\n\n```bash\ndocker run --pull never --rm --network none \\\n  -e LITELLM_LOCAL_MODEL_COST_MAP=True -e MN_HOME=/tmp/mn-owner-handoff-test \\\n  -v \"$PWD:/sdk:ro\" -w /sdk --entrypoint python mirror-neuron-core:latest \\\n  -m unittest discover -s tests/gateway_http -v\n```\n\nThe standard SDK suite covers ownership projection and native-lease handoff;\nthe HTTP gate also verifies completions, streaming, embeddings, retries,\nrejection of another run/stale generation, and the absence of metadata at model\nbackends. It is skipped by pytest when LiteLLM is not installed.\n\n## Durable reply work\n\nThe Job response engine recognizes internal `_mn_response_work` commands with `start`, `read`, and `cancel` actions. It saves a request claim in owner-local `databases/job_response/work.sqlite3` before dispatch and returns `mn.mcp.job_reply_operation.v1` immediately. Snapshots bind Job, blueprint, request, operation and conversation identities, include bounded cumulative answer text, and retain the",
         "entry_points": {},
+        "modules": [
+          "mn_sdk"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "Typed, testable blueprint composition blocks for MirrorNeuron",
@@ -1899,10 +2001,13 @@
             "blueprint-blocks": "mn_blueprint_blocks.provider:get_provider"
           }
         },
+        "modules": [
+          "mn_blueprint_blocks"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/blueprint-blocks",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "MirrorNeuron SDK collaboration capability",
@@ -1920,10 +2025,13 @@
             "collaboration": "mn_sdk_collaboration.provider:get_provider"
           }
         },
+        "modules": [
+          "mn_sdk_collaboration"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/collaboration",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "MirrorNeuron SDK common capability",
@@ -1938,10 +2046,13 @@
             "common": "mn_sdk_common.provider:get_provider"
           }
         },
+        "modules": [
+          "mn_sdk_common"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/common",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "MirrorNeuron SDK job-response capability",
@@ -1958,10 +2069,13 @@
             "job-response": "mn_sdk_job_response.provider:get_provider"
           }
         },
+        "modules": [
+          "mn_sdk_job_response"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/job-response",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "Job MCP services, discovery, and verified peer update contracts.",
@@ -1980,10 +2094,13 @@
             "mcp": "mn_sdk_mcp.provider:get_provider"
           }
         },
+        "modules": [
+          "mn_sdk_mcp"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/mcp",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "MirrorNeuron SDK models capability",
@@ -2000,10 +2117,13 @@
             "models": "mn_sdk_models.provider:get_provider"
           }
         },
+        "modules": [
+          "mn_sdk_models"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/models",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "Knowledge retrieval, optional local context, and exact source citation contracts.",
@@ -2022,10 +2142,13 @@
             "rag": "mn_sdk_rag.provider:get_provider"
           }
         },
+        "modules": [
+          "mn_sdk_rag"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/rag",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "MirrorNeuron SDK web-ui capability",
@@ -2042,10 +2165,13 @@
             "web-ui": "mn_sdk_web_ui.provider:get_provider"
           }
         },
+        "modules": [
+          "mn_sdk_web_ui"
+        ],
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/web-ui",
-      "version": "1.4.1.dev58"
+      "version": "1.4.1.dev59"
     },
     {
       "description": "Process one durable event transition without owning routing or the event loop.",

@@ -1,0 +1,15 @@
+{
+  "provider": {
+    "anthropic": {
+      "adapter": "litellm",
+      "options": {"apiKeyEnv": "ANTHROPIC_API_KEY"},
+      "models": {
+        "your-model-id": {
+          "model": "anthropic/your-model-id",
+          "timeout_seconds": 120,
+          "max_output_tokens": 8192
+        }
+      }
+    }
+  }
+}

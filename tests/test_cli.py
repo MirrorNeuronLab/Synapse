@@ -65,3 +65,63 @@ def test_json_error_has_no_ansi_or_traceback(tmp_path):
     assert result.exit_code == 2
     assert json.loads(result.stdout)["exit_code"] == 2
     assert "\x1b" not in result.stdout
+
+
+def test_model_create_uses_config_and_validation_pipeline(tmp_path, plan, monkeypatch):
+    import httpx
+
+    from synapsy.llm import CompatibleClient
+
+    model_file = tmp_path / "model.json"
+    model_file.write_text(
+        json.dumps(
+            {
+                "provider": {
+                    "local": {
+                        "options": {"baseURL": "http://localhost:8000/v1"},
+                        "models": {"configured-model": {}},
+                    }
+                }
+            }
+        )
+    )
+    calls = []
+
+    def handler(request):
+        data = json.loads(request.content)
+        calls.append(data)
+        assert data["model"] == "configured-model"
+        assert "mn.blocks.structured_assessment@1" in data["messages"][0]["content"]
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {"message": {"content": plan.model_dump_json()}, "finish_reason": "stop"}
+                ]
+            },
+        )
+
+    monkeypatch.setattr(
+        "synapsy.cli.model_client",
+        lambda config: CompatibleClient(config, httpx.MockTransport(handler)),
+    )
+    output = tmp_path / "model-output"
+    result = runner.invoke(
+        app,
+        [
+            "create",
+            "Assess supplied evidence",
+            "--model-config",
+            str(model_file),
+            "--workspace",
+            str(tmp_path),
+            "-o",
+            str(output),
+            "--format",
+            "json",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout)["valid"]
+    assert len(calls) == 1
+    assert (output / "manifest.json").is_file()

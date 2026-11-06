@@ -10,7 +10,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from .io import SynapsyError, read_json, read_text
+from .io import SynapsyError, fingerprint, read_json, read_text
 
 SCHEMA_ROOT = "https://mirrorneuron.io/schemas/blueprint/v1/"
 
@@ -82,6 +82,10 @@ class SchemaBundle:
 
     def supports(self, role: str) -> bool:
         return self.identifier(role) in self.schemas
+
+    @property
+    def fingerprint(self) -> str:
+        return fingerprint({"schemas": self.schemas, "authoring": self.authoring})
 
     def errors(self, value: Any, role: str):
         data = self.schemas[self.identifier(role)]

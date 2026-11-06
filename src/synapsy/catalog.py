@@ -13,6 +13,8 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import SchemaError
 from packaging.utils import canonicalize_name
 
 from .io import SynapsyError, fingerprint, package_path, parse_json, read_json, read_text
@@ -109,6 +111,8 @@ def _project(path: Path) -> tuple[dict[str, Any], str]:
     except tomllib.TOMLDecodeError as exc:
         raise SynapsyError(f"Invalid pyproject.toml: {path}") from exc
     project = data.get("project", {})
+    if not isinstance(project, dict):
+        raise SynapsyError(f"Expected project metadata table: {path}")
     version = project.get("version", "")
     if not version and "version" in project.get("dynamic", []):
         scm = data.get("tool", {}).get("setuptools_scm", {})
@@ -146,7 +150,10 @@ def discover_agents(root: Path) -> list[Entry]:
             None,
         )
         project, version = _project(package) if package else ({}, "")
-        distribution = data.get("python", {}).get("distribution") or project.get("name", "")
+        python_metadata = data.get("python", {})
+        if not isinstance(python_metadata, dict):
+            raise SynapsyError(f"Agent python metadata must be an object: {path}")
+        distribution = python_metadata.get("distribution") or project.get("name", "")
         result.append(
             Entry(
                 "agent",
@@ -177,6 +184,24 @@ def discover_projects(root: Path, kind: str) -> list[Entry]:
             "entry_points": project.get("entry-points", {}),
             "requires_python": project.get("requires-python", ""),
         }
+        module_roots = [path / "src"] if (path / "src").is_dir() else [path]
+        metadata["modules"] = sorted(
+            {
+                child.stem
+                for module_root in module_roots
+                for child in module_root.iterdir()
+                if not child.name.startswith(".")
+                and (
+                    (child.is_dir() and (child / "__init__.py").is_file())
+                    or (
+                        child.is_file()
+                        and child.suffix == ".py"
+                        and child.stem not in {"setup", "conftest"}
+                    )
+                )
+                and child.name != "tests"
+            }
+        )
         # Public package documentation helps a planner use newly discovered skills.
         readme = path / "README.md"
         if readme.exists() and readme.stat().st_size <= 256 * 1024:
@@ -261,12 +286,22 @@ def block_entries(data: Any, source: str) -> list[Entry]:
         raise SynapsyError(
             f"Block catalog requires definitions with id and config_schema: {source}"
         )
+    for item in data:
+        try:
+            Draft202012Validator.check_schema(item["config_schema"])
+        except SchemaError as exc:
+            raise SynapsyError(f"Invalid block configuration schema: {item['id']}") from exc
+        for key in ("required_hooks", "optional_hooks", "capabilities"):
+            values = item.get(key, [])
+            if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
+                raise SynapsyError(f"Block {key} must be a list of names: {item['id']}")
     return [
         Entry("block", item["id"], item.get("summary", ""), source, metadata=item) for item in data
     ]
 
 
 def load_catalog(workspace: Path | None = None, config_path: Path | None = None) -> Catalog:
+    _scm_version.cache_clear()
     config = read_json(config_path) if config_path else {}
     allowed = {"sdk", "agents", "skills", "blueprints", "blocks"}
     if set(config) - allowed:

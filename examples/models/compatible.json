@@ -1,0 +1,19 @@
+{
+  "provider": {
+    "openai-compatible": {
+      "name": "Local compatible model",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://localhost:8000/v1",
+        "apiKeyEnv": "SYNAPSY_MODEL_KEY"
+      },
+      "models": {
+        "your-model-id": {
+          "model": "openai/your-model-id",
+          "timeout_seconds": 120,
+          "max_output_tokens": 8192
+        }
+      }
+    }
+  }
+}

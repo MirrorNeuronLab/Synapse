@@ -4,15 +4,20 @@ Guidance for future AI coding agents working in `Synapse`.
 
 ## Project Shape
 
-Synapse is a new Python component for composing MirrorNeuron blueprints.
+Synapse contains the standalone `synapsy` pip distribution and CLI in
+`src/synapsy/`, with tests in `tests/`. `README.md` and `SPEC.md` describe the
+implemented interfaces: `synapsy create`, `synapsy verify`, and `synapsy catalog`.
+Typer and Rich provide the command-line interface. There is no MCP server.
 
-It should become a planning and scaffold-generation layer that combines:
+Catalog discovery combines:
 
 - agent templates from `../mn-agents`
 - reusable skill packages from `../mn-skills`
 - reference workflow patterns from `../mn-blueprints`
+- blocks, schemas, and authoring contracts from `../mn-python-sdk`
 
-The current first step is documentation only. Do not assume a Python package, CLI, MCP server, or generated blueprint scaffold already exists unless those files are present in the repo.
+Versioned references in `src/synapsy/data/` support standalone use. Refresh them
+explicitly with `scripts/sync_contracts.py`, preserving provenance and tests.
 
 ## Issue Fixing Policy
 
@@ -32,9 +37,11 @@ Given a special problem, Synapse should:
 3. choose reusable agents and skills
 4. propose a workflow topology
 5. validate the proposed composition
-6. later scaffold a deployable blueprint only after the plan is accepted
+6. generate and verify a blueprint through an explicit `create` command
 
 The key behavior is recomposition. Synapse should reassemble existing modules to solve different problems rather than hardcoding one fixed workflow.
+Keep analysis separate from file creation. `--plan-only` supports reviewing a
+composition before generating files with `--plan`.
 
 ## Repository Boundaries
 
@@ -43,7 +50,11 @@ Respect the existing MirrorNeuron separation of responsibilities:
 - `mn-agents` owns reusable agent templates.
 - `mn-skills` owns reusable Python helper packages.
 - `mn-blueprints` owns deployable workflow blueprints.
-- `Synapse` owns planning, recommendation, validation, and future scaffolding.
+- `mn-python-sdk` owns runtime authoring contracts and reusable blocks.
+- `Synapse` owns planning, recommendation, validation, and blueprint generation.
+
+Keep edits in this repository. `MirrorNeuron`, `mn-python-sdk`, `mn-cli`,
+`mn-api`, and the agent, skill, and blueprint repositories are read-only references.
 
 Do not move domain logic into shared agents or skills just because Synapse needs it. Domain prompts, policy choices, scenario data, customer assumptions, and final artifact semantics belong in the generated blueprint.
 
@@ -51,9 +62,9 @@ Do not make Synapse a runtime scheduler. MirrorNeuron remains responsible for ex
 
 ## Implementation Guidance
 
-When implementation begins, keep the first version small and inspectable.
+Keep the implementation small and inspectable.
 
-Recommended structure:
+Current structure:
 
 ```text
 Synapse/
@@ -61,35 +72,26 @@ Synapse/
   AGENTS.md
   README.md
   pyproject.toml
-  synapse/
-    orchestrator/
-      __init__.py
-      brief.py
-      catalog.py
-      compose.py
-      validate.py
-    mcp_server/
-      __init__.py
-      server.py
+  src/synapsy/
+    catalog.py
+    cli.py
+    create.py
+    llm.py
+    models.py
+    verify.py
+    checks/
+    data/
+  scripts/
+  examples/
   tests/
 ```
 
-Start with deterministic catalog reading and plan generation before adding LLM behavior. A useful first orchestrator can inspect local files, rank reference blueprints with simple metadata, and emit a clear composition plan without calling an external model.
-
-If LLM support is added later, it should be optional and configured through named environment variables or explicit runtime config. Tests should not require live provider access.
-
-## MCP Server Guidance
-
-The MCP server should expose Synapse capabilities to coding agents such as OpenAI Codex and Anthropic Claude Code.
-
-Target tool boundaries:
-
-- `analyze_problem`: turn a request into a structured problem brief.
-- `recommend_blueprint`: identify relevant reference blueprints.
-- `compose_blueprint`: propose selected agents, skills, workflow stages, and artifacts.
-- `validate_blueprint_plan`: check references and safety boundaries.
-
-Keep MCP tools narrow and auditable. They should return structured data plus human-readable explanations. File creation should be a separate explicit action, not a side effect of analysis.
+Prefer deterministic catalog discovery, assembly, and validation. Models propose
+typed plans; they do not control file writes or runtime execution. Keep LLM use
+optional and configured through named environment variables or explicit config.
+Discover new catalog entries dynamically instead of hardcoding component lists.
+Static verification must not import blueprint code. SDK compilation is explicit
+and opt-in because blueprint code can execute during compilation.
 
 ## Coding Rules
 
@@ -105,20 +107,27 @@ Keep MCP tools narrow and auditable. They should return structured data plus hum
 
 Favor deterministic tests that work offline.
 
-Useful tests for the first implementation:
+Run `python -m pytest`, `ruff check src tests scripts`,
+`ruff format --check src tests scripts`, and `python -m build`.
+Set `SYNAPSY_TEST_RUNTIME_PYTHON` only for optional local SDK compilation/block
+qualification. Default tests must not require live provider access.
 
-- catalog discovery finds expected entries in `mn-agents`, `mn-skills`, and `mn-blueprints`
+Maintain coverage for:
+
+- catalog discovery finds agents, skills, reference blueprints, and SDK blocks
 - missing catalog paths produce clear validation errors
-- a simple problem brief produces a composition plan with at least one reference blueprint
 - selected agents and skills must exist before validation passes
 - code-generation or shell-driving plans require an explicit sandbox note
 - LLM-capable plans use named config and do not hardcode provider credentials
+- generated packages pass verification and preserve their declared contracts
+- malformed input, unsafe paths, and provider failures produce clear diagnostics
+- wheel and sdist builds contain the standalone package and its reference data
 
 Provider-backed tests should be optional smoke tests only.
 
 ## Documentation Guidance
 
-Keep `SPEC.md` aligned with implementation. If the Python API, MCP tools, or scaffold shape changes, update the spec in the same change.
+Keep `SPEC.md` aligned with implementation. If the Python API, CLI, or scaffold shape changes, update the spec in the same change.
 
 When adding examples, make clear whether they are:
 
@@ -126,4 +135,5 @@ When adding examples, make clear whether they are:
 - target behavior
 - illustrative pseudo-code
 
-Avoid implying that Synapse can already generate or run blueprints until the implementation exists.
+Distinguish static verification, SDK compilation, and actual runtime execution.
+Do not imply that passing static checks proves a blueprint's runtime behavior.

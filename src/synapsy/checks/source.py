@@ -5,6 +5,9 @@ import re
 from pathlib import Path
 from typing import Any
 
+from packaging.utils import canonicalize_name
+
+from ..catalog import Catalog
 from ..io import SynapsyError, package_path, parse_json, pointer, read_text, walk_json
 from ..models import VerificationReport
 from ..schemas import SchemaBundle
@@ -103,11 +106,28 @@ def check_source(
     paths: dict[str, str],
     report: VerificationReport,
     schemas: SchemaBundle,
+    catalog: Catalog,
 ) -> None:
     trees: dict[Path, ast.AST] = {}
     risky = []
     lines = 0
     docs_text = ""
+    declared = set()
+    for kind in ("packages", "skills", "agents"):
+        records = documents.get("dependencies", {}).get(kind, [])
+        if isinstance(records, list):
+            declared.update(
+                canonicalize_name(item["name"])
+                for item in records
+                if isinstance(item, dict) and isinstance(item.get("name"), str)
+            )
+    owners = {}
+    for entry in catalog.entries:
+        for module in entry.metadata.get("modules", []):
+            owners[module] = entry
+        agent_module = entry.metadata.get("python", {}).get("module")
+        if agent_module:
+            owners[agent_module] = entry
     for path in files:
         relative = path.relative_to(root).as_posix()
         if path.is_symlink() or not path.is_file():
@@ -261,6 +281,21 @@ def check_source(
                         line=node.lineno,
                     )
         for module, line in imports:
+            owner = owners.get(module.split(".")[0])
+            if (
+                relative.startswith("payloads/")
+                and owner
+                and canonicalize_name(owner.distribution or owner.id) not in declared
+            ):
+                report.add(
+                    "error",
+                    "source.undeclared_dependency",
+                    "dependencies",
+                    f"Payload imports {module} without declaring {owner.distribution or owner.id}",
+                    relative,
+                    line=line,
+                    fix="Declare the owning distribution and version in dependencies.json",
+                )
             if relative.startswith("payloads/") and (
                 module.startswith("mn_sdk._") or module.startswith("mn_sdk.blueprints.")
             ):
@@ -288,6 +323,49 @@ def check_source(
         )
     for role, document in documents.items():
         for location, value in walk_json(document):
+            if (
+                role in {"workflow", "execution"}
+                and location
+                and location[-1] in {"definition", "handler"}
+                and isinstance(value, str)
+            ):
+                try:
+                    local, function = module_path(root, value)
+                except SynapsyError:
+                    local, function = None, ""
+                owner = owners.get(value.split(".")[0])
+                if local is None and owner is None:
+                    report.add(
+                        "error",
+                        "source.missing_module",
+                        "source",
+                        f"Executable module does not exist in the package or catalog: {value}",
+                        paths[role],
+                        pointer(location),
+                    )
+                elif owner and canonicalize_name(owner.distribution or owner.id) not in declared:
+                    report.add(
+                        "error",
+                        "source.undeclared_dependency",
+                        "dependencies",
+                        f"Executable module requires {owner.distribution or owner.id}",
+                        paths[role],
+                        pointer(location),
+                    )
+                elif local in trees:
+                    symbols = {
+                        node.name
+                        for node in trees[local].body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    }
+                    if location[-1] == "handler" and "run" not in symbols:
+                        report.add(
+                            "error",
+                            "source.handler_entrypoint",
+                            "source",
+                            "Handler modules must define run()",
+                            local.relative_to(root).as_posix(),
+                        )
             if not isinstance(value, str) or not value.startswith("domain.") or ":" not in value:
                 continue
             try:

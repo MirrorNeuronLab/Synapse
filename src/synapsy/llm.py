@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import os
 import re
+from contextlib import redirect_stdout
 from dataclasses import dataclass, field
+from io import StringIO
 from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import urlsplit
@@ -239,7 +241,10 @@ class LiteLLMClient:
         if config.extra_body:
             kwargs["extra_body"] = config.extra_body
         try:
-            response = litellm.completion(**kwargs)
+            # Provider libraries sometimes print help or debug text. Keep the
+            # CLI's machine-readable stdout independent of provider logging.
+            with redirect_stdout(StringIO()):
+                response = litellm.completion(**kwargs)
             choice = response.choices[0]
             if choice.finish_reason == "length":
                 raise SynapsyError("Model response was truncated; raise max_output_tokens")

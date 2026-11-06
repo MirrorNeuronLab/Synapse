@@ -93,6 +93,41 @@ def check_graph(
                     f"/steps/{index}",
                     "Select a catalog block or declare an executable implementation",
                 )
+            if step["id"] not in blocks.get("steps", {}):
+                run = step.get("run")
+                if not isinstance(run, dict) or not any(
+                    run.get(key) for key in ("definition", "handler", "agent")
+                ):
+                    report.add(
+                        "error",
+                        "graph.run_target",
+                        "topology",
+                        "Compiled steps require a run object with definition, handler, or agent",
+                        workflow_path,
+                        f"/steps/{index}/run",
+                    )
+                elif run.get("definition") and (run.get("handler") or run.get("agent")):
+                    report.add(
+                        "error",
+                        "graph.run_conflict",
+                        "topology",
+                        "StepSpec definition cannot be combined with a handler or agent",
+                        workflow_path,
+                        f"/steps/{index}/run",
+                    )
+                elif (
+                    run.get("agent")
+                    and not run.get("handler")
+                    and run["agent"] not in execution.get("agents", {}).get("registry", {})
+                ):
+                    report.add(
+                        "error",
+                        "graph.agent_binding",
+                        "topology",
+                        "Step references an unknown agent registry binding",
+                        workflow_path,
+                        f"/steps/{index}/run/agent",
+                    )
     graph = execution.get("agents", {})
     if not isinstance(graph, dict):
         return ancestors

@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from synapsy.io import SynapsyError
-from synapsy.llm import CompatibleClient, ModelConfig, load_model_config
+from synapsy.llm import CompatibleClient, LiteLLMClient, ModelConfig, load_model_config
 
 
 def config_file(tmp_path, provider="openai-compatible", model="nvidia/test"):
@@ -119,6 +119,49 @@ def test_native_providers_route_through_optional_adapter(tmp_path):
     config = load_model_config(path)
     assert config.adapter == "litellm"
     assert config.model == "anthropic/configured-model"
+
+
+def test_native_adapter_forwards_explicit_config_and_redacts_failures(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    calls = []
+
+    def completion(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    finish_reason="stop", message=SimpleNamespace(content='{"ok":true}')
+                )
+            ]
+        )
+
+    monkeypatch.setitem(sys.modules, "litellm", SimpleNamespace(completion=completion))
+    monkeypatch.setenv("NATIVE_KEY", "private-value")
+    config = ModelConfig(
+        "vendor",
+        "vendor/model",
+        "litellm",
+        "https://native.example/v1",
+        "NATIVE_KEY",
+        90,
+        5000,
+        0.2,
+        {"reasoning": {"enabled": False}},
+    )
+    assert LiteLLMClient(config).complete([]) == '{"ok":true}'
+    assert calls[0]["api_key"] == "private-value"
+    assert calls[0]["num_retries"] == 0
+    assert calls[0]["max_tokens"] == 5000
+
+    def failure(**kwargs):
+        raise RuntimeError("private-value")
+
+    monkeypatch.setitem(sys.modules, "litellm", SimpleNamespace(completion=failure))
+    with pytest.raises(SynapsyError) as error:
+        LiteLLMClient(config).complete([])
+    assert "private-value" not in str(error.value)
 
 
 @pytest.mark.parametrize(
