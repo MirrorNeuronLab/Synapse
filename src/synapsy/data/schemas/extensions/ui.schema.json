@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/ui.schema.json",
+  "title": "MirrorNeuron ui extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/ui.schema.json"
+    },
+    "configuration_contract": {
+      "type": "object"
+    },
+    "init_config_review": {
+      "type": "object"
+    },
+    "observability_dashboard": {
+      "type": "object"
+    },
+    "web_ui": {
+      "type": "object"
+    },
+    "starter_questions": {
+      "type": "array"
+    },
+    "setup_guide": {
+      "type": "object"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/response.schema.json",
+  "title": "MirrorNeuron response extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/response.schema.json"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "agent": {
+      "type": "object"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

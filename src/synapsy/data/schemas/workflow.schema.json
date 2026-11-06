@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/workflow.schema.json",
+  "title": "MirrorNeuron blueprint workflow",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/workflow.schema.json"
+    },
+    "workflow_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "goal": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "worker": {
+            "type": ["string", "object"]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "trigger_rule": {
+            "type": ["string", "object"]
+          },
+          "emits": {
+            "type": ["string", "array"]
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "control": {
+            "type": "object"
+          },
+          "implementation": {
+            "type": "object"
+          },
+          "inputs": {
+            "type": "object"
+          },
+          "outputs": {
+            "type": "object"
+          },
+          "config": {
+            "type": "object"
+          },
+          "in": {},
+          "out": {},
+          "on": {},
+          "run": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "properties": {
+                  "definition": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "agent": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "binding": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "handler": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "with": {
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "accepts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "condition": {
+            "type": ["string", "object"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "defaults": {
+      "type": "object"
+    },
+    "dynamic": {
+      "type": "object"
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "supervision": {
+          "enum": ["activity"],
+          "description": "Supervise live SDK progress and liveness without implicit phase elapsed limits. Explicit budgets still apply."
+        }
+      }
+    },
+    "policy": {
+      "type": "object"
+    },
+    "state": {
+      "type": "object"
+    },
+    "mode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entrypoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sink": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observers": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "child_workflows": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "planner",
+          "templates",
+          "inputs",
+          "outputs",
+          "max_rounds",
+          "max_steps_per_round"
+        ],
+        "properties": {
+          "planner": {
+            "type": "string"
+          },
+          "templates": {
+            "type": "object",
+            "minProperties": 1
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "max_rounds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "max_steps_per_round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 128
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["$schema", "steps"],
+  "additionalProperties": false
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/llm.schema.json",
+  "title": "MirrorNeuron llm extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/llm.schema.json"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "require_live": {
+      "type": "boolean"
+    },
+    "strict_json": {
+      "type": "boolean"
+    },
+    "quick_test_uses_fake": {
+      "type": "boolean"
+    },
+    "agent_role": {
+      "type": "string"
+    },
+    "backend": {
+      "type": "string"
+    },
+    "default_config": {
+      "type": "string"
+    },
+    "mock_mode": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "quantization": {
+      "type": "string"
+    },
+    "runtime_model": {
+      "type": "string"
+    },
+    "context_size": {
+      "type": "integer"
+    },
+    "parameter_count_b": {
+      "type": "number"
+    },
+    "agents": {
+      "type": "object"
+    },
+    "configs": {
+      "type": "object"
+    },
+    "structured_output_options": {
+      "type": "object"
+    },
+    "required_capabilities": {
+      "type": "array"
+    },
+    "responsibilities": {
+      "type": "array"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

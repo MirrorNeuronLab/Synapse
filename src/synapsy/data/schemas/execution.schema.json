@@ -1,0 +1,530 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/execution.schema.json",
+  "title": "MirrorNeuron blueprint execution",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/execution.schema.json"
+    },
+    "mode": {
+      "enum": ["compiled", "explicit"]
+    },
+    "type": {
+      "enum": ["batch", "service"]
+    },
+    "job_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agents": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registry": {
+          "type": "object"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["node_id"],
+            "properties": {
+              "node_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "agent_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alias": {
+                "type": "string",
+                "minLength": 1
+              },
+              "display_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uses": {
+                "type": "string",
+                "minLength": 1
+              },
+              "config": {
+                "type": "object"
+              },
+              "constraints": {
+                "type": ["object", "array"]
+              },
+              "resources": {
+                "type": "object"
+              },
+              "with": {
+                "type": "object"
+              },
+              "services": {
+                "type": ["array", "object"]
+              },
+              "requires_services": {
+                "type": ["array", "object"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from_node", "to_node"],
+            "properties": {
+              "edge_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from_node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to_node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "routing_mode": {
+                "type": "string",
+                "minLength": 1
+              },
+              "conditions": {
+                "type": ["object", "array"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "extra_nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["node_id"],
+            "properties": {
+              "node_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "agent_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alias": {
+                "type": "string",
+                "minLength": 1
+              },
+              "display_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uses": {
+                "type": "string",
+                "minLength": 1
+              },
+              "config": {
+                "type": "object"
+              },
+              "constraints": {
+                "type": ["object", "array"]
+              },
+              "resources": {
+                "type": "object"
+              },
+              "with": {
+                "type": "object"
+              },
+              "services": {
+                "type": ["array", "object"]
+              },
+              "requires_services": {
+                "type": ["array", "object"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "extra_edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from_node", "to_node"],
+            "properties": {
+              "edge_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from_node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to_node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "routing_mode": {
+                "type": "string",
+                "minLength": 1
+              },
+              "conditions": {
+                "type": ["object", "array"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "entrypoints": {
+          "type": ["array", "object"]
+        },
+        "auxiliary_entrypoints": {
+          "type": ["array", "object"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "workers": {
+      "type": "object"
+    },
+    "defaults": {
+      "type": "object"
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "placement": {
+          "type": "object",
+          "properties": {
+            "must_run_local": {
+              "type": "boolean",
+              "description": "Hard-pin the workflow and Job owner to the submitting runtime's local node."
+            }
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "properties": {
+        "os": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Required runtime operating-system name, for example darwin, linux or windows."
+        }
+      }
+    },
+    "remote_model_requirements": {
+      "type": "object",
+      "description": "Replace declared hardware resource sections when the model selected by config_path is a registered API provider. Managed DMR and Docker models retain baseline requirements.",
+      "required": ["config_path", "requirements"],
+      "properties": {
+        "config_path": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+        },
+        "requirements": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "cpu": {
+              "type": "object"
+            },
+            "memory": {
+              "type": "object"
+            },
+            "disk": {
+              "type": "object"
+            },
+            "gpu": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "policies": {
+      "type": "object"
+    },
+    "deployment": {
+      "type": "object"
+    },
+    "schedule": {
+      "type": "object"
+    },
+    "parameterized": {
+      "type": "object"
+    },
+    "service": {
+      "type": "object"
+    },
+    "cluster_distribution": {
+      "type": "object"
+    },
+    "interfaces": {
+      "type": "object"
+    },
+    "services": {
+      "type": ["object", "array"]
+    },
+    "required_services": {
+      "type": ["object", "array"]
+    },
+    "triggers": {
+      "type": ["object", "array"]
+    },
+    "required_context_engine": {
+      "type": ["boolean", "object"]
+    },
+    "reload": {
+      "type": ["boolean", "object"]
+    },
+    "agent_templates": {
+      "type": "object"
+    }
+  },
+  "required": ["$schema", "mode"],
+  "additionalProperties": false,
+  "x-mn-compilation-defaults": {
+    "schema_version": "mn.workflow.profile/v1",
+    "name": "blueprint",
+    "version": 1,
+    "handler_runtime": "sdk_step_runtime",
+    "manifest_defaults": {
+      "apiVersion": "mn.workflow/v1",
+      "kind": "Workflow",
+      "version": 1,
+      "manifest_version": "1.0",
+      "contract": {
+        "inputs": {},
+        "outputs": {
+          "primary": {
+            "id": "final_artifact",
+            "path": "final_artifact.json",
+            "type": "final_artifact",
+            "version": 1,
+            "schema_version": "mn.blueprint.final_artifact_contract.v1"
+          },
+          "artifacts": [
+            {
+              "artifact_id": "run_metadata",
+              "path": "run.json",
+              "type": "run_summary",
+              "mime_type": "application/json",
+              "producer": "local_run_store",
+              "schema_version": "mn.artifact.run_summary.v1"
+            },
+            {
+              "artifact_id": "resolved_config",
+              "path": "config.json",
+              "type": "resolved_config",
+              "mime_type": "application/json",
+              "producer": "local_run_store",
+              "schema_version": "mn.blueprint.config.v1"
+            },
+            {
+              "artifact_id": "event_stream",
+              "path": "events.jsonl",
+              "type": "event_stream",
+              "mime_type": "application/x-jsonlines",
+              "producer": "local_run_store",
+              "schema_version": "mn.blueprint.events.v1"
+            },
+            {
+              "artifact_id": "final_artifact",
+              "path": "final_artifact.json",
+              "type": "final_artifact",
+              "mime_type": "application/json",
+              "producer": "workflow",
+              "schema_version": "mn.blueprint.final_artifact.v1"
+            }
+          ]
+        },
+        "events": {
+          "stream": "events.jsonl",
+          "human_stream": "human.jsonl"
+        },
+        "status": {
+          "heartbeat": true
+        }
+      },
+      "requirements": {
+        "cpu": {
+          "min_cores": 1
+        },
+        "memory": {
+          "min_gb": 2
+        },
+        "disk": {
+          "min_gb": 1
+        },
+        "gpu": {
+          "min_count": 0
+        }
+      },
+      "interfaces": {
+        "outputs": [
+          "run.json",
+          "config.json",
+          "events.jsonl",
+          "final_artifact.json"
+        ],
+        "input_adapters": ["mock", "json", "file", "env_json"],
+        "output_adapters": ["local_run_store"],
+        "response_schema": "mn.blueprint.response.v1"
+      }
+    },
+    "workflow_defaults": {
+      "schema": "mn.workflow.problem_graph/v1",
+      "mode": "static_dag",
+      "dynamic": {
+        "enabled": false
+      },
+      "execution": {
+        "strategy": "serial"
+      },
+      "policy": {
+        "on_step_failure": "fail_workflow"
+      }
+    },
+    "step_defaults": {
+      "kind": "stage",
+      "label": "{{id_title}}",
+      "goal": "Run {{label}}.",
+      "action": "{{id}}",
+      "run": "{{id}}",
+      "emits": "{{id}}_completed",
+      "trigger_rule": "all_success",
+      "control": {
+        "required": true,
+        "failure_policy": "fail_workflow",
+        "retry": {
+          "max_attempts": 2,
+          "backoff_seconds": 1,
+          "backoff_multiplier": 2,
+          "jitter": 0
+        },
+        "timeout_seconds": 300,
+        "uncertainty": {
+          "min_confidence": 0.7,
+          "on_low_confidence": "human_review"
+        }
+      }
+    },
+    "source_step_defaults": {
+      "kind": "source",
+      "control": {
+        "timeout_seconds": 900,
+        "uncertainty": {
+          "min_confidence": 0,
+          "on_low_confidence": "continue_with_warning"
+        }
+      }
+    },
+    "sink_step_defaults": {
+      "kind": "sink",
+      "control": {
+        "uncertainty": {
+          "min_confidence": 0,
+          "on_low_confidence": "continue_with_warning"
+        }
+      }
+    },
+    "worker_defaults": {
+      "uses": "mn-agents.worker.python_docker@1",
+      "agent_type": "executor",
+      "type": "generic",
+      "with": {
+        "stereotype": "blueprint_docker_worker",
+        "environment": {
+          "MN_WORKFLOW_STEP_ID": "{{id}}"
+        }
+      }
+    },
+    "runtime_binding_defaults": {
+      "type": "worker",
+      "strategy": "single",
+      "risk": "medium",
+      "side_effect": "read"
+    },
+    "optional_upload_sources": [
+      "agents",
+      "steps",
+      "config",
+      "prompts",
+      "examples/sample_inputs",
+      "knowledge"
+    ],
+    "upload_paths": [
+      {
+        "source": "runtime",
+        "target": "runtime"
+      },
+      {
+        "source": "agents",
+        "target": "agents"
+      },
+      {
+        "source": "steps",
+        "target": "steps"
+      },
+      {
+        "source": "config",
+        "target": "config"
+      },
+      {
+        "source": "prompts",
+        "target": "prompts"
+      },
+      {
+        "source": "examples/sample_inputs",
+        "target": "{{blueprint_id}}/examples/sample_inputs"
+      },
+      {
+        "source": "knowledge",
+        "target": "knowledge"
+      }
+    ]
+  }
+}

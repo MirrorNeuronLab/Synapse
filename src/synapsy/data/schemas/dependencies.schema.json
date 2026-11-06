@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/dependencies.schema.json",
+  "title": "MirrorNeuron blueprint dependencies",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/dependencies.schema.json"
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "setup": {
+            "const": "on_install",
+            "description": "Run this skill's mn.skills.setup hook when adding the co-worker, before recording installation."
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact Python package version, pip version constraint, or trailing x/* wildcard.",
+            "examples": ["1.3.47", ">1.3.5", ">=1.3.5,<2.0", "1.3.x", "~=1.3.5"]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact Python package version, pip version constraint, or trailing x/* wildcard.",
+            "examples": ["1.3.47", ">1.3.5", ">=1.3.5,<2.0", "1.3.x", "~=1.3.5"]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "source", "name", "version"],
+        "properties": {
+          "type": {
+            "const": "pip"
+          },
+          "source": {
+            "const": "gar"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact Python package version, pip version constraint, or trailing x/* wildcard.",
+            "examples": ["1.3.47", ">1.3.5", ">=1.3.5,<2.0", "1.3.x", "~=1.3.5"]
+          },
+          "extras": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

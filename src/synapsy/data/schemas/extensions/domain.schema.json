@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/domain.schema.json",
+  "title": "MirrorNeuron domain extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/domain.schema.json"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

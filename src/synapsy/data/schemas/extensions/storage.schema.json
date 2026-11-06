@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/storage.schema.json",
+  "title": "MirrorNeuron storage extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/storage.schema.json"
+    },
+    "resources": {
+      "type": "array"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/mcp.schema.json",
+  "title": "MirrorNeuron MCP supervision extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/mcp.schema.json"
+    },
+    "profile": { "const": "mn.mcp.supervision.v1" },
+    "manual": { "type": "string", "pattern": "^@/.*\\.md$" },
+    "tools": { "type": "object", "additionalProperties": { "type": "object" } },
+    "service": { "type": "object" },
+    "preflight": { "type": "object" },
+    "activity": { "type": "object" }
+  },
+  "required": ["$schema", "profile", "manual", "tools"],
+  "additionalProperties": false
+}

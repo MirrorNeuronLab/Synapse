@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "synapsy"
+version = "0.1.0"
+description = "Compose and deeply verify canonical MirrorNeuron blueprints"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "typer>=0.20,<1",
+  "rich>=13.9,<16",
+  "jsonschema>=4.23,<5",
+  "referencing>=0.35,<1",
+  "pydantic>=2.10,<3",
+  "httpx>=0.27,<1",
+  "packaging>=24",
+  "setuptools-scm>=8,<10",
+]
+
+[project.optional-dependencies]
+llm = ["litellm>=1.60,<2"]
+sdk = ["mirrorneuron-python-sdk[blueprint-blocks]>=1.3.61,<2"]
+dev = ["pytest>=8,<10", "pytest-cov>=5", "ruff>=0.12,<1", "build>=1.2"]
+
+[project.scripts]
+synapsy = "synapsy.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/synapsy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "scripts", "examples", "README.md", "SPEC.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+markers = ["integration: requires an explicitly selected local runtime Python"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]

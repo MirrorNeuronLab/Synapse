@@ -1,0 +1,34 @@
+{
+  "files": {
+    "authoring.json": "2d2e8a89f1d8505d0c0198744ad11a5e0fbd13ddc02a62af4d7a64a1889db659",
+    "catalog.json": "fec1ebb4a45ef9569a3adfb75aa1cf4d8edda0076ddad64b86ba4a562bb8fe38",
+    "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
+    "schemas/dependencies.schema.json": "ceb2f485e35f5aefba3f73ed969b7eca07ea15dc976bdb94f9c079b1f99230c9",
+    "schemas/execution.schema.json": "2058fcf21c88c4a107fd572bb2f0507a510339e8d5169977be147f5a994bed14",
+    "schemas/extension.schema.json": "787974d34f03a7f8e77fb98c4c1071027b4301c3944ed4693a909a27e1c49105",
+    "schemas/extensions/agentic.schema.json": "83b5ebaddb77ff58e358b88f917a84805a7a3016413eead13949681cda3236ad",
+    "schemas/extensions/airgap.schema.json": "b748525702d40f834c8a51518dcfd85a47e7395d2e3acaf2af247c4d82038786",
+    "schemas/extensions/blocks.schema.json": "5b64b7d089840c25be4884ab2c98c731b2c0ef6909b0e2be40f5da356855d847",
+    "schemas/extensions/context.schema.json": "5e2edb32d931e7708118dc5aca0db84a6dfea30fdd24ce89a9e06814ba67d895",
+    "schemas/extensions/domain.schema.json": "022ed51885033155ccf4f34afffe33a9b70ee8e00aac4d1ffe5927902c3d14af",
+    "schemas/extensions/llm.schema.json": "378773f59eadfdbdd518cbabf716773052b78db6b7dc13ad6dde81ba9609ac75",
+    "schemas/extensions/mcp.schema.json": "8d6c681e28e2cae1d5922afb8342ef6fa3d28a0533874830a8694f0f692cca18",
+    "schemas/extensions/product.schema.json": "3f9a905ded93a6781c430f7b45cfd6771fb8dc66f41c165209bab3cf598e6325",
+    "schemas/extensions/rag.schema.json": "799e2e2196963e321c02a6b333e316d52c33e66377d14acce822da648d479a5f",
+    "schemas/extensions/response.schema.json": "03677a2c652dbad33abc5e60748be2b975bc0ecedf27b6f078f5c6a1b3570343",
+    "schemas/extensions/storage.schema.json": "7858355de328943f3fece1163f8bcd8e0c3415ac532def2d092e4a660dbadcf4",
+    "schemas/extensions/testing.schema.json": "5a3e01627fc3a6376a72881977f890430d9e8ba83a4c8914c4540d77ab2d973d",
+    "schemas/extensions/ui.schema.json": "5b24983e138a95d6af58a22a3698dbf337171b789a43933b8c277914e431fee2",
+    "schemas/manifest.schema.json": "45315f57510ea107eac55d66f8215548facc7f0ac012de3515fdaf646c43950e",
+    "schemas/resolved.schema.json": "b2f3013d3f54e2474f670c004b1700f1b532ed5f2d637ae04a0047077cbbb8d9",
+    "schemas/workflow.schema.json": "85b02f736ff9caf72b17426a9dc75d80fa82e49b5571b2e5d66b88a7e64a8efc"
+  },
+  "format": "MirrorNeuron blueprint v1",
+  "license": "MIT; source schema and catalog copyrights remain with MirrorNeuron contributors",
+  "note": "A versioned authoring reference, not proof of installed runtime capabilities. Configured sources replace their bundled catalogs.",
+  "sources": {
+    "mn-agents": "319c91910a93613aa9e11fc264879a3cb3b207b7",
+    "mn-python-sdk": "a925431227892d8dbfdfe42baa0bfd48c45b8a43",
+    "mn-skills": "60f2213a851523490712ead13ce368e34f2ec8a4"
+  }
+}

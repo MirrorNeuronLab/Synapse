@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/rag.schema.json",
+  "title": "MirrorNeuron rag extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/rag.schema.json"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "required": {
+      "type": "boolean"
+    },
+    "embedding_healthcheck_enabled": {
+      "type": "boolean"
+    },
+    "index_on_startup": {
+      "type": "boolean"
+    },
+    "backend": {
+      "const": "duckdb"
+    },
+    "embedding_api_base": {
+      "type": "string"
+    },
+    "embedding_document_prefix": {
+      "type": "string"
+    },
+    "embedding_model": {
+      "type": "string"
+    },
+    "embedding_provider": {
+      "type": "string"
+    },
+    "embedding_query_prefix": {
+      "type": "string"
+    },
+    "embedding_start_command": {
+      "type": "string"
+    },
+    "grounding_policy": {
+      "type": "string"
+    },
+    "knowledge_dir": {
+      "type": "string"
+    },
+    "namespace": {
+      "type": "string"
+    },
+    "privacy": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "chunk_overlap": {
+      "type": "integer"
+    },
+    "chunk_size": {
+      "type": "integer"
+    },
+    "max_context_chars": {
+      "type": "integer"
+    },
+    "top_k": {
+      "type": "integer"
+    },
+    "vector_dim": {
+      "type": "integer"
+    },
+    "retrieval_targets": {
+      "type": "array"
+    },
+    "canonical_root": {
+      "type": "string"
+    },
+    "db_root": {
+      "type": "string"
+    },
+    "db_path": {
+      "type": "string"
+    },
+    "collection_name": {
+      "type": "string"
+    },
+    "index_name": {
+      "type": "string"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

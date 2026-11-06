@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/agentic.schema.json",
+  "title": "MirrorNeuron agentic extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/agentic.schema.json"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "allow_generated_code": {
+      "type": "boolean"
+    },
+    "allow_goal_refinement": {
+      "type": "boolean"
+    },
+    "allow_prompt_creation": {
+      "type": "boolean"
+    },
+    "default_mode": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "quick_test_behavior": {
+      "type": "string"
+    },
+    "max_iterations_per_agent": {
+      "type": "integer"
+    },
+    "max_tool_calls_per_agent": {
+      "type": "integer"
+    },
+    "max_total_tool_calls": {
+      "type": "integer"
+    },
+    "generated_code": {
+      "type": "object"
+    },
+    "isolation": {
+      "type": "object"
+    },
+    "agent_ids": {
+      "type": "array"
+    },
+    "allowed_tools": {
+      "type": "array"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

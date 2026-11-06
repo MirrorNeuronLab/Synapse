@@ -1,0 +1,147 @@
+from __future__ import annotations
+
+from collections import deque
+from typing import Any
+
+from ..models import VerificationReport
+
+
+def check_graph(
+    workflow: dict[str, Any],
+    execution: dict[str, Any],
+    blocks: dict[str, Any],
+    report: VerificationReport,
+    workflow_path: str,
+    execution_path: str,
+) -> dict[str, set[str]]:
+    steps = workflow.get("steps", [])
+    ids = [step["id"] for step in steps]
+    report.metrics["logical_steps"] = len(ids)
+    if len(set(ids)) != len(ids):
+        report.add(
+            "error",
+            "graph.duplicate_step",
+            "topology",
+            "Step IDs must be unique",
+            workflow_path,
+            "/steps",
+            "Give each step a distinct ID",
+        )
+    if "edges" in workflow and any("needs" in step for step in steps):
+        report.add(
+            "error",
+            "graph.mixed_edges",
+            "topology",
+            "Use needs or edges, not both",
+            workflow_path,
+            fix="Choose one logical dependency representation",
+        )
+    parents: dict[str, set[str]] = {identifier: set() for identifier in ids}
+    edges = [(parent, step["id"]) for step in steps for parent in step.get("needs", [])]
+    edges.extend((edge["from"], edge["to"]) for edge in workflow.get("edges", []))
+    for source, target in edges:
+        if source not in parents or target not in parents:
+            report.add(
+                "error",
+                "graph.unknown_step",
+                "topology",
+                f"Dependency {source} → {target} references an unknown step",
+                workflow_path,
+                fix="Declare the step or correct the dependency",
+            )
+        else:
+            parents[target].add(source)
+    children: dict[str, list[str]] = {identifier: [] for identifier in parents}
+    for child, upstream in parents.items():
+        for parent in upstream:
+            children[parent].append(child)
+    pending = {key: len(value) for key, value in parents.items()}
+    ready = deque(key for key, value in pending.items() if not value)
+    report.metrics["entry_steps"] = sorted(ready)
+    report.metrics["terminal_steps"] = sorted(key for key, value in children.items() if not value)
+    visited = 0
+    ancestors = {key: set() for key in parents}
+    while ready:
+        parent = ready.popleft()
+        visited += 1
+        for child in children[parent]:
+            ancestors[child].update(ancestors[parent] | {parent})
+            pending[child] -= 1
+            if pending[child] == 0:
+                ready.append(child)
+    if visited != len(parents):
+        report.add(
+            "error",
+            "graph.cycle",
+            "topology",
+            "Logical workflow contains a cycle",
+            workflow_path,
+            fix="Use explicit bounded dynamic workflow facilities for loops",
+        )
+    if execution.get("mode") == "compiled":
+        for index, step in enumerate(steps):
+            implementation = any(
+                step.get(key) for key in ("run", "agent_id", "implementation", "control")
+            )
+            if step["id"] not in blocks.get("steps", {}) and not implementation:
+                report.add(
+                    "error",
+                    "graph.no_implementation",
+                    "topology",
+                    "Compiled step has no block, StepSpec or agent implementation",
+                    workflow_path,
+                    f"/steps/{index}",
+                    "Select a catalog block or declare an executable implementation",
+                )
+    graph = execution.get("agents", {})
+    if not isinstance(graph, dict):
+        return ancestors
+    nodes = (
+        graph.get("nodes", [])
+        if execution.get("mode") == "explicit"
+        else graph.get("extra_nodes", [])
+    )
+    physical_ids = [node["node_id"] for node in nodes]
+    report.metrics["physical_nodes"] = len(physical_ids)
+    if len(set(physical_ids)) != len(physical_ids):
+        report.add(
+            "error",
+            "graph.duplicate_node",
+            "topology",
+            "Physical node IDs must be unique",
+            execution_path,
+            "/agents",
+        )
+    if execution.get("mode") == "explicit":
+        if not nodes:
+            report.add(
+                "error",
+                "graph.empty_physical",
+                "topology",
+                "Explicit execution requires physical nodes",
+                execution_path,
+                "/agents/nodes",
+            )
+        for index, edge in enumerate(graph.get("edges", [])):
+            for key in ("from_node", "to_node"):
+                if edge[key] not in physical_ids:
+                    report.add(
+                        "error",
+                        "graph.unknown_node",
+                        "topology",
+                        "Edge references an unknown physical node",
+                        execution_path,
+                        f"/agents/edges/{index}/{key}",
+                    )
+        for key in ("entrypoints", "auxiliary_entrypoints"):
+            for identifier in graph.get(key, []):
+                if identifier not in physical_ids:
+                    report.add(
+                        "error",
+                        "graph.unknown_entrypoint",
+                        "topology",
+                        "Entrypoint references an unknown physical node",
+                        execution_path,
+                        f"/agents/{key}",
+                    )
+    return ancestors

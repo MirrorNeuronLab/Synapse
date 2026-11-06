@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/product.schema.json",
+  "title": "MirrorNeuron product extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/product.schema.json"
+    },
+    "agent_role": {
+      "type": "string"
+    },
+    "business_goal": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "collaboration_group": {
+      "type": "string"
+    },
+    "customizable_for": {
+      "type": "string"
+    },
+    "llm_agent_role": {
+      "type": "string"
+    },
+    "output": {
+      "type": "string"
+    },
+    "overview": {
+      "type": "string"
+    },
+    "problem_solved": {
+      "type": "string"
+    },
+    "simulation_type": {
+      "type": "string"
+    },
+    "target_user": {
+      "type": "string"
+    },
+    "target_users": {
+      "type": "string"
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "accent_color": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "capabilities": {
+      "type": "array"
+    },
+    "features": {
+      "type": "array"
+    },
+    "runtime_features": {
+      "type": "array"
+    },
+    "search_terms": {
+      "type": "array"
+    },
+    "intent": {
+      "type": "object"
+    },
+    "product": {
+      "type": "object"
+    },
+    "pricing": {
+      "type": "object"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

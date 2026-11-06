@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/airgap.schema.json",
+  "title": "MirrorNeuron airgap extension",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/airgap.schema.json"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "policy": {
+      "type": "object"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

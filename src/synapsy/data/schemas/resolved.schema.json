@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/resolved.schema.json",
+  "title": "Resolved worker blueprint descriptor",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/resolved.schema.json"
+    },
+    "fingerprint": {
+      "type": "string"
+    },
+    "manifest": {
+      "$ref": "https://mirrorneuron.io/schemas/blueprint/v1/manifest.schema.json"
+    },
+    "definition": {
+      "type": "object"
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "documents": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "$schema",
+    "fingerprint",
+    "manifest",
+    "definition",
+    "configuration",
+    "documents"
+  ],
+  "additionalProperties": false
+}

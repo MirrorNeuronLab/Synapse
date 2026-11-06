@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/contracts.schema.json",
+  "title": "MirrorNeuron blueprint contracts",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://mirrorneuron.io/schemas/blueprint/v1/contracts.schema.json"
+    },
+    "events": {
+      "type": "object"
+    },
+    "input_adapters": {
+      "type": "object"
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "outputs": {
+      "type": "object"
+    },
+    "artifacts": {
+      "type": "object"
+    },
+    "privacy": {
+      "type": "object"
+    },
+    "status": {
+      "type": "object"
+    },
+    "live_inputs": {
+      "type": "object"
+    },
+    "input_validation": {
+      "type": ["object", "array"]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "users": {
+      "type": "array"
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}
