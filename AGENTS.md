@@ -75,7 +75,8 @@ Synapse/
   src/synapsy/
     catalog.py
     cli.py
-    create.py
+    create/
+    templates/
     llm.py
     models.py
     verify.py

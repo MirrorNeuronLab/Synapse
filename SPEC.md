@@ -28,7 +28,8 @@ warnings without misclassifying them as SDK schema violations.
 | `catalog.py` | Discovery, identities, versions and ranking |
 | `schemas.py` | Local schemas, frozen defaults and public authoring API |
 | `llm.py` | Provider config and transport adapters |
-| `create.py` | Composition, assembly, validation and atomic publication |
+| `create/` | Plan construction, model composition, file assembly and atomic publication |
+| `templates/` | Packaged test source included in generated blueprints |
 | `verify.py`, `checks/` | Deterministic checks and opt-in SDK compilation |
 | `reporting.py`, `cli.py` | Output and command boundaries |
 | `data/` | Versioned standalone references and provenance |
