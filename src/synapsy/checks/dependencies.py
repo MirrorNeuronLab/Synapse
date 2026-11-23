@@ -48,6 +48,15 @@ def check_dependencies(
     declared = set()
     for field, kind in (("packages", "package"), ("skills", "skill"), ("agents", "agent")):
         for index, record in enumerate(dependencies.get(field, [])):
+            if field == "skills" and record.get("type") in {"npm", "agent_skill"}:
+                # External sources are pinned by runtime preparation. The
+                # offline Python distribution catalog cannot resolve them.
+                key = (record["type"], record["name"])
+                if key in seen:
+                    report.add("error", "dependency.duplicate", "dependencies",
+                               f"Duplicate {record['type']} dependency: {record['name']}", path, f"/{field}/{index}")
+                seen.add(key)
+                continue
             name, version = record["name"], record["version"]
             location = f"/{field}/{index}"
             normalized = canonicalize_name(name)

@@ -34,7 +34,7 @@ def authoring_contract(sdk_root: Path) -> dict:
 
     return {
         "exports": constant("mn_sdk/blueprint/_api.py", "EXPORTS"),
-        "runners": constant("mn_sdk/runner_types.py", "RUNNERS"),
+        "runners": constant("mn_sdk/workflows/runners.py", "RUNNERS"),
     }
 
 
