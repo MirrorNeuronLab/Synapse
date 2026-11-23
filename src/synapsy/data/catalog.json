@@ -1799,23 +1799,6 @@
       "version": "1.4.1.dev10"
     },
     {
-      "description": "Reusable Slack OAuth bot message helper for MirrorNeuron blueprints.",
-      "distribution": "mirrorneuron-slack-communicate-skill",
-      "id": "mirrorneuron-slack-communicate-skill",
-      "kind": "skill",
-      "metadata": {
-        "dependencies": [],
-        "documentation": "# Slack Communicate Skill\n\n`Package:` `mirrorneuron-slack-communicate-skill`\n\nReusable Slack OAuth bot message helper for MirrorNeuron blueprints.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
-        "entry_points": {},
-        "modules": [
-          "mn_slack_communicate_skill"
-        ],
-        "requires_python": ">=3.12"
-      },
-      "source": "reference:mn-skills/slack_communicate_skill",
-      "version": "1.4.1.dev10"
-    },
-    {
       "description": "Reusable CSV/table profiling, numeric summary, and data quality helpers.",
       "distribution": "mirrorneuron-spreadsheet-analysis-skill",
       "id": "mirrorneuron-spreadsheet-analysis-skill",
