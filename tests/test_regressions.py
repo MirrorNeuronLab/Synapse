@@ -162,6 +162,9 @@ def test_reference_preserves_custom_paths_legal_terms_and_documentation(
     (blueprint / "process.json").write_bytes((blueprint / "workflow.json").read_bytes())
     (blueprint / "workflow.json").unlink()
     (blueprint / "LICENSE.md").write_text("Custom legal terms")
+    (blueprint / ".python-version").write_text("3.12\n")
+    (blueprint / "payloads/steps").mkdir(exist_ok=True)
+    (blueprint / "payloads/steps/.gitkeep").touch()
     edit_json(
         blueprint,
         "manifest.json",
@@ -175,6 +178,8 @@ def test_reference_preserves_custom_paths_legal_terms_and_documentation(
     assert manifest["license"] == manifest["terms"] == "LICENSE.md"
     assert (output / "LICENSE.md").read_text() == "Custom legal terms"
     assert (output / "README.md").read_bytes() == (blueprint / "README.md").read_bytes()
+    assert (output / ".python-version").read_text() == "3.12\n"
+    assert (output / "payloads/steps/.gitkeep").is_file()
     assert manifest["extensions"]["mn.blocks"]["file"] == "extensions/mn.blocks.json"
 
 

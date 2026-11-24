@@ -92,7 +92,9 @@ File generation uses a sibling staging directory and only publishes a passing
 package. Existing destinations are rejected. The destination name is reserved
 before rename; failures clean staging without replacing existing content.
 There is no force/overwrite mode. Role collisions, traversal, and excluded hidden
-code directories fail. README/SPEC assets may explicitly preserve reference docs.
+code directories fail. Standard text assets may include `.gitignore`,
+`.env.example`, `.python-version`, and `.gitkeep`. README/SPEC assets may
+explicitly preserve reference docs.
 
 `.synapsy/plan.json`, `verification.json`, and `provenance.json` record the plan,
 completed checks, generator version, plan/catalog hashes and schema source. These

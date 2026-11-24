@@ -72,7 +72,8 @@ def assemble(plan: BlueprintPlan, root: Path) -> None:
             path in documents
             and path not in {"README.md", "SPEC.md"}
             or any(
-                part.startswith(".") and part not in {".gitignore", ".env.example"}
+                part.startswith(".")
+                and part not in {".gitignore", ".env.example", ".python-version", ".gitkeep"}
                 for part in path.split("/")
             )
             or any(
