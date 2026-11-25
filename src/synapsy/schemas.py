@@ -15,11 +15,17 @@ from .io import SynapsyError, fingerprint, read_json, read_text
 SCHEMA_ROOT = "https://mirrorneuron.io/schemas/blueprint/v1/"
 
 
+def sdk_contracts_root(sdk_root: Path) -> Path:
+    """Locate data-only contracts in a current or previously released checkout."""
+    shared = sdk_root / "packages/contracts/src/mn_sdk_shared"
+    return shared if (shared / "__init__.py").is_file() else sdk_root / "mn_sdk"
+
+
 def authoring_contract(sdk_root: Path) -> dict:
     """Read the SDK's literal public API contract without importing runtime code."""
 
-    def constant(relative: str, name: str):
-        tree = ast.parse(read_text(sdk_root / relative))
+    def constant(path: Path, name: str):
+        tree = ast.parse(read_text(path))
         for node in tree.body:
             if isinstance(node, ast.Assign) and any(
                 isinstance(target, ast.Name) and target.id == name for target in node.targets
@@ -33,15 +39,15 @@ def authoring_contract(sdk_root: Path) -> dict:
         raise SynapsyError(f"SDK public authoring contract is missing {name}")
 
     return {
-        "exports": constant("mn_sdk/blueprint/_api.py", "EXPORTS"),
-        "runners": constant("mn_sdk/workflows/runners.py", "RUNNERS"),
+        "exports": constant(sdk_root / "mn_sdk/blueprint/_api.py", "EXPORTS"),
+        "runners": constant(sdk_contracts_root(sdk_root) / "workflows/runners.py", "RUNNERS"),
     }
 
 
 class SchemaBundle:
     def __init__(self, sdk_root: Path | None = None):
         root = (
-            sdk_root / "mn_sdk/blueprints/schemas"
+            sdk_contracts_root(sdk_root) / "blueprints/schemas"
             if sdk_root
             else Path(str(files("synapsy").joinpath("data/schemas")))
         )

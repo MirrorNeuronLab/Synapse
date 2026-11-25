@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from synapsy.catalog import discover_agents, discover_blocks, discover_projects  # noqa: E402
 from synapsy.io import json_text  # noqa: E402
-from synapsy.schemas import authoring_contract  # noqa: E402
+from synapsy.schemas import authoring_contract, sdk_contracts_root  # noqa: E402
 
 
 def main():
@@ -30,7 +30,7 @@ def main():
     sdk = workspace / "mn-python-sdk"
     target = ROOT / "src/synapsy/data"
     target.mkdir(parents=True, exist_ok=True)
-    source = sdk / "mn_sdk/blueprints/schemas"
+    source = sdk_contracts_root(sdk) / "blueprints/schemas"
     shutil.copytree(source, target / "schemas", dirs_exist_ok=True)
     (target / "authoring.json").write_text(json_text(authoring_contract(sdk)))
     entries = (
