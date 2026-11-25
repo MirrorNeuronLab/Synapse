@@ -46,6 +46,22 @@ def test_modern_agent_index_and_resource_metadata(tmp_path):
     assert entries[0].metadata["version"] == 2
 
 
+def test_wit_component_is_part_of_its_owning_skill(tmp_path):
+    package = tmp_path / "mn-skills" / "example_skill"
+    (package / "wasm").mkdir(parents=True)
+    (package / "pyproject.toml").write_text('[project]\nname="mn-example-skill"\nversion="2.3.4"\n')
+    (package / "wasm/Cargo.toml").write_text('[package]\nname="example_skill"\nversion="1.0.0"\n')
+    catalog = load_catalog(tmp_path)
+    [skill] = catalog.of_kind("skill")
+    assert (skill.id, skill.version) == ("mn-example-skill", "2.3.4")
+    assert catalog.find("skill", "example_skill") == skill
+    assert skill.metadata["wit"] == {
+        "name": "example_skill",
+        "version": "1.0.0",
+        "target": "wasm32-wasip3",
+    }
+
+
 def test_blueprint_index_is_authoritative(tmp_path, blueprint):
     root = blueprint.parent
     write(root / "index.json", [blueprint.name])

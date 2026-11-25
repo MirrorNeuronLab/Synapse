@@ -156,7 +156,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/worker_python_host_agent/src/mn_worker_python_host_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "WASI 0.3 component worker with a private invocation directory.",
@@ -291,7 +291,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/worker_wasmtime_agent/src/mn_worker_wasmtime_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "Generic Python worker executed by MirrorNeuron.Runner.DockerWorker.",
@@ -470,7 +470,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/worker_python_docker_agent/src/mn_worker_python_docker_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "Host-local LLM worker shape with an llm_config reference.",
@@ -585,7 +585,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/worker_llm_host_agent/src/mn_worker_llm_host_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "Reduce sink that marks a run complete when the final message arrives.",
@@ -700,7 +700,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/control_terminal_sink_agent/src/mn_control_terminal_sink_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "Map router for message ingress and lightweight routing nodes.",
@@ -803,7 +803,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/control_message_router_agent/src/mn_control_message_router_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "Generic BEAM module node with module source and emitted message type.",
@@ -912,7 +912,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/module_beam_module_agent/src/mn_module_beam_module_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "Generic OpenShell-backed service shape with port and tunnel metadata.",
@@ -1027,7 +1027,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/service_openshell_agent/src/mn_service_openshell_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "",
@@ -1078,7 +1078,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_operation_router_agent/src/mn_prototype_operation_router_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "",
@@ -1132,7 +1132,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_stateful_step_agent/src/mn_prototype_stateful_step_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "",
@@ -1183,7 +1183,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_entity_queue_agent/src/mn_prototype_entity_queue_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "",
@@ -1236,7 +1236,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_bounded_tool_loop_agent/src/mn_prototype_bounded_tool_loop_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "",
@@ -1289,7 +1289,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_actor_review_agent/src/mn_prototype_actor_review_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "",
@@ -1353,7 +1353,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_artifact_finalizer_agent/src/mn_prototype_artifact_finalizer_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "",
@@ -1409,7 +1409,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_supervised_service_agent/src/mn_prototype_supervised_service_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "",
@@ -1463,7 +1463,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_stream_processor_agent/src/mn_prototype_stream_processor_agent/resources/agent.json",
-      "version": "1.4.1.dev4"
+      "version": "1.4.1.dev5"
     },
     {
       "description": "MirrorNeuron skill package for reusable LLM actor review prompt and finding helpers.",
@@ -1480,7 +1480,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/actor_review_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded goal, prompt, tool, trace, and generated-code helpers for isolated autonomous research workers.",
@@ -1497,7 +1497,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/autonomous_research_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded offline Elixir/Erlang module and syntax dependency extraction.",
@@ -1521,7 +1521,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/beam_analysis_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable client report outline, Markdown rendering, and quality review helpers.",
@@ -1538,7 +1538,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/client_report_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable code/script specification, safe filename, and Python skeleton helpers.",
@@ -1555,7 +1555,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/code_generation_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded grepai discovery, offline BM25/literal retrieval and reusable Tree-sitter navigation.",
@@ -1567,7 +1567,7 @@
           "PyYAML>=6.0",
           "mirrorneuron-static-code-analysis-skill>=1.4.1.dev0,<2"
         ],
-        "documentation": "# Code Search Skill\n\nFor offline literal navigation over an already authorized capture:\n\n```python\nfrom mn_code_search_skill import TextSearchIndex\nindex = TextSearchIndex({'src/store.py': 'def save():\\n    return True\\n'})\nhits = index.search('save')  # Literal, not semantic; explicit truncation.\nevidence = index.read('src/store.py', 1, 2)  # Exact lines and captured SHA-256.\n```\n\n`TextSearchIndex` has no external calls or writes. It caps the corpus at 5,000\nfiles / 20 MB, each file at 500 KB, and reads at 200 lines / 16 KB by default.\nIt keeps an immutable text copy. Handles identify that capture; the caller must\ncheck freshness separately. Empty results are not evidence of absence. This\nadditive Python API does not alter the existing semantic-search tool registry.\n\n`mirrorneuron-code-search-skill` provides a standalone external-code retrieval\ncapability with grepai 0.37.0 for semantic search and\n[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) for cached local tracing.\nThe declared `mirrorneuron-static-code-analysis-skill` dependency supplies the\nsame pinned grammar adapters and conservative binding policy as offline analysis.\nIt does not store source repositories in runtime\nmemory or enable itself in a blueprint. Generic callers choose the corpus,\nquestion, retrieval budget and interpretation.\n\nPrepare the pinned grepai executable explicitly outside the source repository.\nThe upstream release is [v0.37.0](https://github.com/yoanbernabeu/grepai/releases/tag/v0.37.0).\nThe Linux ARM64 archive SHA-256 is\n`d55b16073a977a2f19dbfca73e14f9322d68ae478d8d84c2655ed7b482fa5438`;\nLinux AMD64 is\n`f4862fb939d45f7ce1e1d3d97269d14ac5882e7c5614aecee16df3ae486466f8`.\nVerify the downloaded archive before extracting its executable. No implicit\ndownload occurs during search. Do not run the upstream shell installer inside\na managed worker.\n\nInstall the Python package in the calling environment, then bind the already\nserving EmbeddingGemma route. The example endpoint is Docker Model Runner's\nlocal OpenAI-compatible endpoint; an SDK gateway can supply the same model\nroute. Authentication is caller-supplied and never persisted in the snapshot.\n\n```python\nfrom pathlib import Path\nfrom mn_code_search_skill import CodeSearchClient, EmbeddingRoute, freeze_sources\n\nsource = Path('/authorized/source').resolve()\nroute = EmbeddingRoute('http://localhost:12434/engines/v1')\nfreeze_sources(source, '/owned/index/review-001', ['src/payments.py', 'src/storage.py'],\n               route=route, revision='reviewed-source-revision')\nclient = CodeSearchClient('/owned/index/review-001', binary='/owned/tools/grepai')\nclient.index(timeout=300)  # Explicit embedding calls; own bounded foreground scan.\nhits = client.search('recovery callback sends a charge before acknowledgment', limit=5)\nsources = client.fetch([h['candidate_id'] for h in hits['candidates'][:2]])\n```\n\n`search` returns compact candidate metadata; `fetch` reads complete canonical\nlines, including a SHA-256, immutable snapshot identity, byte bounds and a\nstatic-source qualification. The fetched source text is never taken from the\ntool's untrusted text field. `trace` builds a Tree-sitter syntax index once per\nclient/snapshot and reuses its symbol and adjacency maps. Every trace verifies\nall current and frozen source hashes. Line offsets are also cached to avoid\nrepeated source-prefix scans. A trace needs no CLI, running embedding service or model call.\nTree-sitter supplies named definitions/call syntax in 13 languages; imported,\nmember and dynamic dispatch remain unresolved. C/C++ unique names bind only\nwithin a top-level source tree; other calls bind lexically in the same file.\nSyntax candidates require interpretation and do not establish runtime behavior.\nEdges to unindexed symbols are retained in `unresolved_edges` with their source\ncall-site handles. `fetch(..., context_lines=8)` can add nearby complete lines\nwithout guessing a function body or trusting an external tool's excerpt.\n\nTrace output is bounded to 128 definitions and 256 call sites, traversing callers\nand callees for 1..3 hops. Gaps and ambiguous/overloaded names remain explicit.\nUse `path::qualified_name` to narrow ambiguous short names. Anonymous callbacks\nand top-level calls are outside the function graph.\nTrace receipts use `mode=\"tree-sitter\"`. Regex graph tracing is unsupported.\n\nIndexes use the upstream GOB backend in the owned snapshot. RPG enrichment,\nframework rewriting and update checks are disabled. Search uses upstream hybrid\nfusion without path/test boosts; chunking is 256 approximate tokens with 32\noverlap. These are CLI indexing settings, not verified serving-token counts.\nIndexing costs, retrieval results and answer quality must be evaluated separately.\nIndex preparation waits for both the source scan and symbol index to finish;\nan existing index file alone is not a readiness signal.\nThe default fetch allowance is 64 KiB across the client session; final prompt\nadmission may be much smaller and must preserve whole evidence spans.\n\nVerification: `python -m pytest code_search_skill/tests -q`. Ordinary tests use\nmocked CLI responses; live indexing requires the explicitly prepared CLI and\nDMR endpoint and is opt-in. No production blueprint dependency is added by\ninstalling or discovering this skill.\n\n## Benchmarks\n\nFrom the `mn-skills` root, install both local distributions into a Python 3.12+\nenvironment, then run the offline benchmark:\n\n```bash\npython -m pip install -e static_code_analysis_skill -e code_search_skill\npython code_search_skill/benchmarks/run_benchmark.py --output-dir /tmp/mn-code-search-benchmark --sizes 10 100 1000 --repeats 5\n```\n\n`report.json` and `report.md` record cold index+trace latency, warm p50/p95,\nexact fetch latency, snapshot preparation, and a paired baseline that rebuilds\nthe same Tree-sitter index on every request. This measures cache reuse, not a\nTree-sitter-versus-regex speed comparison. Source hashing is included in traces.\nThe corpus uses 16 small named functions per distractor file by default;\n`--definitions-per-file 1` exposes the filesystem-heavy tiny-file case.\nKnown answers cover call edges, comment/string noise, unresolved names, parser\ngaps, source hashes and stale non-hit rejection. CI smoke tests gate correctness;\nwall-clock values are descriptive. Provenance includes corpus, runner and source\nhashes plus Python/parser versions. Offline semantic search uses a deterministic\nCLI response stub; it does **not** report retrieval accuracy or embedding speed.\n\nFor a separately prepared grepai 0.37.0 binary and authorized EmbeddingGemma\nendpoint, opt in to actual indexing/search and descriptive hit@5/MRR@5:\n\n```bash\npython code_search_skill/benchmarks/run_benchmark.py --output-dir /tmp/mn-code-search-live --sizes 10 --repeats 3 --live --binary /owned/tools/grepai --endpoint http://localhost:12434/engines/v1\n```\n\nSet `CODE_SEARCH_BENCHMARK_API_KEY` if the caller-bound route needs authentication.\nThe runner never installs or starts a model, prints credentials, or treats\nsynthetic retrieval scores as general answer quality. `--live` is required for\nendpoint/binary options. Reports contain no credentials or endpoint configuration.\n\nA checked offline local run is saved at `code_search_skill/benchmarks/results/local/report.md`\nin the source checkout, with full measurements and provenance in the adjacent `report.json`.\n\n## Offline ranked and syntax navigation\n\n`TextSearchIndex.rank(query, paths=None, limit=12)` uses deterministic BM25 over\ncomplete 40-line windows, splitting snake/camel identifiers and matching paths.\nThe result gives ranked navigation candidates, exact capture hashes, candidate\nline/window bounds and explicit truncation. Literal `search` keeps its original\nsemantics and also accepts an explicit captured-path scope. Invalid scopes fail;\nno semantic fallback, embeddings, executable tools, network or writes are used.\n`paths` exposes the immutable path tuple; `copy_sources()` returns an independent\nmapping of authorized capture text. Ranked results require `read` before citation.\n\n`SyntaxIndex.from_analysis(analysis, sources)` reuses `analyze_sources` output\nwithout reparsing. It checks every analyzed source hash, including parser gaps,\nand validates fact hashes/line bounds. `lookup(query, limit=12)` returns bounded\nnamed-definition candidates; `enclosing(path, line)` finds the smallest containing\ncomplete definition. `trace(symbol, depth)` retains the existing conservative\n1–3-hop, 128-node/256-call policy. Duplicate definitions stay ambiguous, long\nfunctions retain full bounds, and unsupported languages/unresolved calls remain\ngaps. This adds no compiler or runtime proof. The caller owns source authority,\nrole ranking, requirements and judgment policy; this skill owns navigation only.\n\nOffline analysis reuse requires `mirrorneuron-static-code-analysis-skill>=1.4.1.dev0,<2` for complete source hash admission.\n",
+        "documentation": "# Code Search Skill\n\nFor offline literal navigation over an already authorized capture:\n\n```python\nfrom mn_code_search_skill import TextSearchIndex\nindex = TextSearchIndex({'src/store.py': 'def save():\\n    return True\\n'})\nhits = index.search('save')  # Literal, not semantic; explicit truncation.\nevidence = index.read('src/store.py', 1, 2)  # Exact lines and captured SHA-256.\n```\n\n`TextSearchIndex` has no external calls or writes. It caps the corpus at 5,000\nfiles / 20 MB, each file at 500 KB, and reads at 200 lines / 16 KB by default.\nIt keeps an immutable text copy. Handles identify that capture; the caller must\ncheck freshness separately. Empty results are not evidence of absence. This\nadditive Python API does not alter the existing semantic-search tool registry.\n\n`mirrorneuron-code-search-skill` provides a standalone external-code retrieval\ncapability with grepai 0.37.0 for semantic search and\n[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) for cached local tracing.\nThe declared `mirrorneuron-static-code-analysis-skill` dependency supplies the\nsame pinned grammar adapters and conservative binding policy as offline analysis.\nIt does not store source repositories in runtime\nmemory or enable itself in a blueprint. Generic callers choose the corpus,\nquestion, retrieval budget and interpretation.\n\nPrepare the pinned grepai executable explicitly outside the source repository.\nThe upstream release is [v0.37.0](https://github.com/yoanbernabeu/grepai/releases/tag/v0.37.0).\nThe Linux ARM64 archive SHA-256 is\n`d55b16073a977a2f19dbfca73e14f9322d68ae478d8d84c2655ed7b482fa5438`;\nLinux AMD64 is\n`f4862fb939d45f7ce1e1d3d97269d14ac5882e7c5614aecee16df3ae486466f8`.\nVerify the downloaded archive before extracting its executable. No implicit\ndownload occurs during search. Do not run the upstream shell installer inside\na managed worker.\n\nInstall the Python package in the calling environment, then bind the already\nserving EmbeddingGemma route. The example endpoint is Docker Model Runner's\nlocal OpenAI-compatible endpoint; an SDK gateway can supply the same model\nroute. Authentication is caller-supplied and never persisted in the snapshot.\n\n```python\nfrom pathlib import Path\nfrom mn_code_search_skill import CodeSearchClient, EmbeddingRoute, freeze_sources\n\nsource = Path('/authorized/source').resolve()\nroute = EmbeddingRoute('http://localhost:12434/engines/v1')\nfreeze_sources(source, '/owned/index/review-001', ['src/payments.py', 'src/storage.py'],\n               route=route, revision='reviewed-source-revision')\nclient = CodeSearchClient('/owned/index/review-001', binary='/owned/tools/grepai')\nclient.index(timeout=300)  # Explicit embedding calls; own bounded foreground scan.\nhits = client.search('recovery callback sends a charge before acknowledgment', limit=5)\nsources = client.fetch([h['candidate_id'] for h in hits['candidates'][:2]])\n```\n\n`search` returns compact candidate metadata; `fetch` reads complete canonical\nlines, including a SHA-256, immutable snapshot identity, byte bounds and a\nstatic-source qualification. The fetched source text is never taken from the\ntool's untrusted text field. `trace` builds a Tree-sitter syntax index once per\nclient/snapshot and reuses its symbol and adjacency maps. Every trace verifies\nall current and frozen source hashes. Line offsets are also cached to avoid\nrepeated source-prefix scans. A trace needs no CLI, running embedding service or model call.\nTree-sitter supplies named definitions/call syntax in 13 languages; imported,\nmember and dynamic dispatch remain unresolved. C/C++ unique names bind only\nwithin a top-level source tree; other calls bind lexically in the same file.\nSyntax candidates require interpretation and do not establish runtime behavior.\nEdges to unindexed symbols are retained in `unresolved_edges` with their source\ncall-site handles. `fetch(..., context_lines=8)` can add nearby complete lines\nwithout guessing a function body or trusting an external tool's excerpt.\n\nTrace output is bounded to 128 definitions and 256 call sites, traversing callers\nand callees for 1..3 hops. Gaps and ambiguous/overloaded names remain explicit.\nUse `path::qualified_name` to narrow ambiguous short names. Anonymous callbacks\nand top-level calls are outside the function graph.\nTrace receipts use `mode=\"tree-sitter\"`. Regex graph tracing is unsupported.\n\nIndexes use the upstream GOB backend in the owned snapshot. RPG enrichment,\nframework rewriting and update checks are disabled. Search uses upstream hybrid\nfusion without path/test boosts; chunking is 256 approximate tokens with 32\noverlap. These are CLI indexing settings, not verified serving-token counts.\nIndexing costs, retrieval results and answer quality must be evaluated separately.\nIndex preparation waits for both the source scan and symbol index to finish;\nan existing index file alone is not a readiness signal.\nThe default fetch allowance is 64 KiB across the client session; final prompt\nadmission may be much smaller and must preserve whole evidence spans.\n\nVerification: `python -m pytest code_search_skill/tests -q`. Ordinary tests use\nmocked CLI responses; live indexing requires the explicitly prepared CLI and\nDMR endpoint and is opt-in. No production blueprint dependency is added by\ninstalling or discovering this skill.\n\n## Benchmarks\n\nFrom the `mn-skills` root, install both local distributions into a Python 3.12+\nenvironment, then run the offline benchmark:\n\n```bash\npython -m pip install -e static_code_analysis_skill -e code_search_skill\npython code_search_skill/benchmarks/run_benchmark.py --output-dir /tmp/mn-code-search-benchmark --sizes 10 100 1000 --repeats 5\n```\n\n`report.json` and `report.md` record cold index+trace latency, warm p50/p95,\nexact fetch latency, snapshot preparation, and a paired baseline that rebuilds\nthe same Tree-sitter index on every request. This measures cache reuse, not a\nTree-sitter-versus-regex speed comparison. Source hashing is included in traces.\nThe corpus uses 16 small named functions per distractor file by default;\n`--definitions-per-file 1` exposes the filesystem-heavy tiny-file case.\nKnown answers cover call edges, comment/string noise, unresolved names, parser\ngaps, source hashes and stale non-hit rejection. CI smoke tests gate correctness;\nwall-clock values are descriptive. Provenance includes corpus, runner and source\nhashes plus Python/parser versions. Offline semantic search uses a deterministic\nCLI response stub; it does **not** report retrieval accuracy or embedding speed.\n\nFor a separately prepared grepai 0.37.0 binary and authorized EmbeddingGemma\nendpoint, opt in to actual indexing/search and descriptive hit@5/MRR@5:\n\n```bash\npython code_search_skill/benchmarks/run_benchmark.py --output-dir /tmp/mn-code-search-live --sizes 10 --repeats 3 --live --binary /owned/tools/grepai --endpoint http://localhost:12434/engines/v1\n```\n\nSet `CODE_SEARCH_BENCHMARK_API_KEY` if the caller-bound route needs authentication.\nThe runner never installs or starts a model, prints credentials, or treats\nsynthetic retrieval scores as general answer quality. `--live` is required for\nendpoint/binary options. Reports contain no credentials or endpoint configuration.\n\nA checked offline local run is saved at `code_search_skill/benchmarks/results/local/report.md`\nin the source checkout, with full measurements and provenance in the adjacent `report.json`.\n\n## Offline ranked and syntax navigation\n\n`TextSearchIndex.rank(query, paths=None, limit=12)` uses deterministic BM25 over\ncomplete 40-line windows, splitting snake/camel identifiers and matching paths.\nThe result gives ranked navigation candidates, exact capture hashes, candidate\nline/window bounds and explicit truncation. Literal `search` keeps its original\nsemantics and also accepts an explicit captured-path scope. Invalid scopes fail;\nno semantic fallback, embeddings, executable tools, network or writes are used.\n`paths` exposes the immutable path tuple; `copy_sources()` returns an independent\nmapping of authorized capture text. Ranked results require `read` before citation.\n\n`SyntaxIndex.from_analysis(analysis, sources)` reuses `analyze_sources` output\nwithout reparsing. It checks every analyzed source hash, including parser gaps,\nand validates fact hashes/line bounds. `lookup(query, limit=12)` returns bounded\nnamed-definition candidates; `enclosing(path, line)` finds the smallest containing\ncomplete definition. `trace(symbol, depth)` retains the existing conservative\n1–3-hop, 128-node/256-call policy. Duplicate definitions stay ambiguous, long\nfunctions retain full bounds, and unsupported languages/unresolved calls remain\ngaps. This adds no compiler or runtime proof. The caller owns source authority,\nrole ranking, requirements and judgment policy; this skill owns navigation only.\n\nOffline analysis reuse requires `mirrorneuron-static-code-analysis-skill>=1.4.1.dev0,<2` for complete source hash admission.\n\n## WIT component\n\nWASI 0.3 blueprints select `code_search_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/code-search@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p code_search_skill\n```\n\nBundle `target/wasm32-wasip3/release/code_search_skill.wasm` with the blueprint.\n\n`identity(files)` hashes the ordered paths and SHA-256 content digests. `search(files, literal, limit)` returns path, one-based line and a bounded excerpt. Paths must be unique and relative. The maximum result count is 500.\n",
         "entry_points": {
           "mn.skills": {
             "mirrorneuron-code-search": "mn_code_search_skill.agent_skill:describe"
@@ -1576,10 +1576,15 @@
         "modules": [
           "mn_code_search_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "code_search_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/code_search_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Compare scoped, pinned observations and inspect static test oracles.",
@@ -1590,15 +1595,20 @@
         "dependencies": [
           "mirrorneuron-verification-checks-skill>=1.4.1.dev0,<2"
         ],
-        "documentation": "# Comparison evidence\n\nUse this package to compare independently recorded expected and observed values, identify the first divergent stage, and inventory static Python test-oracle signals. It requires Python 3.12 or later. Install the distribution or run its tests with `python -m pytest comparison_evidence_skill/tests`.\n\nA UTF-8 JSON ledger uses schema `mn.comparison-evidence.v1`, a captured `subject` digest, an optional `baseline_subject` digest, and a list of `cases`. Each case has an ID, category, claim, expected value, fixture digest, source path and line, and zero or more independently identified candidate or baseline runs. An optional measurement of covered and total lines names its tool. Pin the exact ledger bytes by SHA-256 in a separate configuration, then call `read_ledger(folder, pin, plan, sources)`. The result can be reduced to one category with `select` and evaluated with `assess`. Repeated matching observations establish consistency within the supplied fixture. They do not establish the prevalence of an issue in production.\n",
+        "documentation": "# Comparison evidence\n\nUse this package to compare independently recorded expected and observed values, identify the first divergent stage, and inventory static Python test-oracle signals. It requires Python 3.12 or later. Install the distribution or run its tests with `python -m pytest comparison_evidence_skill/tests`.\n\nA UTF-8 JSON ledger uses schema `mn.comparison-evidence.v1`, a captured `subject` digest, an optional `baseline_subject` digest, and a list of `cases`. Each case has an ID, category, claim, expected value, fixture digest, source path and line, and zero or more independently identified candidate or baseline runs. An optional measurement of covered and total lines names its tool. Pin the exact ledger bytes by SHA-256 in a separate configuration, then call `read_ledger(folder, pin, plan, sources)`. The result can be reduced to one category with `select` and evaluated with `assess`. Repeated matching observations establish consistency within the supplied fixture. They do not establish the prevalence of an issue in production.\n\n## WIT component\n\nWASI 0.3 blueprints select `comparison_evidence_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/comparison-evidence@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p comparison_evidence_skill\n```\n\nBundle `target/wasm32-wasip3/release/comparison_evidence_skill.wasm` with the blueprint.\n\n`verify-file(bytes, expected-sha256)` checks a pinned receipt. `assess(selected)` qualifies runs, checks matching stage contracts and records the first divergence. `compare(expected, baseline, candidate)` compares individual JSON observations, including missing sides.\n",
         "entry_points": {},
         "modules": [
           "mn_comparison_evidence_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "comparison_evidence_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/comparison_evidence_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Supervised native and Docker-worker access to a Mac desktop through agent-desktop.",
@@ -1621,7 +1631,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/computer_use_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Complete local MarkItDown conversion with dedicated lazy LLM OCR and source provenance.",
@@ -1642,7 +1652,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/docs_to_markdown_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded explicit SMTP delivery for MirrorNeuron blueprints.",
@@ -1661,7 +1671,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/email_delivery_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "MirrorNeuron skill package for polling AgentMail inboxes and explicitly delivering reviewed email drafts.",
@@ -1680,7 +1690,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/email_receive_agentmail_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "MirrorNeuron skill package for sending email through Resend.",
@@ -1699,7 +1709,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/email_send_resend_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "MirrorNeuron skill package for reusable source, evidence, claim, and evidence graph scoring.",
@@ -1722,7 +1732,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/evidence_engine_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable helpers for turning briefs and sections into first-draft slide outlines.",
@@ -1739,7 +1749,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/first_draft_slides_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded, read-only recursive folder discovery with portable relative paths.",
@@ -1748,15 +1758,20 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [],
-        "documentation": "# Folder files\n\n`mirrorneuron-folder-files-skill` provides reusable read-only recursive file\ndiscovery. It has no SDK, model, network, system command or third-party dependency.\n\n```python\nfrom mn_folder_files_skill import ScanLimits, scan_folder\n\ninventory = scan_folder(\n    \"/authorized/source\",\n    suffixes={\".pdf\", \".jpg\", \".png\"},\n    limits=ScanLimits(max_files=100, max_file_bytes=32 * 1024**2),\n)\nfor item in inventory.files:\n    print(item.relative_path, item.size_bytes)\n```\n\nAll subfolders are visited up to the declared depth; extensions are matched\nwithout case sensitivity. Files and exclusions are sorted by portable relative\npath, preserving duplicate basenames in different folders. `suffixes=None`\nselects every regular file. Empty results are valid. Selected files are bounded\nby count, individual and total bytes. All examined entries and relative paths\nare bounded too. Excluded files are metadata only and do not consume the selected\nfile/byte budget.\n\nSymlinks (including root ancestors), special files, unreadable directories,\nnonportable names and exceeded limits fail explicitly. No file content is read\nor changed. Callers own immutable capture and must revalidate before processing;\na scan alone cannot protect against concurrent filesystem changes. Pass a\n`check` callback for cancellation or deadline checks during traversal.\n\n```bash\npython -m pytest folder_files_skill/tests -q\npython3 scripts/sync_agent_skills.py --check\n```\n",
+        "documentation": "# Folder files\n\n`mirrorneuron-folder-files-skill` provides reusable read-only recursive file\ndiscovery. It has no SDK, model, network, system command or third-party dependency.\n\n```python\nfrom mn_folder_files_skill import ScanLimits, scan_folder\n\ninventory = scan_folder(\n    \"/authorized/source\",\n    suffixes={\".pdf\", \".jpg\", \".png\"},\n    limits=ScanLimits(max_files=100, max_file_bytes=32 * 1024**2),\n)\nfor item in inventory.files:\n    print(item.relative_path, item.size_bytes)\n```\n\nAll subfolders are visited up to the declared depth; extensions are matched\nwithout case sensitivity. Files and exclusions are sorted by portable relative\npath, preserving duplicate basenames in different folders. `suffixes=None`\nselects every regular file. Empty results are valid. Selected files are bounded\nby count, individual and total bytes. All examined entries and relative paths\nare bounded too. Excluded files are metadata only and do not consume the selected\nfile/byte budget.\n\nSymlinks (including root ancestors), special files, unreadable directories,\nnonportable names and exceeded limits fail explicitly. No file content is read\nor changed. Callers own immutable capture and must revalidate before processing;\na scan alone cannot protect against concurrent filesystem changes. Pass a\n`check` callback for cancellation or deadline checks during traversal.\n\n```bash\npython -m pytest folder_files_skill/tests -q\npython3 scripts/sync_agent_skills.py --check\n```\n\n## WIT component\n\nWASI 0.3 blueprints select `folder_files_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/folder-files@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p folder_files_skill\n```\n\nBundle `target/wasm32-wasip3/release/folder_files_skill.wasm` with the blueprint.\n\n`capture(root, extensions)` returns selected paths and their text plus omitted entries. Source files are bounded to 500,000 bytes and the corpus to 10 MB. Hidden and credential-bearing inputs are withheld. The caller owns the preopen and its admission policy.\n",
         "entry_points": {},
         "modules": [
           "mn_folder_files_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "folder_files_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/folder_files_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Generate batch or streaming fake data from JSON specs for MirrorNeuron blueprints.",
@@ -1775,7 +1790,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/generate_fake_data_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded RGX graph analysis, source-supported multigraph traversal and persistent file identity.",
@@ -1799,7 +1814,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/graph_analysis_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable implementation plan, milestone, dependency, and risk register helpers.",
@@ -1816,7 +1831,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/implementation_plan_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable live-video sequence sampling, temporal image/video transport and preview mechanics.",
@@ -1833,7 +1848,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/live_video_analysis_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded live observations and retrospective queries of local macOS unified logs.",
@@ -1850,7 +1865,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/macos_logs_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable market research brief, source synthesis, and outline helpers.",
@@ -1867,7 +1882,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/market_research_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable deterministic email draft, rendering, and quality-check helpers.",
@@ -1884,7 +1899,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/marketing_email_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable meeting transcript parsing, action extraction, and summary formatting helpers.",
@@ -1901,7 +1916,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/meeting_summary_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded Nemotron OCR v2 document extraction with lazy SDK-managed CUDA preparation.",
@@ -1921,7 +1936,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/nvidia_ocr_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded audio preparation and lazy Nemotron 3.5 NVFP4 transcription on NVIDIA Blackwell.",
@@ -1940,7 +1955,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/nvidia_transcribe_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded OpenCode CLI adapter with endpoint-free runtime simulation and optional Linux write and TCP scopes for OpenShell workers.",
@@ -1957,7 +1972,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/opencode_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable process map node, edge, gap, and Mermaid flowchart helpers.",
@@ -1974,7 +1989,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/process_map_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable public-safe research planning, browser execution, and source normalization.",
@@ -1991,7 +2006,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/public_research_orchestrator_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "MirrorNeuron skill package for reusable deterministic scoring method contracts.",
@@ -2008,7 +2023,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/scoring_framework_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable CSV/table profiling, numeric summary, and data quality helpers.",
@@ -2025,7 +2040,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/spreadsheet_analysis_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Offline source dependencies, Python package import candidates, function calls and Git evolution for 13 languages.",
@@ -2037,7 +2052,7 @@
           "tree-sitter==0.25.2",
           "tree-sitter-language-pack==0.10.0"
         ],
-        "documentation": "# Static code analysis skill\n\nOffline, deterministic repository structure and function-evolution facts for\narchitecture review. Requires Python 3.12 and the declared Tree-sitter wheels;\nGit is needed only for history. No network, credentials, embeddings or models.\n\n```python\nfrom mn_static_code_analysis_skill import analyze_sources, analyze_history\n\nfacts = analyze_sources({\"src/core.c\": \"int run(void) { return 1; }\"})\nhistory = analyze_history(\"/authorized/repository\", [\"src/core.c\"],\n                          revision=\"0123456789012345678901234567890123456789\")\n```\n\nSource input uses normalized relative paths and defaults to 5,000 files,\n500,000 bytes/file and 20 MB total. Results include file components, separate\ninclude/call edges, functions, unresolved calls, strongly connected components,\nfan-in/out and caller-ranked hotspots with exact source evidence. C/C++, Python, JS/JSX, TS/TSX, Rust, Go, Java, C#, Ruby, PHP, Kotlin and Swift\nhave tested named-definition and same-file call adapters. Node ESM/CommonJS\nextensions (.mjs/.cjs/.mts/.cts) are included. This is syntax and conservative name navigation,\nnot compiler/type-aware analysis. Partially parsed files retain only complete\nerror-free definitions/includes and expose partial coverage; historical partial\npairs remain gaps, not deletions. preprocessor branches remain candidates and\nindirect/member calls remain unknown. C/C++ cross-file candidates stay within\none top-level source tree; a kernel name never binds to a separate user-program\nimplementation merely because its actual definition was unparsed. Build/linkage\nboundaries still require verification. Duplicate definitions are ambiguous.\n\nHistory defaults to 80 first-parent commits, 2,000 unique blobs,\n40 MB of output and a 30-second total deadline. A single bounded log, one baseline tree and one\ncat-file batch read immutable objects. Merges use first-parent diffs. Each blob parses once, even across many\ncommits. Function events carry before/after hashes and source spans, call-name\nadditions/removals, version edges and bounded co-change pairs. Edits limited to\ncomments/formatting still count as syntax changes; movement without changed\nfunction bytes does not. Function/file renames are not inferred. Root commits\nare baseline graph states, not change events; additions mean additions relative to a captured\nparent, never a guaranteed original creation. Snapshot bodies are not stored\nin the historical result; exact blob IDs permit authorized audit.\n\nMissing repositories return explicit unavailable history. Invalid paths,\nrevisions, corrupted objects and exceeded budgets fail; no hidden partial\nsuccess or fallback. The caller decides whether unavailable history is acceptable.\nNon-UTF-8 historical source is an explicit `non_utf8` parser gap, so one legacy\nblob does not abort analysis of the valid current tree. Transitions involving\nthat gap do not establish added/deleted functions. Exclusion names are matched\ncase-insensitively, consistent with source capture.\n\nVerification: `python -m pytest static_code_analysis_skill/tests -q`.\n\nOnly named functions/methods and variable-bound arrow functions are inventoried;\nanonymous callbacks and top-level calls are outside this function graph. A parsed\nfile status describes grammar success, not exhaustive semantic coverage.\n\nDynamic graph API: `history['timeline']` provides compact whole-tree frames with\nshared definition, call and component-evidence registries. Each frame includes\ncommit/parent/date/subject, file statuses, nodes/calls, component edges, cycle\ngroups and measured files/functions/call pairs/file dependencies/source lines.\nUnchanged files remain present. Graph bindings are recomputed from cached syntax\nat every frame. Parsing happens once per unique blob/grammar, not per frame.\nThe timeline has a 400,000-fact-occurrence bound in addition to Git I/O budgets.\n\nFor repository growth across deleted paths, opt in to\n`include_historical_paths=True, exclude_parts=['vendor', 'docs']` using the\ncaller’s authorized source-scope exclusions. The default still selects only the\nprovided paths. History growth and dirty captured source remain distinct.\nPartial syntax gaps affect extracted counts, so compare them explicitly rather\nthan interpreting a disappearing extraction as a code deletion. No time series\nestablishes causality, semantic complexity, code health or production risk.\n\n## Language coverage levels\n\n| Scope                                                                                        | Languages                                                       |\n| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |\n| Named definitions, candidate calls, local includes and same-tree external C names            | C, C++                                                          |\n| Named definitions, same-file call names, literal local module-path candidates                | Python, JavaScript/JSX/Node.js, TypeScript/TSX, Rust, Ruby, PHP |\n| Named functions/methods/constructors and same-file call names; cross-file linking unassessed | Go, Java, C#, Kotlin, Swift                                     |\n\nLocal paths are source-backed candidates; imports do not invent cross-file call\nbindings. Package aliases, build/class paths, imported symbols, Rust macros,\nreflection, overload binding and dynamic/member dispatch need compiler/build\nevidence. Anonymous callbacks and top-level executable calls remain outside\nthe named-function graph. Unsupported languages, malformed files and package\nlinking gaps stay explicit. `language_coverage` exposes these levels per input;\n`SUPPORTED_EXTENSIONS` lets callers select the same source inventory.\n\nFor a Python source layout, pass `python_source_roots=[\"src\"]` to\n`analyze_sources` and `analyze_history`. The deepest configured directory\ncontaining each file defines its module name. Files elsewhere use the repository\nroot. A named package member links to its captured submodule when available.\nAn attribute or wildcard import can link to the containing module or package\ninitializer. Relative imports stay within their own root. Competing absolute\ntargets remain unresolved. Type stubs can import other files. When a module\nhas both a `.py` and a `.pyi`, incoming edges point to the implementation.\nA stub alone can supply the target. Each statement contributes one site per target.\nThese edges describe possible file dependencies. Runtime re-exports and\ncross-file function calls require separate evidence.\n\nThe extractor is now `syntax-4`. Compare growth series using the same method\nand recorded Python roots. No new parser downloads or live tools are needed; all adapters\nuse the existing pinned wheels. The package exposes syntax/navigation coverage,\nnot a universal or language-complete compiler analysis.\nText-only formats keep physical line counts instead of disappearing from size\nviews with a fabricated zero size; their structural coverage stays unsupported.\n\n## Benchmarks\n\nFrom the `mn-skills` root with this package installed in Python 3.12+:\n\n```bash\npython -m pip install -e static_code_analysis_skill\npython static_code_analysis_skill/benchmarks/run_benchmark.py --output-dir /tmp/mn-static-analysis-benchmark --sizes 13 130 1300 --repeats 5 --history-commits 8\n```\n\nThe offline runner writes `report.json` and `report.md`. Hand-authored templates\nprovide known definitions and call bindings across 13 languages; independent\nchecks verify exact UTF-8 spans, comments/strings, unresolved/ambiguous names,\nsyntax/unsupported gaps, separate include/call edges, cycles, degrees and caller\nhotspots. A temporary Git history\nwith shared unchanged blobs checks expected function changes, whole-tree frames,\nthree batched Git processes, parse-once cache counts and an untouched dirty tree.\nNo reviewed code, model or network executes.\n\nReports record first-analysis and warm p50/p95 latency, files/s, MiB/s, source size,\ncorpus/implementation/runner hashes and parser/Python versions. First analysis\nincludes grammar loading on each grammar's first use in the process; it is not\nisolated-process startup. Python allocation peaks come from a separate\n`tracemalloc` run and exclude native parser memory. CI smoke tests gate known\nanswers, never machine-specific latency. The synthetic corpus measures these\nspecific contracts and does not establish production repository accuracy.\n\nA checked local run is saved at `static_code_analysis_skill/benchmarks/results/local/report.md`\nin the source checkout, with full measurements and provenance in the adjacent `report.json`.\n\n`analyze_sources` also returns `source_hashes` for every analyzed input, including\nunsupported and malformed files. Callers can bind cached navigation to the exact\ncaptured corpus rather than validating only files that happened to produce facts.\nChanging an unparsed/non-hit file invalidates reuse just as changing a definition\ndoes. Hashes do not expand syntax or semantic coverage and do not execute source.\n",
+        "documentation": "# Static code analysis skill\n\nOffline, deterministic repository structure and function-evolution facts for\narchitecture review. Requires Python 3.12 and the declared Tree-sitter wheels;\nGit is needed only for history. No network, credentials, embeddings or models.\n\n```python\nfrom mn_static_code_analysis_skill import analyze_sources, analyze_history\n\nfacts = analyze_sources({\"src/core.c\": \"int run(void) { return 1; }\"})\nhistory = analyze_history(\"/authorized/repository\", [\"src/core.c\"],\n                          revision=\"0123456789012345678901234567890123456789\")\n```\n\nSource input uses normalized relative paths and defaults to 5,000 files,\n500,000 bytes/file and 20 MB total. Results include file components, separate\ninclude/call edges, functions, unresolved calls, strongly connected components,\nfan-in/out and caller-ranked hotspots with exact source evidence. C/C++, Python, JS/JSX, TS/TSX, Rust, Go, Java, C#, Ruby, PHP, Kotlin and Swift\nhave tested named-definition and same-file call adapters. Node ESM/CommonJS\nextensions (.mjs/.cjs/.mts/.cts) are included. This is syntax and conservative name navigation,\nnot compiler/type-aware analysis. Partially parsed files retain only complete\nerror-free definitions/includes and expose partial coverage; historical partial\npairs remain gaps, not deletions. preprocessor branches remain candidates and\nindirect/member calls remain unknown. C/C++ cross-file candidates stay within\none top-level source tree; a kernel name never binds to a separate user-program\nimplementation merely because its actual definition was unparsed. Build/linkage\nboundaries still require verification. Duplicate definitions are ambiguous.\n\nHistory defaults to 80 first-parent commits, 2,000 unique blobs,\n40 MB of output and a 30-second total deadline. A single bounded log, one baseline tree and one\ncat-file batch read immutable objects. Merges use first-parent diffs. Each blob parses once, even across many\ncommits. Function events carry before/after hashes and source spans, call-name\nadditions/removals, version edges and bounded co-change pairs. Edits limited to\ncomments/formatting still count as syntax changes; movement without changed\nfunction bytes does not. Function/file renames are not inferred. Root commits\nare baseline graph states, not change events; additions mean additions relative to a captured\nparent, never a guaranteed original creation. Snapshot bodies are not stored\nin the historical result; exact blob IDs permit authorized audit.\n\nMissing repositories return explicit unavailable history. Invalid paths,\nrevisions, corrupted objects and exceeded budgets fail; no hidden partial\nsuccess or fallback. The caller decides whether unavailable history is acceptable.\nNon-UTF-8 historical source is an explicit `non_utf8` parser gap, so one legacy\nblob does not abort analysis of the valid current tree. Transitions involving\nthat gap do not establish added/deleted functions. Exclusion names are matched\ncase-insensitively, consistent with source capture.\n\nVerification: `python -m pytest static_code_analysis_skill/tests -q`.\n\nOnly named functions/methods and variable-bound arrow functions are inventoried;\nanonymous callbacks and top-level calls are outside this function graph. A parsed\nfile status describes grammar success, not exhaustive semantic coverage.\n\nDynamic graph API: `history['timeline']` provides compact whole-tree frames with\nshared definition, call and component-evidence registries. Each frame includes\ncommit/parent/date/subject, file statuses, nodes/calls, component edges, cycle\ngroups and measured files/functions/call pairs/file dependencies/source lines.\nUnchanged files remain present. Graph bindings are recomputed from cached syntax\nat every frame. Parsing happens once per unique blob/grammar, not per frame.\nThe timeline has a 400,000-fact-occurrence bound in addition to Git I/O budgets.\n\nFor repository growth across deleted paths, opt in to\n`include_historical_paths=True, exclude_parts=['vendor', 'docs']` using the\ncaller’s authorized source-scope exclusions. The default still selects only the\nprovided paths. History growth and dirty captured source remain distinct.\nPartial syntax gaps affect extracted counts, so compare them explicitly rather\nthan interpreting a disappearing extraction as a code deletion. No time series\nestablishes causality, semantic complexity, code health or production risk.\n\n## Language coverage levels\n\n| Scope                                                                                        | Languages                                                       |\n| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |\n| Named definitions, candidate calls, local includes and same-tree external C names            | C, C++                                                          |\n| Named definitions, same-file call names, literal local module-path candidates                | Python, JavaScript/JSX/Node.js, TypeScript/TSX, Rust, Ruby, PHP |\n| Named functions/methods/constructors and same-file call names; cross-file linking unassessed | Go, Java, C#, Kotlin, Swift                                     |\n\nLocal paths are source-backed candidates; imports do not invent cross-file call\nbindings. Package aliases, build/class paths, imported symbols, Rust macros,\nreflection, overload binding and dynamic/member dispatch need compiler/build\nevidence. Anonymous callbacks and top-level executable calls remain outside\nthe named-function graph. Unsupported languages, malformed files and package\nlinking gaps stay explicit. `language_coverage` exposes these levels per input;\n`SUPPORTED_EXTENSIONS` lets callers select the same source inventory.\n\nFor a Python source layout, pass `python_source_roots=[\"src\"]` to\n`analyze_sources` and `analyze_history`. The deepest configured directory\ncontaining each file defines its module name. Files elsewhere use the repository\nroot. A named package member links to its captured submodule when available.\nAn attribute or wildcard import can link to the containing module or package\ninitializer. Relative imports stay within their own root. Competing absolute\ntargets remain unresolved. Type stubs can import other files. When a module\nhas both a `.py` and a `.pyi`, incoming edges point to the implementation.\nA stub alone can supply the target. Each statement contributes one site per target.\nThese edges describe possible file dependencies. Runtime re-exports and\ncross-file function calls require separate evidence.\n\nThe extractor is now `syntax-4`. Compare growth series using the same method\nand recorded Python roots. No new parser downloads or live tools are needed; all adapters\nuse the existing pinned wheels. The package exposes syntax/navigation coverage,\nnot a universal or language-complete compiler analysis.\nText-only formats keep physical line counts instead of disappearing from size\nviews with a fabricated zero size; their structural coverage stays unsupported.\n\n## Benchmarks\n\nFrom the `mn-skills` root with this package installed in Python 3.12+:\n\n```bash\npython -m pip install -e static_code_analysis_skill\npython static_code_analysis_skill/benchmarks/run_benchmark.py --output-dir /tmp/mn-static-analysis-benchmark --sizes 13 130 1300 --repeats 5 --history-commits 8\n```\n\nThe offline runner writes `report.json` and `report.md`. Hand-authored templates\nprovide known definitions and call bindings across 13 languages; independent\nchecks verify exact UTF-8 spans, comments/strings, unresolved/ambiguous names,\nsyntax/unsupported gaps, separate include/call edges, cycles, degrees and caller\nhotspots. A temporary Git history\nwith shared unchanged blobs checks expected function changes, whole-tree frames,\nthree batched Git processes, parse-once cache counts and an untouched dirty tree.\nNo reviewed code, model or network executes.\n\nReports record first-analysis and warm p50/p95 latency, files/s, MiB/s, source size,\ncorpus/implementation/runner hashes and parser/Python versions. First analysis\nincludes grammar loading on each grammar's first use in the process; it is not\nisolated-process startup. Python allocation peaks come from a separate\n`tracemalloc` run and exclude native parser memory. CI smoke tests gate known\nanswers, never machine-specific latency. The synthetic corpus measures these\nspecific contracts and does not establish production repository accuracy.\n\nA checked local run is saved at `static_code_analysis_skill/benchmarks/results/local/report.md`\nin the source checkout, with full measurements and provenance in the adjacent `report.json`.\n\n`analyze_sources` also returns `source_hashes` for every analyzed input, including\nunsupported and malformed files. Callers can bind cached navigation to the exact\ncaptured corpus rather than validating only files that happened to produce facts.\nChanging an unparsed/non-hit file invalidates reuse just as changing a definition\ndoes. Hashes do not expand syntax or semantic coverage and do not execute source.\n\n## WIT component\n\nWASI 0.3 blueprints select `static_code_analysis_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/static-code-analysis@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p static_code_analysis_skill\n```\n\nBundle `target/wasm32-wasip3/release/static_code_analysis_skill.wasm` with the blueprint.\n\n`python-syntax(source)` returns one-based diagnostic lines. `python-imports(source)` returns the sorted module names of top-level import statements. The parser consumes source text as data. Each source is bounded to 500,000 bytes.\n\n`python-check` inspects test assertions, TLS defaults, literal fields and cleanup behavior. `compare-python` compares two revisions for changes to public signatures, route checks and tests. `python-declarations` and `assertion-at` locate protected test bodies and recorded assertion lines in the captured source.\n",
         "entry_points": {
           "mn.skills": {
             "mirrorneuron-static-code-analysis": "mn_static_code_analysis_skill.agent_skill:describe"
@@ -2046,10 +2061,15 @@
         "modules": [
           "mn_static_code_analysis_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "static_code_analysis_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/static_code_analysis_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Local cross-run evidence history, occurrence reconciliation and temporal graph witnesses.",
@@ -2068,7 +2088,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/temporal_graph_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "MirrorNeuron skill package for deterministic text splitting, classification, and chunk aggregation.",
@@ -2085,7 +2105,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/text_analysis_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Reusable vendor comparison matrix, weighted scoring, and recommendation helpers.",
@@ -2102,7 +2122,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/vendor_comparison_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Bounded software checks, identity-bound observations and deterministic evidence accounting.",
@@ -2117,15 +2137,20 @@
           "packaging>=23",
           "PyYAML>=6,<7"
         ],
-        "documentation": "# Verification checks\n\nUse this Python 3.12 capability for supervised source checks and independently pinned test observations. It executes Draft 2020-12 schema examples, measures a supplied schema workload, checks Python syntax and test assertions, inspects HTTP client configuration outside test sources, and checks declared Node entry files, Python console and GUI scripts, and JSON contracts. Each source check covers the criterion in its plan.\n\n```python\nfrom mn_verification_checks_skill import assignment, execute, make_plan, reconcile\n\nsources = {\"config.json\": '{\"protocol\": 2}'}\nscope = {\"checks\": [{\"id\": \"protocol\", \"kind\": \"json_contract\",\n                     \"requirement\": \"Keep wire protocol 2.\", \"file\": \"config.json\",\n                     \"keys\": {\"protocol\": 2}}]}\nplan = make_plan(sources, scope, run_id=\"review-1\", specialist=\"compatibility\")\nresult = execute(plan, assignment(plan, \"protocol\"), sources)\nassert reconcile(plan, [result])[\"verdict\"] == \"PASS\"\n```\n\nThe caller supplies trusted scope independently of the candidate. An optional `paths` array selects exact files or directory prefixes. Each explicit check has a unique `id`, a `kind`, and a `requirement`. Syntax, TLS defaults, package entries, Python entry points and test oracles take only those fields. `python_entry_points` reads `[project.scripts]` and `[project.gui-scripts]` in `pyproject.toml` and checks top-level functions in the project or `src/` layout. An unresolved target calls for installed-package evidence. JSON contracts take `file` and `keys`. Schema cases take `file` and an array of `{id,input,accept}` examples. Schema workloads also require `max_p95_ms`. The workload measures 20 repetitions of the approved batch after warmup. Run limits are 48 explicit checks, 32 examples per check, and 64 KB of scope. Supported schema constraints include local object properties, required fields, primitive types, array items, length/range limits, enum and const.\n\nAn `execution_record` check specifies the specialist, target identifier, approved suite SHA-256, case IDs and `receipt_sha256`. Obtain this digest independently from the trusted CI or execution owner. The separate evidence directory contains `<receipt_sha256>.json`. Each record contains `schema_version: mn.verification.execution.v1`, `check_id`, captured source digest in `subject`, the exact `repository` from the scope when one is specified, `base_commit`, `revision`, `artifact_sha256` (null when inapplicable), `target`, `suite_sha256`, `runner_sha256`, `fixture_sha256` and a `cases` object. Each case maps to its complete ordered attempt statuses. Discovery mismatches, stale identities and a pass after a failure remain nonpassing. A pinned record may come from a separately operated test runner on any supported platform.\n\nAn optional `observations` object carries `test_counts` with `passed`, `failed`, `skipped`, and `inconclusive` counts, `coverage_percent`, or `elapsed_ms`. The reports include these measurements and the target. A scope may require `min_coverage_percent` or `max_elapsed_ms`. Missing required measurements and contradictions with the reported case statuses are inconclusive. Measurements outside an approved limit fail the check.\n\nDevelopment feedback is the default decision. Merge and release scopes require a repository identity, full base and integrated commit IDs, independently pinned subject digest, targets and an integrated compatibility record for each target. Release additionally checks the bytes of `<artifact_sha256>.artifact` in the evidence directory. Promotion and exception approval belong to the consuming system. Check the same artifact, policy and current integration base again at promotion time.\n\nAn optional `rule_ids` list binds a check to the approved rule IDs. Merge and release scopes require a check for every approved rule. A supervisor can link a changed candidate to a prior nonpassing decision with `repair_of`, the SHA-256 of that complete JSON report in the evidence folder. Use the original protected criteria. After two repair candidates the chain requires a new review. The source, run and unmet check IDs of each predecessor remain available in all report formats.\n\nThe report's plan, check and result contracts are versioned. JSON, Markdown and HTML views share the same result. An unplanned co-worker is shown as skipped. A missing required result is inconclusive. A missing prerequisite is blocked. A product failure stays visible along with any blockers.\n\nAn execution check can protect stateful behavior with `expected_counts`, a mapping of event names to exact nonnegative integer counts per attempt. An independent runner supplies `observations.case_counts` keyed by case ID, then event name, with one integer per attempt. The check reports the baseline and candidate ranges and marks missing observations inconclusive. Example event counts include successful partitions retried or records duplicated by a migration.\n\n## Source and requirement review\n\nPass the prepared Git comparison folder to either mode. The plan binds both snapshot digests and records the changed files and resolvable Python importers. To compare independent executions, add `baseline_receipt_sha256` to the execution check. Record the same suite, runner identity, fixture identity and target for both sides. A mixed sequence remains intermittent. A protected behavior may set `intentional_change` for a named newly accepted rule that fails on the base and passes on the candidate.\n\nAn execution check may include `behavior` with a `specification` passage (path, inclusive start_line/end_line and SHA-256 of its UTF-8 lines including line endings), `implementation` locations (path and qualified Python symbol), `test` in the same form, `test_sha256` of the complete decorated test, and short `setup`, `impact`, and `limits` statements. The matching receipt supplies `test_id` in pytest node-selector form and may supply a `replay` object recording seed, environment, simulation and reset. Include samples_ms and peak_memory_mb arrays of 3–100 observed samples in observations for a scoped max_p95_increase_percent or max_peak_memory_mb.\n\nFor a failing pytest case, each entry in the execution receipt’s `runs` may carry an `assertion_line`. The Docker adapter exports the terminal assertion location from the named test’s JUnit traceback. The worker verifies that the line belongs to an assertion in the protected test body before citing it. Traceback text and assertion values stay in the test environment.\n\nA behavior check about the test itself may include `test_quality` with `controls` and `recommendation`. List the independent fixture counters that establish correct application behavior and specify their expected values in the check’s `expected_counts`. Use one protected case. A confirmed test-quality finding requires the controls to match on every attempt and the named test to fail at the same verified assertion. Missing controls, mixed outcomes or different failure sites leave the cause inconclusive. The case history remains available.\n\nOn a suite check, `test_inventory_sha256` pins a separate JSON object with subject, revision, suite_sha256, check_id, origin and cases. Each case includes id, path, line and status. An optional origin links path, line, the exact line's SHA-256 and a basis of generator_record or reviewed_link. A generator record may include a producer with its source path, line and line SHA-256. The report distinguishes document-driven parametrization, passage links established in review, and suite-level provenance. Case counts must match the independent CI receipt.\n\nA schema_cases check may include an independently approved acceptance_schema. The verifier derives missing-field, invalid-input and adjacent boundary examples, and measures whether cases distinguish a weakened constraint. Security inventory accepts an optional advisories_sha256 pin. Its JSON file records source, ISO as_of date and entries with id, distribution, importable module, affected version specifier and fixed version. Unresolved versions, advisory freshness and deployment coverage remain visible.\n\nThe changed-test check compares each previously enabled Python test with its candidate declaration and follows directly called, unambiguous module helpers. It flags a removed outcome check and an exact expected value reduced to a truth check when the rest of the test body is the same. Both findings cite the old and new source. An imported helper or separate test can justify the change with independent evidence.\n\n## Local and CI execution\n\nUse `mn-verification-pytest --comparison PAIR --contract protected.json --image sha256:IMAGE_ID --output OUTPUT` on a machine with Docker and a prepared local image containing the project’s dependencies and pytest. The contract includes repository, target, simulation and named checks. Each check supplies id, specialist, requirement, rule_ids and the behavior definition above. The command prints the generated verification scope path. Select it and the accompanying evidence directory in the specialist or coordinator. Exit 0 means the selected candidate cases passed, 1 records a failed case and 2 records incomplete verification. The blueprint applies policy and release thresholds when it consumes the resulting records.\n\nThe adapter materializes the captured text into read-only source mounts. Every repeat gets a fresh non-root container, a fixed hash seed, an empty fixture directory, disabled container networking, and bounded CPU, memory, processes and runtime. The input image is local and digest-bound. The project supplies its controlled database, synthetic fixtures or simulated services. Use the independent receipt format for external environments, browser journeys and other frameworks. The report identifies project test commands without running repository shell scripts. Named smoke checks can run for each change and a larger protected set can run on a scheduled CI job.\n\nFor private operation, the four standalone checks work on local bytes and a dated local advisory snapshot. The coordinator’s source-model route is deployment-configured. Select an on-premises model and keep Core logs, evidence storage and report destinations on trusted local volumes. Captures and audit exports can contain private source. High-confidence credential material is withheld from specialist reports; deployment staging and retention remain operator-owned.\n\nUse `mn-verification-feedback final_artifact.json feedback.json` to summarize a developer review locally. Pin the exact report_sha256 and supply observations with finding_id, disposition (confirmed, dismissed or open) and optional reproduction_seconds. Supply independently reported missed defects with id, severity and impact. The export reports the confirmation rate among decided findings, timing sample size, median time to reproduce and the reported missed defects. Missing feedback produces no quality estimate.\n",
+        "documentation": "# Verification checks\n\nUse this Python 3.12 capability for supervised source checks and independently pinned test observations. It executes Draft 2020-12 schema examples, measures a supplied schema workload, checks Python syntax and test assertions, inspects HTTP client configuration outside test sources, and checks declared Node entry files, Python console and GUI scripts, and JSON contracts. Each source check covers the criterion in its plan.\n\n```python\nfrom mn_verification_checks_skill import assignment, execute, make_plan, reconcile\n\nsources = {\"config.json\": '{\"protocol\": 2}'}\nscope = {\"checks\": [{\"id\": \"protocol\", \"kind\": \"json_contract\",\n                     \"requirement\": \"Keep wire protocol 2.\", \"file\": \"config.json\",\n                     \"keys\": {\"protocol\": 2}}]}\nplan = make_plan(sources, scope, run_id=\"review-1\", specialist=\"compatibility\")\nresult = execute(plan, assignment(plan, \"protocol\"), sources)\nassert reconcile(plan, [result])[\"verdict\"] == \"PASS\"\n```\n\nThe caller supplies trusted scope independently of the candidate. An optional `paths` array selects exact files or directory prefixes. Each explicit check has a unique `id`, a `kind`, and a `requirement`. Syntax, TLS defaults, package entries, Python entry points and test oracles take only those fields. `python_entry_points` reads `[project.scripts]` and `[project.gui-scripts]` in `pyproject.toml` and checks top-level functions in the project or `src/` layout. An unresolved target calls for installed-package evidence. JSON contracts take `file` and `keys`. Schema cases take `file` and an array of `{id,input,accept}` examples. Schema workloads also require `max_p95_ms`. The workload measures 20 repetitions of the approved batch after warmup. Run limits are 48 explicit checks, 32 examples per check, and 64 KB of scope. Supported schema constraints include local object properties, required fields, primitive types, array items, length/range limits, enum and const.\n\nAn `execution_record` check specifies the specialist, target identifier, approved suite SHA-256, case IDs and `receipt_sha256`. Obtain this digest independently from the trusted CI or execution owner. The separate evidence directory contains `<receipt_sha256>.json`. Each record contains `schema_version: mn.verification.execution.v1`, `check_id`, captured source digest in `subject`, the exact `repository` from the scope when one is specified, `base_commit`, `revision`, `artifact_sha256` (null when inapplicable), `target`, `suite_sha256`, `runner_sha256`, `fixture_sha256` and a `cases` object. Each case maps to its complete ordered attempt statuses. Discovery mismatches, stale identities and a pass after a failure remain nonpassing. A pinned record may come from a separately operated test runner on any supported platform.\n\nAn optional `observations` object carries `test_counts` with `passed`, `failed`, `skipped`, and `inconclusive` counts, `coverage_percent`, or `elapsed_ms`. The reports include these measurements and the target. A scope may require `min_coverage_percent` or `max_elapsed_ms`. Missing required measurements and contradictions with the reported case statuses are inconclusive. Measurements outside an approved limit fail the check.\n\nDevelopment feedback is the default decision. Merge and release scopes require a repository identity, full base and integrated commit IDs, independently pinned subject digest, targets and an integrated compatibility record for each target. Release additionally checks the bytes of `<artifact_sha256>.artifact` in the evidence directory. Promotion and exception approval belong to the consuming system. Check the same artifact, policy and current integration base again at promotion time.\n\nAn optional `rule_ids` list binds a check to the approved rule IDs. Merge and release scopes require a check for every approved rule. A supervisor can link a changed candidate to a prior nonpassing decision with `repair_of`, the SHA-256 of that complete JSON report in the evidence folder. Use the original protected criteria. After two repair candidates the chain requires a new review. The source, run and unmet check IDs of each predecessor remain available in all report formats.\n\nThe report's plan, check and result contracts are versioned. JSON, Markdown and HTML views share the same result. An unplanned co-worker is shown as skipped. A missing required result is inconclusive. A missing prerequisite is blocked. A product failure stays visible along with any blockers.\n\nAn execution check can protect stateful behavior with `expected_counts`, a mapping of event names to exact nonnegative integer counts per attempt. An independent runner supplies `observations.case_counts` keyed by case ID, then event name, with one integer per attempt. The check reports the baseline and candidate ranges and marks missing observations inconclusive. Example event counts include successful partitions retried or records duplicated by a migration.\n\n## Source and requirement review\n\nPass the prepared Git comparison folder to either mode. The plan binds both snapshot digests and records the changed files and resolvable Python importers. To compare independent executions, add `baseline_receipt_sha256` to the execution check. Record the same suite, runner identity, fixture identity and target for both sides. A mixed sequence remains intermittent. A protected behavior may set `intentional_change` for a named newly accepted rule that fails on the base and passes on the candidate.\n\nAn execution check may include `behavior` with a `specification` passage (path, inclusive start_line/end_line and SHA-256 of its UTF-8 lines including line endings), `implementation` locations (path and qualified Python symbol), `test` in the same form, `test_sha256` of the complete decorated test, and short `setup`, `impact`, and `limits` statements. The matching receipt supplies `test_id` in pytest node-selector form and may supply a `replay` object recording seed, environment, simulation and reset. Include samples_ms and peak_memory_mb arrays of 3–100 observed samples in observations for a scoped max_p95_increase_percent or max_peak_memory_mb.\n\nFor a failing pytest case, each entry in the execution receipt’s `runs` may carry an `assertion_line`. The Docker adapter exports the terminal assertion location from the named test’s JUnit traceback. The worker verifies that the line belongs to an assertion in the protected test body before citing it. Traceback text and assertion values stay in the test environment.\n\nA behavior check about the test itself may include `test_quality` with `controls` and `recommendation`. List the independent fixture counters that establish correct application behavior and specify their expected values in the check’s `expected_counts`. Use one protected case. A confirmed test-quality finding requires the controls to match on every attempt and the named test to fail at the same verified assertion. Missing controls, mixed outcomes or different failure sites leave the cause inconclusive. The case history remains available.\n\nOn a suite check, `test_inventory_sha256` pins a separate JSON object with subject, revision, suite_sha256, check_id, origin and cases. Each case includes id, path, line and status. An optional origin links path, line, the exact line's SHA-256 and a basis of generator_record or reviewed_link. A generator record may include a producer with its source path, line and line SHA-256. The report distinguishes document-driven parametrization, passage links established in review, and suite-level provenance. Case counts must match the independent CI receipt.\n\nA schema_cases check may include an independently approved acceptance_schema. The verifier derives missing-field, invalid-input and adjacent boundary examples, and measures whether cases distinguish a weakened constraint. Security inventory accepts an optional advisories_sha256 pin. Its JSON file records source, ISO as_of date and entries with id, distribution, importable module, affected version specifier and fixed version. Unresolved versions, advisory freshness and deployment coverage remain visible.\n\nThe changed-test check compares each previously enabled Python test with its candidate declaration and follows directly called, unambiguous module helpers. It flags a removed outcome check and an exact expected value reduced to a truth check when the rest of the test body is the same. Both findings cite the old and new source. An imported helper or separate test can justify the change with independent evidence.\n\n## Local and CI execution\n\nUse `mn-verification-pytest --comparison PAIR --contract protected.json --image sha256:IMAGE_ID --output OUTPUT` on a machine with Docker and a prepared local image containing the project’s dependencies and pytest. The contract includes repository, target, simulation and named checks. Each check supplies id, specialist, requirement, rule_ids and the behavior definition above. The command prints the generated verification scope path. Select it and the accompanying evidence directory in the specialist or coordinator. Exit 0 means the selected candidate cases passed, 1 records a failed case and 2 records incomplete verification. The blueprint applies policy and release thresholds when it consumes the resulting records.\n\nThe adapter materializes the captured text into read-only source mounts. Every repeat gets a fresh non-root container, a fixed hash seed, an empty fixture directory, disabled container networking, and bounded CPU, memory, processes and runtime. The input image is local and digest-bound. The project supplies its controlled database, synthetic fixtures or simulated services. Use the independent receipt format for external environments, browser journeys and other frameworks. The report identifies project test commands without running repository shell scripts. Named smoke checks can run for each change and a larger protected set can run on a scheduled CI job.\n\nFor private operation, the four standalone checks work on local bytes and a dated local advisory snapshot. The coordinator’s source-model route is deployment-configured. Select an on-premises model and keep Core logs, evidence storage and report destinations on trusted local volumes. Captures and audit exports can contain private source. High-confidence credential material is withheld from specialist reports; deployment staging and retention remain operator-owned.\n\nUse `mn-verification-feedback final_artifact.json feedback.json` to summarize a developer review locally. Pin the exact report_sha256 and supply observations with finding_id, disposition (confirmed, dismissed or open) and optional reproduction_seconds. Supply independently reported missed defects with id, severity and impact. The export reports the confirmation rate among decided findings, timing sample size, median time to reproduce and the reported missed defects. Missing feedback produces no quality estimate.\n\n## WIT component\n\nWASI 0.3 blueprints select `verification_checks_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/verification-checks@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p verification_checks_skill\n```\n\nBundle `target/wasm32-wasip3/release/verification_checks_skill.wasm` with the blueprint.\n\n`json-contract(source, keys)` compares the protected field values. `schema-cases(schema, cases)` applies the supported offline JSON Schema profile to explicit positive and negative cases. `reconcile(signed-plan, records)` verifies the canonical plan digest and returns the verdict, attempts, findings, blockers and traces. The signed plan contains `canonical` and `plan_id`.\n\n`exercise-schema(schema, cases, acceptance, controls)` also derives boundary cases from the sup",
         "entry_points": {},
         "modules": [
           "mn_verification_checks_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "verification_checks_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/verification_checks_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Policy-governed Kitesurf browsing and bounded page extraction.",
@@ -2158,7 +2183,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/web_browser_skill",
-      "version": "1.4.1.dev29"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "Offline Geist report templates with section navigation and shadcn/ui components (mn-web-report-skill).",
@@ -2169,87 +2194,20 @@
         "dependencies": [
           "mn-python-sdk-common>=1.3.61.dev25,<2"
         ],
-        "documentation": "# mn-web-report-skill\n\nReusable, offline report presentation. Install the independently packaged\n`mirrorneuron-web-report-skill` and import `mn_web_report_skill`.\n\nThe template uses Vercel's bundled Geist foundations and local Geist Sans and Mono.\nReports use 16px section headings, 13px body text and 12px metadata at the default\nbrowser font size. Small windows group secondary tabs under **More views**. At 960px and wider, the\nsidebar shows every view. Wide reports keep the selected record in view beside the evidence\npanel. Keyboard navigation follows the tab direction and touch controls have larger targets.\nThe header, Actions menu and evidence Sheet use shadcn/ui, Radix UI and Lucide. Domain-specific\ncharts, evidence policy, authorizations and report data stay in the caller.\n\n```python\nfrom mn_web_report_skill import render_document\n\npage = render_document(\n    title=\"Review\", identity=\"Captured source\",\n    content_html='<main id=\"content\"><h2>Overview</h2><p>Ready for review.</p></main>',\n    script='window.report = MNWebReport.createReport({tabs:[[\"overview\",\"Overview\",\"content\"]]});',\n    data={\"status\": \"ready\"},\n)\n```\n\n`content_html`, `script` and `style` are trusted application sources, never model\nor document content. `data` is JSON encoded and cannot terminate its script tag.\nThe renderer bounds the completed document (32 MiB by default), hashes executable\nscripts/styles for CSP, and embeds assets for offline copies. It does not write\nfiles unless `write_assets(destination)` is explicitly called. That operation\ncopies only packaged assets and refuses symlinks in its destination path.\n\nFor external-asset reports use `asset_bytes`, `asset_names` and `write_assets`.\nThe packaged files contain no domain data or domain-specific UI components.\nNode is needed only to rebuild the components, not to render or read reports.\n\nFor standard reports, `render_report_html(document)` and\n`render_report_markdown(document)` accept the common `ReportDocument` contract\n(`mn.report_document.v1`). Paragraphs, qualified metrics, tables, findings with\nsource references, warnings and relative attachments are rendered from escaped\ndata. Unknown primitives, unsafe attachment paths, malformed tables and oversized\ndocuments fail before rendering. Section tabs reveal the selected section.\nPrinted copies and browsers with scripts disabled show every section. These\nhelpers do not write or publish files.\nThe lower-level `render_document` API remains available for trusted custom views.\n\nAuthoring: Node 22+, `cd frontend && npm ci && npm run build && npm test`.\nPython: `python -m pytest web_report_skill/tests -q`. After editing this manual\nor SKILL.md run `python3 scripts/sync_agent_skills.py` at the repository root.\nSee [the integration contract](references/integration.md) for browser APIs.\n",
+        "documentation": "# mn-web-report-skill\n\nReusable, offline report presentation. Install the independently packaged\n`mirrorneuron-web-report-skill` and import `mn_web_report_skill`.\n\nThe template uses Vercel's bundled Geist foundations and local Geist Sans and Mono.\nReports use 16px section headings, 13px body text and 12px metadata at the default\nbrowser font size. Small windows group secondary tabs under **More views**. At 960px and wider, the\nsidebar shows every view. Wide reports keep the selected record in view beside the evidence\npanel. Keyboard navigation follows the tab direction and touch controls have larger targets.\nThe header, Actions menu and evidence Sheet use shadcn/ui, Radix UI and Lucide. Domain-specific\ncharts, evidence policy, authorizations and report data stay in the caller.\n\n```python\nfrom mn_web_report_skill import render_document\n\npage = render_document(\n    title=\"Review\", identity=\"Captured source\",\n    content_html='<main id=\"content\"><h2>Overview</h2><p>Ready for review.</p></main>',\n    script='window.report = MNWebReport.createReport({tabs:[[\"overview\",\"Overview\",\"content\"]]});',\n    data={\"status\": \"ready\"},\n)\n```\n\n`content_html`, `script` and `style` are trusted application sources, never model\nor document content. `data` is JSON encoded and cannot terminate its script tag.\nThe renderer bounds the completed document (32 MiB by default), hashes executable\nscripts/styles for CSP, and embeds assets for offline copies. It does not write\nfiles unless `write_assets(destination)` is explicitly called. That operation\ncopies only packaged assets and refuses symlinks in its destination path.\n\nFor external-asset reports use `asset_bytes`, `asset_names` and `write_assets`.\nThe packaged files contain no domain data or domain-specific UI components.\nNode is needed only to rebuild the components, not to render or read reports.\n\nFor standard reports, `render_report_html(document)` and\n`render_report_markdown(document)` accept the common `ReportDocument` contract\n(`mn.report_document.v1`). Paragraphs, qualified metrics, tables, findings with\nsource references, warnings and relative attachments are rendered from escaped\ndata. Unknown primitives, unsafe attachment paths, malformed tables and oversized\ndocuments fail before rendering. Section tabs reveal the selected section.\nPrinted copies and browsers with scripts disabled show every section. These\nhelpers do not write or publish files.\nThe lower-level `render_document` API remains available for trusted custom views.\n\nAuthoring: Node 22+, `cd frontend && npm ci && npm run build && npm test`.\nPython: `python -m pytest web_report_skill/tests -q`. After editing this manual\nor SKILL.md run `python3 scripts/sync_agent_skills.py` at the repository root.\nSee [the integration contract](references/integration.md) for browser APIs.\n\n## WIT component\n\nWASI 0.3 blueprints select `web_report_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/web-report@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p web_report_skill\n```\n\nBundle `target/wasm32-wasip3/release/web_report_skill.wasm` with the blueprint.\n\n`render(document)` takes a serialized report document and returns `html` and `markdown`. Supported blocks include paragraphs, warnings, metrics, tables, findings and relative attachments. The output carries the shared offline style, fonts, section navigation and content-security policy.\n",
         "entry_points": {},
         "modules": [
           "mn_web_report_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "web_report_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/web_report_skill",
-      "version": "1.4.1.dev29"
-    },
-    {
-      "description": "",
-      "distribution": "",
-      "id": "code_search_skill_wit",
-      "kind": "skill",
-      "metadata": {
-        "dependency_type": "wit",
-        "target": "wasm32-wasip3"
-      },
-      "source": "reference:mn-skills/code_search_skill_wit",
-      "version": "1.0.0"
-    },
-    {
-      "description": "",
-      "distribution": "",
-      "id": "comparison_evidence_skill_wit",
-      "kind": "skill",
-      "metadata": {
-        "dependency_type": "wit",
-        "target": "wasm32-wasip3"
-      },
-      "source": "reference:mn-skills/comparison_evidence_skill_wit",
-      "version": "1.0.0"
-    },
-    {
-      "description": "",
-      "distribution": "",
-      "id": "folder_files_skill_wit",
-      "kind": "skill",
-      "metadata": {
-        "dependency_type": "wit",
-        "target": "wasm32-wasip3"
-      },
-      "source": "reference:mn-skills/folder_files_skill_wit",
-      "version": "1.0.0"
-    },
-    {
-      "description": "",
-      "distribution": "",
-      "id": "static_code_analysis_skill_wit",
-      "kind": "skill",
-      "metadata": {
-        "dependency_type": "wit",
-        "target": "wasm32-wasip3"
-      },
-      "source": "reference:mn-skills/static_code_analysis_skill_wit",
-      "version": "1.0.0"
-    },
-    {
-      "description": "",
-      "distribution": "",
-      "id": "verification_checks_skill_wit",
-      "kind": "skill",
-      "metadata": {
-        "dependency_type": "wit",
-        "target": "wasm32-wasip3"
-      },
-      "source": "reference:mn-skills/verification_checks_skill_wit",
-      "version": "1.0.0"
-    },
-    {
-      "description": "",
-      "distribution": "",
-      "id": "web_report_skill_wit",
-      "kind": "skill",
-      "metadata": {
-        "dependency_type": "wit",
-        "target": "wasm32-wasip3"
-      },
-      "source": "reference:mn-skills/web_report_skill_wit",
-      "version": "1.0.0"
+      "version": "1.4.1.dev30"
     },
     {
       "description": "MirrorNeuron Python SDK",
@@ -2275,7 +2233,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "Typed, testable blueprint composition blocks for MirrorNeuron",
@@ -2299,7 +2257,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/blueprint-blocks",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "MirrorNeuron SDK collaboration capability",
@@ -2323,7 +2281,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/collaboration",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "MirrorNeuron SDK common capability",
@@ -2346,7 +2304,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/common",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "Shared MirrorNeuron wire types, configuration, and read-only catalog contracts",
@@ -2371,7 +2329,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/contracts",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "MirrorNeuron SDK job-response capability",
@@ -2394,7 +2352,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/job-response",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "Job MCP services, discovery, and verified peer update contracts.",
@@ -2419,7 +2377,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/mcp",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "MirrorNeuron SDK models capability",
@@ -2442,7 +2400,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/models",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "Knowledge retrieval, optional local context, and exact source citation contracts.",
@@ -2467,7 +2425,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/rag",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "MirrorNeuron runtime node lifecycle and execution preparation services",
@@ -2492,7 +2450,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/runtime",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "MirrorNeuron SDK web-ui capability",
@@ -2515,7 +2473,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/web-ui",
-      "version": "1.4.1.dev109"
+      "version": "1.4.1.dev111"
     },
     {
       "description": "Process one durable event transition without owning routing or the event loop.",

@@ -45,7 +45,10 @@ class Catalog:
 
     def find(self, kind: str, identifier: str) -> Entry | None:
         matches = [
-            item for item in self.of_kind(kind) if identifier in {item.id, item.distribution}
+            item
+            for item in self.of_kind(kind)
+            if identifier in (item.id, item.distribution)
+            or (kind == "skill" and identifier == item.metadata.get("wit", {}).get("name"))
         ]
         if not matches:
             matches = [
@@ -206,19 +209,19 @@ def discover_projects(root: Path, kind: str) -> list[Entry]:
         readme = path / "README.md"
         if readme.exists() and readme.stat().st_size <= 256 * 1024:
             metadata["documentation"] = read_text(readme, 256 * 1024)[:12000]
+        manifest = path / "wasm" / "Cargo.toml"
+        if kind == "skill" and manifest.is_file():
+            crate = tomllib.loads(read_text(manifest, 64 * 1024)).get("package", {})
+            if crate.get("name") != path.name or not isinstance(crate.get("version"), str):
+                raise SynapsyError(f"Invalid WIT skill package: {manifest}")
+            metadata["wit"] = {
+                "name": crate["name"],
+                "version": crate["version"],
+                "target": "wasm32-wasip3",
+            }
         result.append(
             Entry(kind, name, project.get("description", ""), str(path), version, name, metadata)
         )
-    if kind == "skill":
-        for manifest in sorted(root.glob("*_wit/Cargo.toml")):
-            crate = tomllib.loads(read_text(manifest, 64 * 1024)).get("package", {})
-            name = crate.get("name")
-            if name != manifest.parent.name or not isinstance(crate.get("version"), str):
-                raise SynapsyError(f"Invalid WIT skill package: {manifest}")
-            result.append(Entry(
-                kind, name, crate.get("description", ""), str(manifest.parent),
-                crate["version"], "", {"dependency_type": "wit", "target": "wasm32-wasip3"},
-            ))
     return result
 
 

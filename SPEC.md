@@ -42,7 +42,10 @@ An explicit workspace/config takes precedence over nearest-ancestor discovery.
 Config paths resolve relative to the config file. Agent resources follow their
 current index. Skills and SDK components use pyproject metadata and static or
 setuptools-scm distribution versions, separate from agent/block API majors.
-Reference inventories use canonical manifests and authoritative indexes.
+For a skill with a `wasm/Cargo.toml`, the same entry includes the WIT name,
+component version and target under `metadata.wit`. Lookups accept its WIT name
+and its Python distribution name. Reference inventories use canonical manifests
+and authoritative indexes.
 
 Blocks come from the SDK public data-only catalog API in a bounded isolated
 subprocess with bytecode writes disabled. Additional JSON block definitions can

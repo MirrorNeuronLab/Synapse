@@ -150,6 +150,7 @@ Discovery runs each command and reads:
 
 - `mn-agents/index.json` and its indexed `resources/agent.json` files.
 - `mn-skills/*/pyproject.toml`, distribution versions and bounded README excerpts.
+- Skills with a `wasm/Cargo.toml` also list their WIT dependency name, component version and target on the same catalog entry.
 - `mn-python-sdk` schemas, public authoring contracts, component metadata and the
   public data-only `mn_blueprint_blocks.catalog()` API in an isolated subprocess.
 - `mn-blueprints/index.json`, when available, or configured reference directories.
