@@ -54,6 +54,7 @@
       "write_workflow_state"
     ],
     "hooks": [
+      "ProcessingProgress",
       "BlockContext",
       "BlockError",
       "Capability",
@@ -117,6 +118,7 @@
       "resolve_value"
     ],
     "services": [
+      "RunMailbox",
       "claim_service_web_ui",
       "current_job_id",
       "read_group_work_packets",
@@ -161,12 +163,16 @@
       "model_usage_scope",
       "record_model_usage",
       "usage_totals"
+    ],
+    "wasm": [
+      "invoke_component"
     ]
   },
   "runners": {
     "docker_compose": "MirrorNeuron.Runner.DockerCompose",
     "docker_worker": "MirrorNeuron.Runner.DockerWorker",
     "host_local": "MirrorNeuron.Runner.HostLocal",
-    "openshell": "MirrorNeuron.Runner.OpenShell"
+    "openshell": "MirrorNeuron.Runner.OpenShell",
+    "wasmtime": "MirrorNeuron.Runner.Wasmtime"
   }
 }

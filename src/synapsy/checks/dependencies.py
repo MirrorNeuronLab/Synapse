@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from hashlib import sha256
+from pathlib import Path
 import re
 from typing import Any
 
@@ -8,7 +10,7 @@ from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
 
 from ..catalog import Catalog
-from ..io import SynapsyError, pointer, walk_json
+from ..io import SynapsyError, package_path, pointer, walk_json
 from ..models import VerificationReport
 
 
@@ -43,12 +45,27 @@ def check_dependencies(
     report: VerificationReport,
     path: str,
     execution_path: str,
+    *,
+    bundle_root: Path | None = None,
 ) -> None:
     seen = set()
     declared = set()
     for field, kind in (("packages", "package"), ("skills", "skill"), ("agents", "agent")):
         for index, record in enumerate(dependencies.get(field, [])):
-            if field == "skills" and record.get("type") in {"npm", "agent_skill"}:
+            if field == "skills" and record.get("type") == "wit" and bundle_root is not None:
+                try:
+                    component = package_path(bundle_root, "payloads/" + record["path"])
+                    with component.open("rb") as stream:
+                        digest = sha256()
+                        header = stream.read(8)
+                        digest.update(header)
+                        for chunk in iter(lambda: stream.read(65536), b""):
+                            digest.update(chunk)
+                    if header != b"\0asm\x0d\0\x01\0" or digest.hexdigest() != record["sha256"]:
+                        raise SynapsyError("The bundled WIT component differs from its declaration")
+                except (OSError, SynapsyError) as exc:
+                    report.add("error", "dependency.wit", "dependencies", str(exc), path, f"/{field}/{index}")
+            if field == "skills" and record.get("type") in {"npm", "agent_skill", "wit"}:
                 # External sources are pinned by runtime preparation. The
                 # offline Python distribution catalog cannot resolve them.
                 key = (record["type"], record["name"])

@@ -11,6 +11,10 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
     },
+    "coworker_type": {
+      "const": "suite",
+      "description": "A coordinator that hires its declared mailbox group and starts a member for each assignment."
+    },
     "name": {
       "type": "string",
       "minLength": 1

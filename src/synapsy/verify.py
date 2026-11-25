@@ -252,6 +252,7 @@ def verify_blueprint(
             report,
             paths["dependencies"],
             paths.get("execution", ""),
+            bundle_root=root,
         )
         report.checks["dependencies"] = "completed against selected catalogs"
     elif "dependencies" not in manifest:

@@ -209,6 +209,16 @@ def discover_projects(root: Path, kind: str) -> list[Entry]:
         result.append(
             Entry(kind, name, project.get("description", ""), str(path), version, name, metadata)
         )
+    if kind == "skill":
+        for manifest in sorted(root.glob("*_wit/Cargo.toml")):
+            crate = tomllib.loads(read_text(manifest, 64 * 1024)).get("package", {})
+            name = crate.get("name")
+            if name != manifest.parent.name or not isinstance(crate.get("version"), str):
+                raise SynapsyError(f"Invalid WIT skill package: {manifest}")
+            result.append(Entry(
+                kind, name, crate.get("description", ""), str(manifest.parent),
+                crate["version"], "", {"dependency_type": "wit", "target": "wasm32-wasip3"},
+            ))
     return result
 
 
