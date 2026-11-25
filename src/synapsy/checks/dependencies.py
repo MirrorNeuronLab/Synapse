@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+import re
 from hashlib import sha256
 from pathlib import Path
-import re
 from typing import Any
 
 from packaging.specifiers import InvalidSpecifier, Specifier, SpecifierSet
@@ -52,7 +52,12 @@ def check_dependencies(
     declared = set()
     for field, kind in (("packages", "package"), ("skills", "skill"), ("agents", "agent")):
         for index, record in enumerate(dependencies.get(field, [])):
-            if field == "skills" and record.get("type") == "wit" and bundle_root is not None:
+            if (
+                field == "skills"
+                and record.get("type") == "wit"
+                and record.get("source") == "payload"
+                and bundle_root is not None
+            ):
                 try:
                     component = package_path(bundle_root, "payloads/" + record["path"])
                     with component.open("rb") as stream:
@@ -64,14 +69,27 @@ def check_dependencies(
                     if header != b"\0asm\x0d\0\x01\0" or digest.hexdigest() != record["sha256"]:
                         raise SynapsyError("The bundled WIT component differs from its declaration")
                 except (OSError, SynapsyError) as exc:
-                    report.add("error", "dependency.wit", "dependencies", str(exc), path, f"/{field}/{index}")
+                    report.add(
+                        "error",
+                        "dependency.wit",
+                        "dependencies",
+                        str(exc),
+                        path,
+                        f"/{field}/{index}",
+                    )
             if field == "skills" and record.get("type") in {"npm", "agent_skill", "wit"}:
                 # External sources are pinned by runtime preparation. The
                 # offline Python distribution catalog cannot resolve them.
                 key = (record["type"], record["name"])
                 if key in seen:
-                    report.add("error", "dependency.duplicate", "dependencies",
-                               f"Duplicate {record['type']} dependency: {record['name']}", path, f"/{field}/{index}")
+                    report.add(
+                        "error",
+                        "dependency.duplicate",
+                        "dependencies",
+                        f"Duplicate {record['type']} dependency: {record['name']}",
+                        path,
+                        f"/{field}/{index}",
+                    )
                 seen.add(key)
                 continue
             name, version = record["name"], record["version"]

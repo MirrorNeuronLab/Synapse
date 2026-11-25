@@ -13,13 +13,16 @@
         "oneOf": [
           {
             "type": "object",
-            "required": ["type", "source", "name", "version", "path", "sha256"],
+            "required": ["type", "source", "name", "version", "sha256"],
+            "if": {"properties": {"source": {"const": "payload"}}},
+            "then": {"required": ["path"]},
+            "else": {"not": {"required": ["path"]}},
             "properties": {
               "type": {
                 "const": "wit"
               },
               "source": {
-                "const": "payload"
+                "enum": ["skill", "payload"]
               },
               "name": {
                 "type": "string",

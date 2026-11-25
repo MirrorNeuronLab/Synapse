@@ -24,6 +24,28 @@ def test_valid_recipe_and_coverage(blueprint, catalog, schemas):
     assert report.checks["live_runtime"].startswith("not run")
 
 
+def test_skill_owned_wit_validates_offline_and_legacy_payloads_are_checked(
+    blueprint, catalog, schemas
+):
+    record = {
+        "type": "wit",
+        "source": "skill",
+        "name": "code_search_skill",
+        "version": "1.0.0",
+        "sha256": "a" * 64,
+    }
+    edit_json(
+        blueprint, "dependencies.json", lambda doc: doc.setdefault("skills", []).append(record)
+    )
+    assert verify(blueprint, catalog, schemas).passes(strict=True)
+    edit_json(
+        blueprint,
+        "dependencies.json",
+        lambda doc: doc["skills"][-1].update(source="payload", path="wasm/missing.wasm"),
+    )
+    assert "dependency.wit" in codes(verify(blueprint, catalog, schemas))
+
+
 @pytest.mark.parametrize(
     "tagline",
     ["x" * 81, "", " leading", "trailing ", "two\nlines", "line\u2028separator", "bad\x7fcontrol"],
