@@ -53,8 +53,7 @@ def check_dependencies(
     for field, kind in (("packages", "package"), ("skills", "skill"), ("agents", "agent")):
         for index, record in enumerate(dependencies.get(field, [])):
             if (
-                field == "skills"
-                and record.get("type") == "wit"
+                record.get("type") == "wit"
                 and record.get("source") == "payload"
                 and bundle_root is not None
             ):
@@ -77,10 +76,13 @@ def check_dependencies(
                         path,
                         f"/{field}/{index}",
                     )
-            if field == "skills" and record.get("type") in {"npm", "agent_skill", "wit"}:
+            if record.get("type") in {"npm", "agent_skill", "wit", "microservice"}:
                 # External sources are pinned by runtime preparation. The
                 # offline Python distribution catalog cannot resolve them.
-                key = (record["type"], record["name"])
+                key = (
+                    "wit" if record["type"] == "microservice" else record["type"],
+                    record["name"],
+                )
                 if key in seen:
                     report.add(
                         "error",
@@ -91,8 +93,40 @@ def check_dependencies(
                         f"/{field}/{index}",
                     )
                 seen.add(key)
-                continue
-            name, version = record["name"], record["version"]
+                if record["type"] != "microservice":
+                    continue
+                models = execution.get("runtime", {}).get("models", {})
+                model = models.get(record["service"]) if isinstance(models, dict) else None
+                spec = model.get("model_spec") if isinstance(model, dict) else None
+                docker = spec.get("docker") if isinstance(spec, dict) else None
+                if not (
+                    isinstance(docker, dict)
+                    and spec.get("source") == "docker"
+                    and model.get("provider") == spec.get("provider") == "docker_model_runner"
+                    and model.get("model")
+                    and model["model"] == spec.get("id")
+                    and model.get("backend")
+                    and model["backend"] == spec.get("backend")
+                    and spec.get("protocol") in {"http_json", "openai"}
+                    and re.fullmatch(
+                        r"[a-z0-9][a-z0-9./:_-]*@sha256:[0-9a-f]{64}",
+                        str(docker.get("image", "")),
+                    )
+                ):
+                    report.add(
+                        "error",
+                        "dependency.microservice",
+                        "dependencies",
+                        f"Skill {record['name']} requires a digest-pinned Docker service in runtime.models.{record['service']}",
+                        path,
+                        f"/{field}/{index}/service",
+                    )
+                if "client_version" not in record:
+                    continue
+                name = "mirrorneuron-" + record["name"].replace("_", "-")
+                version = record["client_version"]
+            else:
+                name, version = record["name"], record["version"]
             location = f"/{field}/{index}"
             normalized = canonicalize_name(name)
             declared.add(normalized)

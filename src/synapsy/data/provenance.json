@@ -1,10 +1,10 @@
 {
   "files": {
-    "authoring.json": "f0d91a9e687be3beba1d5beecbf98a438bbb3d4e008f4f82bbb54f0622afa71b",
-    "catalog.json": "97d8ffbc3bf164551737fef2616479d32b09c7dcd1334dff7c2c41e8d3199c67",
+    "authoring.json": "d72a2e94047a435c647758109097f2381c781cdd3df8f799a97636b8eb05f010",
+    "catalog.json": "bf7df7a0ea8efe43d5123806d77ff3aa6672ae126dfbd8c95440109ae2db7af7",
     "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
-    "schemas/dependencies.schema.json": "2d4c0026b6c25f6b95c0bbfe1c734e65bc549fd94ce95f165b991772d8c6e8ee",
-    "schemas/execution.schema.json": "2058fcf21c88c4a107fd572bb2f0507a510339e8d5169977be147f5a994bed14",
+    "schemas/dependencies.schema.json": "2d98f06e2bc49e9bef7b15a23b61347330f1ad2eed23bd7150feddd8d583dae7",
+    "schemas/execution.schema.json": "28d6268c434244feb6409c16286064a84c19f874204d7fcdfbdba0cf5106e074",
     "schemas/extension.schema.json": "787974d34f03a7f8e77fb98c4c1071027b4301c3944ed4693a909a27e1c49105",
     "schemas/extensions/agentic.schema.json": "83b5ebaddb77ff58e358b88f917a84805a7a3016413eead13949681cda3236ad",
     "schemas/extensions/airgap.schema.json": "b748525702d40f834c8a51518dcfd85a47e7395d2e3acaf2af247c4d82038786",
@@ -27,8 +27,8 @@
   "license": "MIT; source schema and catalog copyrights remain with MirrorNeuron contributors",
   "note": "A versioned authoring reference, not proof of installed runtime capabilities. Configured sources replace their bundled catalogs.",
   "sources": {
-    "mn-agents": "5acd99e83d670301485ac544f6f4a1f6c23cefa6",
-    "mn-python-sdk": "0c53b6a9458c084bcae316ea40c478f8506f7787",
-    "mn-skills": "727fbd8e15f8b3e331158e63a925b74a427c3ff2"
+    "mn-agents": "fd5adcf8b207e768f7e1fa2a0d110d8b8cfdb265",
+    "mn-python-sdk": "9879cfdbc33697b3c031bbef5808c7d1d26e5f99",
+    "mn-skills": "7b99c9b395bc137522202812fad3364999d79be6"
   }
 }

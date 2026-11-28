@@ -223,7 +223,27 @@
       "additionalProperties": false
     },
     "workers": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "python_placements": {
+                "description": "Stock Python worker options selected by skill_runtime.driver for the steps in this group.",
+                "type": "object",
+                "required": ["docker_worker", "host_local"],
+                "properties": {
+                  "docker_worker": { "type": "object" },
+                  "host_local": { "type": "object" }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
     },
     "defaults": {
       "type": "object"

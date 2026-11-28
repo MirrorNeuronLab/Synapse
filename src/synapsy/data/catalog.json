@@ -156,7 +156,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/worker_python_host_agent/src/mn_worker_python_host_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "WASI 0.3 component worker with a private invocation directory.",
@@ -291,7 +291,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/worker_wasmtime_agent/src/mn_worker_wasmtime_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "Generic Python worker executed by MirrorNeuron.Runner.DockerWorker.",
@@ -470,7 +470,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/worker_python_docker_agent/src/mn_worker_python_docker_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "Host-local LLM worker shape with an llm_config reference.",
@@ -585,7 +585,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/worker_llm_host_agent/src/mn_worker_llm_host_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "Reduce sink that marks a run complete when the final message arrives.",
@@ -700,7 +700,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/control_terminal_sink_agent/src/mn_control_terminal_sink_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "Map router for message ingress and lightweight routing nodes.",
@@ -803,7 +803,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/control_message_router_agent/src/mn_control_message_router_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "Generic BEAM module node with module source and emitted message type.",
@@ -912,7 +912,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/module_beam_module_agent/src/mn_module_beam_module_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "Generic OpenShell-backed service shape with port and tunnel metadata.",
@@ -1027,7 +1027,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/service_openshell_agent/src/mn_service_openshell_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "",
@@ -1078,7 +1078,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_operation_router_agent/src/mn_prototype_operation_router_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "",
@@ -1132,7 +1132,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_stateful_step_agent/src/mn_prototype_stateful_step_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "",
@@ -1183,7 +1183,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_entity_queue_agent/src/mn_prototype_entity_queue_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "",
@@ -1236,7 +1236,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_bounded_tool_loop_agent/src/mn_prototype_bounded_tool_loop_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "",
@@ -1289,7 +1289,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_actor_review_agent/src/mn_prototype_actor_review_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "",
@@ -1353,7 +1353,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_artifact_finalizer_agent/src/mn_prototype_artifact_finalizer_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "",
@@ -1409,7 +1409,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_supervised_service_agent/src/mn_prototype_supervised_service_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "",
@@ -1463,7 +1463,7 @@
         "version": 1
       },
       "source": "reference:mn-agents/prototype_stream_processor_agent/src/mn_prototype_stream_processor_agent/resources/agent.json",
-      "version": "1.4.1.dev5"
+      "version": "1.4.1.dev6"
     },
     {
       "description": "MirrorNeuron skill package for reusable LLM actor review prompt and finding helpers.",
@@ -1480,7 +1480,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/actor_review_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded goal, prompt, tool, trace, and generated-code helpers for isolated autonomous research workers.",
@@ -1497,7 +1497,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/autonomous_research_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded offline Elixir/Erlang module and syntax dependency extraction.",
@@ -1513,15 +1513,23 @@
         "entry_points": {
           "mn.skills": {
             "mirrorneuron-beam-analysis": "mn_beam_analysis_skill.agent_skill:describe"
+          },
+          "mn.wit.data.v1": {
+            "analyze": "mn_beam_analysis_skill.wit:analyze"
           }
         },
         "modules": [
           "mn_beam_analysis_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "beam_analysis_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/beam_analysis_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable client report outline, Markdown rendering, and quality review helpers.",
@@ -1538,7 +1546,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/client_report_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable code/script specification, safe filename, and Python skeleton helpers.",
@@ -1555,7 +1563,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/code_generation_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded grepai discovery, offline BM25/literal retrieval and reusable Tree-sitter navigation.",
@@ -1584,7 +1592,7 @@
         }
       },
       "source": "reference:mn-skills/code_search_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Compare scoped, pinned observations and inspect static test oracles.",
@@ -1608,10 +1616,10 @@
         }
       },
       "source": "reference:mn-skills/comparison_evidence_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
-      "description": "Supervised native and Docker-worker access to a Mac desktop through agent-desktop.",
+      "description": "Supervised native and Podman-worker access to a Mac desktop through agent-desktop.",
       "distribution": "mirrorneuron-computer-use-skill",
       "id": "mirrorneuron-computer-use-skill",
       "kind": "skill",
@@ -1619,19 +1627,28 @@
         "dependencies": [
           "mirrorneuron-python-sdk>=1.4.1.dev46,<2"
         ],
-        "documentation": "# Mac computer use\n\n`mirrorneuron-computer-use-skill` exposes a Python session for supervised local\nMac tasks. Vercel’s agent-desktop CLI supplies accessibility snapshots, window\nscreenshots, named actions, typing, shortcuts, scrolling and application\nactivation. The signed **mirrorneuron-pc-use.app** owns the session, permission UI,\nsecure-field checks and emergency stop. HTTPS links use the system URL handler.\n\n## Setup\n\nUse Python 3.12+ on a Mac running macOS 14 or later. Declare the Python skill\nwith `setup: on_install` and the npm dependency\n`{\"type\":\"npm\",\"source\":\"npmjs\",\"name\":\"agent-desktop\",\"version\":\"1.3.1\"}`.\nWorker preparation supplies the local `node_modules` root in `MN_NPM_MODULES`.\nThe skill uses the published Intel or Apple Silicon binary with install scripts\ndisabled. It checks the binary and companion digests before execution and\nrejects an older helper that lacks the agent-desktop backend.\n\nAdding the co-worker downloads the signed, notarized Mac app from GAR.\n`mn-computer-use setup` prepares it manually and `mn-computer-use doctor`\nverifies the bundle. `MN_COMPUTER_USE_APP` selects an alternate destination.\nThe release includes the native source digest and comes from the existing\nmn-deploy signing and notarization workflow. Customer setup needs no compiler.\n\nEnable Accessibility and Screen Recording for **mirrorneuron-pc-use** when prompted.\nCheck the agent-desktop entry too if macOS lists it separately. Start a task\nwith an unlocked local desktop. Stop control immediately from the CU menu.\n\n## Session behavior\n\n`ComputerSession` takes an exclusive per-user desktop lease. The permission\nowner accepts a bounded set of operations through authenticated local IPC.\nThe CLI state and outputs live in the private session directory. Each input\nconsumes its observation token. The skill maps current control IDs to snapshot\nrefs internally and never puts typed text on the command line. The caller must\nsuspend before human takeover and check the resulting screen after delivery.\n\nSee [the skill contract](SKILL.md) for supported actions and examples. See\n[Vercel’s agent-desktop](https://github.com/vercel-labs/agent-desktop) for the upstream CLI.\n\nRun `python -m pytest computer_use_skill/tests -q` for deterministic checks.\nA live desktop exercise requires a user-authorized task and OS grants.\n\nDocker solvers use `mn_computer_use_skill.docker_session.DockerComputerSession(job_id, run_id)`.\nA supervised companion on the same Mac attaches to the job’s running Docker\ncontainer through the local Docker daemon and its in-container `/usr/bin/socat`.\nThe connection uses a run-specific Unix socket inside the container. The Mac\nprocess owns the desktop lease and opens the signed app when the solver connects.\nClosing the solver connection releases the lease. Both sides use the blueprint’s\npinned agent-desktop dependency. The signed app executes its macOS binary.\n",
+        "documentation": "# Mac computer use\n\n`mirrorneuron-computer-use-skill` exposes a Python session for supervised local\nMac tasks. Vercel’s agent-desktop CLI supplies accessibility snapshots, window\nscreenshots, named actions, typing, shortcuts, scrolling and application\nactivation. The signed **mirrorneuron-pc-use.app** owns the session, permission UI,\nsecure-field checks and emergency stop. HTTPS links use the system URL handler.\n\n## Setup\n\nUse Python 3.12+ on a Mac running macOS 14 or later. Declare the Python skill\nwith `setup: on_install` and the npm dependency\n`{\"type\":\"npm\",\"source\":\"npmjs\",\"name\":\"agent-desktop\",\"version\":\"1.3.1\"}`.\nWorker preparation supplies the local `node_modules` root in `MN_NPM_MODULES`.\nThe skill uses the published Intel or Apple Silicon binary with install scripts\ndisabled. It checks the binary and companion digests before execution and\nrejects an older helper that lacks the agent-desktop backend.\n\nAdding the co-worker downloads the signed, notarized Mac app from GAR.\n`mn-computer-use setup` prepares it manually and `mn-computer-use doctor`\nverifies the bundle. `MN_COMPUTER_USE_APP` selects an alternate destination.\nThe release includes the native source digest and comes from the existing\nmn-deploy signing and notarization workflow. Customer setup needs no compiler.\n\nEnable Accessibility and Screen Recording for **mirrorneuron-pc-use** when prompted.\nCheck the agent-desktop entry too if macOS lists it separately. Start a task\nwith an unlocked local desktop. Stop control immediately from the CU menu.\n\n## Session behavior\n\n`ComputerSession` takes an exclusive per-user desktop lease. The permission\nowner accepts a bounded set of operations through authenticated local IPC.\nThe CLI state and outputs live in the private session directory. Each input\nconsumes its observation token. The skill maps current control IDs to snapshot\nrefs internally and never puts typed text on the command line. The caller must\nsuspend before human takeover and check the resulting screen after delivery.\n\nSee [the skill contract](SKILL.md) for supported actions and examples. See\n[Vercel’s agent-desktop](https://github.com/vercel-labs/agent-desktop) for the upstream CLI.\n\nRun `python -m pytest computer_use_skill/tests -q` for deterministic checks.\nA live desktop exercise requires a user-authorized task and OS grants.\n\nDocker solvers use `mn_computer_use_skill.docker_session.DockerComputerSession(job_id, run_id)`.\nA supervised companion on the same Mac attaches to the job’s running Podman\ncontainer through the local Podman socket and its in-container `/usr/bin/socat`.\nThe connection uses a run-specific Unix socket inside the container. The Mac\nprocess owns the desktop lease and opens the signed app when the solver connects.\nClosing the solver connection releases the lease. Both sides use the blueprint’s\npinned agent-desktop dependency. The signed app executes its macOS binary.\n",
         "entry_points": {
           "mn.skills.setup": {
             "computer_use": "mn_computer_use_skill.runtime:prepare_runtime"
+          },
+          "mn.wit.scoped.v1": {
+            "perform-approved": "mn_sdk.integrations.wit_skills:invoke_approved",
+            "snapshot": "mn_computer_use_skill.wit:snapshot"
           }
         },
         "modules": [
           "mn_computer_use_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "computer_use_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/computer_use_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Complete local MarkItDown conversion with dedicated lazy LLM OCR and source provenance.",
@@ -1645,14 +1662,23 @@
           "markitdown[docx,pptx,xlsx,xls,pdf]>=0.1.8,<0.2"
         ],
         "documentation": "# Docs to Markdown\n\n`mirrorneuron-docs-to-markdown-skill` provides one complete-file conversion\nboundary for Markdown, text, JSON, CSV, office documents/spreadsheets, PDF and\ndocument images. PDF/OCR, MarkItDown and selected-folder extraction implementations\nlive here. Import `mn_docs_to_markdown_skill` directly; the separate\ndocument-reading, PDF-extraction and OCR packages have been removed.\n\n```python\nfrom mn_docs_to_markdown_skill import convert_documents\nrecords = convert_documents(paths, source_root=input_root, output_root=shared_root)\n```\n\nThe caller provides trusted roots and optional redaction or extraction adapters.\nEvery record binds original and Markdown hashes and a stable relative artifact\nname. Complete source bodies are preserved without chunk summaries. Failed\nconversion publishes no batch files. Per-file byte limits reject oversized input\nand output. The caller owns Membrane indexing, ACLs and Syncthing replication.\n\nInstall from this package with pip. OCR rendering can use the `pdf-render` extra.\nRun `python -m pytest docs_to_markdown_skill/tests -q` from the repository root.\nSee [SKILL.md](SKILL.md) for the API and ownership contract.\n\nConversion receipts live beside Markdown files in the caller's shared job folder.\nReusing the same output root across runs skips unchanged inputs before preparing\nMarkItDown or OCR. Original and Markdown content hashes, code/dependency identity\nand caller policy must all match. Changed inputs, edited Markdown, corrupt receipts\nor changed converter policy are reprocessed. With custom adapters or redaction,\nprovide a stable `cache_tag` that changes with their behavior; otherwise caching\nis disabled. `pdf_records_factory` receives only cache misses. Each result includes\n`reused`. Replicate receipts through the same shared-files synchronization.\n\nThe default OCR route lazily creates the skill's Docker Model Runner client.\nOn the first scanned PDF or document image it calls the SDK runtime model\npreparation API, installing or reusing the small LightOnOCR-2-1B model on a\ncompatible node. Callers need no factory for this default behavior. Embedded\ntext and valid cached Markdown never prepare or download the OCR model.\n\nPacket intake, text normalization, outlines, hashing and redaction helpers are\nalso available from this package. Bounded packet previews do not replace complete\nMarkdown conversion. The retired document-reading passage index is not part of\nthis conversion package; use SDK SourceCorpus for retrieval.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.scoped.v1": {
+            "convert": "mn_docs_to_markdown_skill.wit:convert"
+          }
+        },
         "modules": [
           "mn_docs_to_markdown_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "docs_to_markdown_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/docs_to_markdown_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded explicit SMTP delivery for MirrorNeuron blueprints.",
@@ -1664,14 +1690,23 @@
           "mn-python-sdk-common>=1.2,<2.0"
         ],
         "documentation": "# Email Delivery Skill\n\n`Package:` `mirrorneuron-email-delivery-skill`\n\nBounded SMTP delivery for MirrorNeuron blueprints. Use dedicated provider skills for Resend or Slack; the older fanout module and its exports are removed. The SMTP adapter performs one bounded, allowlisted TLS transaction and leaves approval, recipient policy, and durable idempotency to the calling blueprint.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Never put SMTP usernames, passwords, sender addresses, or live recipients in committed defaults or fixtures. Inject credentials through the worker's narrowly scoped secret environment.\n- SMTP sends are not retried. Callers must reserve the send durably before connecting and treat an interrupted transaction as indeterminate.\n- Review `pyproject.toml` before adding dependencies.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.scoped.v1": {
+            "send-approved": "mn_sdk.integrations.wit_skills:invoke_approved"
+          }
+        },
         "modules": [
           "mn_email_delivery_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "email_delivery_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/email_delivery_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "MirrorNeuron skill package for polling AgentMail inboxes and explicitly delivering reviewed email drafts.",
@@ -1683,14 +1718,26 @@
           "mn-python-sdk-common>=1.2,<2.0"
         ],
         "documentation": "# Email Receive Agentmail Skill\n\n`Package:` `mirrorneuron-email-receive-agentmail-skill`\n\nMirrorNeuron skill package for polling and replying to AgentMail inbox messages.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n\n## Reviewed drafts\n\n`AgentMailDraftClient` adds bounded inbox provisioning (`client_id`), message\npagination (`page_token`), message retrieval, and create/get/send draft methods.\n`create_draft` accepts one recipient, plain text, HTML, and optional `in_reply_to`;\nit never schedules sending. `send_draft` is an explicit side effect. The caller\nowns approval, suppression, durable claims, and reconciliation; this client never\nretries a send. Treat a transport failure as an uncertain outcome. Exceptions\ncontain status and Retry-After only, never request content or provider bodies.\nThe endpoint is fixed to the AgentMail HTTPS API. Keys must come from a credential\nstore or the process environment and are excluded from object representations.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.scoped.v1": {
+            "get-message": "mn_email_receive_agentmail_skill.wit:get_message",
+            "list-unread": "mn_email_receive_agentmail_skill.wit:list_unread",
+            "mark-read": "mn_email_receive_agentmail_skill.wit:mark_read",
+            "reply-approved": "mn_sdk.integrations.wit_skills:invoke_approved"
+          }
+        },
         "modules": [
           "mn_email_receive_agentmail_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "email_receive_agentmail_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/email_receive_agentmail_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "MirrorNeuron skill package for sending email through Resend.",
@@ -1702,14 +1749,26 @@
           "mn-python-sdk-common>=1.2,<2.0"
         ],
         "documentation": "# Email Send Resend Skill\n\n`Package:` `mirrorneuron-email-send-resend-skill`\n\nMirrorNeuron skill package for sending email through Resend.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.data.v1": {
+            "preview": "mn_email_send_resend_skill.resend:preview_email"
+          },
+          "mn.wit.scoped.v1": {
+            "send-approved": "mn_sdk.integrations.wit_skills:invoke_approved"
+          }
+        },
         "modules": [
           "mn_email_send_resend_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "email_send_resend_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/email_send_resend_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "MirrorNeuron skill package for reusable source, evidence, claim, and evidence graph scoring.",
@@ -1725,14 +1784,25 @@
           "pydantic"
         ],
         "documentation": "# Evidence Engine Skill\n\nReusable MirrorNeuron helpers for evidence confidence scoring, claim aggregation, evidence graph analysis, truth discovery, and claim-level Bayesian explainability.\n\nBlueprints provide domain-specific claim specs and adapters; this package provides the generic mechanics.\n\nBayesian explainability is intentionally scoped to small caller-specified\nacyclic submodels for important claims. It should be presented as a structured\nbelief update, not as absolute truth or as a replacement for review.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.data.v1": {
+            "combine": "mn_evidence_engine_skill.combine_scores:combine_truth_scores",
+            "discover-truth": "mn_evidence_engine_skill.wit:discover_truth",
+            "score": "mn_evidence_engine_skill.wit:score"
+          }
+        },
         "modules": [
           "mn_evidence_engine_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "evidence_engine_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/evidence_engine_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable helpers for turning briefs and sections into first-draft slide outlines.",
@@ -1749,7 +1819,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/first_draft_slides_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded, read-only recursive folder discovery with portable relative paths.",
@@ -1771,7 +1841,7 @@
         }
       },
       "source": "reference:mn-skills/folder_files_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Generate batch or streaming fake data from JSON specs for MirrorNeuron blueprints.",
@@ -1790,7 +1860,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/generate_fake_data_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded RGX graph analysis, source-supported multigraph traversal and persistent file identity.",
@@ -1804,6 +1874,9 @@
           "mn.skills": {
             "mirrorneuron-graph-analysis": "mn_graph_analysis_skill.agent_skill:describe"
           },
+          "mn.wit.scoped.v1": {
+            "query": "mn_graph_analysis_skill.wit:query"
+          },
           "mn.worker.prepare": {
             "graph_runtime": "mn_graph_analysis_skill.worker_preparation:prepare_worker"
           }
@@ -1811,10 +1884,15 @@
         "modules": [
           "mn_graph_analysis_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "graph_analysis_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/graph_analysis_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable implementation plan, milestone, dependency, and risk register helpers.",
@@ -1831,7 +1909,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/implementation_plan_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable live-video sequence sampling, temporal image/video transport and preview mechanics.",
@@ -1841,14 +1919,26 @@
       "metadata": {
         "dependencies": [],
         "documentation": "# Live Video Analysis Skill\n\n`Package:` `mirrorneuron-live-video-analysis-skill`\n\nReusable stream-only video analysis mechanics for MirrorNeuron blueprints.\n\n## Capabilities\n\n- validates and safely redacts RTSP, RTSPS, RTMP, and RTMPS sources;\n- maintains one run-scoped NVIDIA/FFmpeg connection that atomically publishes\n  the latest JPEG for sparse proxy checks and bounded bursts;\n- owns a reusable adaptive sampling session with baseline cadence, sustained\n  scene gates, pre/post-roll bursts, call-rate limiting, selection, and batch\n  finalization;\n- scores sustained scene change and selects deterministic, diverse frames;\n- writes selected-frame batches without prescribing a blueprint schema;\n- builds OpenAI-compatible image blocks or NVIDIA NIM temporal `video_frames`; and\n- runs an optional bounded HLS preview relay whose failure is independent from\n  analysis.\n\nThe package does not traverse folders, own workflow state, define monitoring\npolicy, call a model, or interpret detections.\n\nSet `SamplingPolicy.sequence_triggers` to the admitted triggers that need short\nsequences (default: scene events only). `model_user_content(...,\nmedia_format=\"video_frames\")` preserves the caller's chronological frame order.\nInclude actual capture timestamps in the prompt; selected frames can be irregularly\nspaced. The endpoint must support this format; unsupported formats fail explicitly.\n\n## Development\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n.venv/bin/python -m pytest -q\n```\n\nThe optional `AdaptiveStreamSampler.candidate_gate` is an injected callback receiving\nJPEG bytes, actual capture time and durable sampler state. It must return a bounded\nmapping with a boolean `admit`. With a callback, periodic baselines and scene-change\nadmission are replaced by semantic candidates; explicit on-demand analysis still\nworks. Configure `semantic_event` in `sequence_triggers` for temporal bursts. The\ncallback can persist inspected frames before admission. Errors fail explicitly;\nthere is no silent heavy-model bypass. Model preparation, encoders and media indexing\nbelong to SDK components; prompts, thresholds and event policy belong to the caller.\nOmitting the callback preserves the existing adaptive-scene behavior.\n\nTemporal video through OpenAI-compatible gateways uses\n`model_user_content(..., media_format=\"video_url\", video_fps=4.0)`. This explicitly\nrequires FFmpeg with libx264 and encodes only the caller-selected JPEGs into one\nMP4 data URL. It preserves their order at the requested transport cadence; actual\ncapture times and irregular gaps must remain in the caller's prompt. Encoding\nuses one thread, a ten-second deadline, at most 64 frames and 32 MiB of input/output.\nEncoding failure is explicit. The existing image and pre-decoded video formats\nretain their contracts. No model call or source reconnect is added.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.data.v1": {
+            "frame-digest": "mn_live_video_analysis_skill.wit:digest"
+          },
+          "mn.wit.scoped.v1": {
+            "capture-jpeg": "mn_live_video_analysis_skill.wit:capture"
+          }
+        },
         "modules": [
           "mn_live_video_analysis_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "live_video_analysis_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/live_video_analysis_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded live observations and retrospective queries of local macOS unified logs.",
@@ -1858,14 +1948,24 @@
       "metadata": {
         "dependencies": [],
         "documentation": "# macOS logs skill\n\nPython 3.12+ and macOS with Apple's `/usr/bin/log`. No third-party runtime\ndependencies, installation hook, model, credentials or network service.\n\n## Live observation\n\n```python\nfrom mn_macos_logs_skill import observe_unified_logs\n\nreceipt = observe_unified_logs(processes=[\"syspolicyd\", \"amfid\"], duration_seconds=120)\n```\n\nThe observer reads new events from `/usr/bin/log stream` as the system emits\nthem. It returns the bounded NDJSON event bytes, availability, enumeration and\ngaps at the end of the window. A complete, quiet stream has zero events and a\nvalid completion receipt. Interrupted, dropped and malformed records are\nreported as coverage gaps. Duration is 1–240 seconds, plus a five-second\nwatchdog allowance. At the end of the requested window the skill interrupts the reader so it can flush its completion receipt, including during a quiet period. Pass a `check` callback that raises to cancel and reap the\nreader. Use `message_contains` and `message_types` to keep only events that match\na literal case-insensitive fragment or a named message type within the selected\nprocesses. The watchdog and a byte cap still apply.\n\n## Retrospective query\n\n```python\nfrom mn_macos_logs_skill import read_unified_logs\n\nreceipt = read_unified_logs(start=\"2026-10-06T12:00:00Z\",\n                            end=\"2026-10-07T12:00:00Z\", processes=[\"launchd\"])\n```\n\nThis call reads local logs. Use it only for an authorized diagnostic task.\nThe result returns bounded NDJSON bytes and explicit source availability,\nenumeration and gaps. Callers choose process/time scope and own interpretation,\nprivacy, evidence identity and storage. Raw messages can contain sensitive\nvalues. Retain only the fields the consuming product needs.\n\nDefaults: 4 MiB output, 20 seconds, default/info levels. Maximum caller limits:\n16 MiB and 60 seconds, a seven-day window and 32 literal process names.\nNo shell, sudo, private-data override, file writes, network or automatic retry.\nDenied access fails explicitly. Timeout/capacity produce partial coverage.\nOnly the current readable datastore is queried; archived logs, login-item\ndatabases, execution attribution and missing historical events are not inferred.\n\nRun deterministic tests with `python -m pytest macos_logs_skill/tests -q`.\nRegenerate documentation with `python scripts/sync_agent_skills.py` and verify\nwith `python scripts/sync_agent_skills.py --check`.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.scoped.v1": {
+            "observe": "mn_macos_logs_skill.wit:observe",
+            "read": "mn_macos_logs_skill.wit:read"
+          }
+        },
         "modules": [
           "mn_macos_logs_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "macos_logs_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/macos_logs_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable market research brief, source synthesis, and outline helpers.",
@@ -1882,7 +1982,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/market_research_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable deterministic email draft, rendering, and quality-check helpers.",
@@ -1899,7 +1999,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/marketing_email_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable meeting transcript parsing, action extraction, and summary formatting helpers.",
@@ -1916,7 +2016,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/meeting_summary_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded Nemotron OCR v2 document extraction with lazy SDK-managed CUDA preparation.",
@@ -1928,15 +2028,27 @@
           "mirrorneuron-python-sdk>=1.4.1.dev46,<2",
           "jsonschema>=4.23,<5"
         ],
-        "documentation": "# NVIDIA OCR\n\n`mirrorneuron-nvidia-ocr-skill` (`mn_nvidia_ocr_skill`) extracts complete text,\nconfidence scores and normalized bounding boxes using\n[NVIDIA Nemotron OCR v2](https://huggingface.co/nvidia/nemotron-ocr-v2), pinned to\n`0e83e83f17943524b90afa6c0fd82ac2bc1a40ca`, multilingual variant.\n\n```python\nfrom mn_nvidia_ocr_skill import NvidiaOcrClient\n\nresult = NvidiaOcrClient().ocr_path(\"/authorized/input/scan.pdf\")\nfor page in result[\"pages\"]:\n    print(page[\"page_number\"], page[\"text\"])\n```\n\nInstall the package with pip. Ordinary installation requires neither CUDA nor\nmodel weights. Linux amd64, Python 3.12, NVIDIA CUDA and a prepared model image\nare required by the model service. The default recipe declares 48 GiB of GPU\nmemory. The supplied Dockerfile uses NVIDIA's PyTorch CUDA development image,\ninstalls pinned upstream code with `--no-build-isolation`, and downloads no\ncheckpoint weights while building. During first SDK-managed startup, it compiles\nthe C++/CUDA extension natively for the selected GPU and caches that binary.\nSee [runtime setup](references/runtime.md) for building and declaring that image.\n\nThe SDK owns lazy model preparation, routing, node selection, caching and lifecycle.\nClient construction and catalog listing have no installation side effects. The\nfirst valid request prepares the model through the SDK; subsequent requests reuse\nits binding and cache. Model weights are cached in the runtime-owned volume.\nNeither package code nor blueprint hooks invoke Docker or install Python packages.\n\nSupported inputs: PNG, JPEG, single-frame TIFF, BMP, WebP and PDF. Limits: 32 MiB\nper file, 50 PDF pages, 25 million pixels per image/page, 10,000 total regions,\n4 MiB extracted text and 8 MiB JSON output. Merge granularity is `paragraph`,\n`sentence` or `word`. PDF pages render sequentially at 144 DPI with bounded\ndimensions. Password-protected/corrupt PDFs and multi-frame images are rejected.\nThe output schema and immutable model provenance are exposed as `RESULT_SCHEMA`,\n`SOURCE_MODEL` and `MODEL_REVISION`.\n\nResults preserve model reading order and report empty pages. Confidence is the\nmodel's score, not a calibrated correctness probability. OCR can omit or misread\ntext, tables, handwriting and unusual layouts; review critical fields against the\nsource. This skill transcribes text rather than reconstructing table semantics.\n\nRun deterministic checks from the `mn-skills` root:\n\n```bash\npython -m pytest nvidia_ocr_skill/tests -q\npython3 scripts/sync_agent_skills.py --check\n```\n\nGPU inference is separately qualified by the opt-in `e2e` test. Default tests\ninject the model and downloader; they do not establish CUDA build or OCR quality.\nUpstream model weights use NVIDIA's license; upstream code and third-party\ncomponents retain their own notices in the built image.\n",
-        "entry_points": {},
+        "documentation": "# NVIDIA OCR\n\n`mirrorneuron-nvidia-ocr-skill` (`mn_nvidia_ocr_skill`) extracts complete text,\nconfidence scores and normalized bounding boxes using\n[NVIDIA Nemotron OCR v2](https://huggingface.co/nvidia/nemotron-ocr-v2), pinned to\n`0e83e83f17943524b90afa6c0fd82ac2bc1a40ca`, multilingual variant.\n\n```python\nfrom mn_nvidia_ocr_skill import NvidiaOcrClient\n\nresult = NvidiaOcrClient().ocr_path(\"/authorized/input/scan.pdf\")\nfor page in result[\"pages\"]:\n    print(page[\"page_number\"], page[\"text\"])\n```\n\nInstall the package with pip. Ordinary installation requires neither CUDA nor\nmodel weights. Linux amd64, Python 3.12, NVIDIA CUDA and a prepared model image\nare required by the model service. The default recipe declares 48 GiB of GPU\nmemory. The supplied Dockerfile uses NVIDIA's PyTorch CUDA development image,\ninstalls pinned upstream code with `--no-build-isolation`, and downloads no\ncheckpoint weights while building. During first SDK-managed startup, it compiles\nthe C++/CUDA extension natively for the selected GPU and caches that binary.\nSee [runtime setup](references/runtime.md) for building and declaring that image.\n\nThe SDK owns lazy model preparation, routing, node selection, caching and lifecycle.\nClient construction and catalog listing have no installation side effects. The\nfirst valid request prepares the model through the SDK; subsequent requests reuse\nits binding and cache. Model weights are cached in the runtime-owned volume.\nNeither package code nor blueprint hooks invoke Docker or install Python packages.\n\nSupported inputs: PNG, JPEG, single-frame TIFF, BMP, WebP and PDF. Limits: 32 MiB\nper file, 50 PDF pages, 25 million pixels per image/page, 10,000 total regions,\n4 MiB extracted text and 8 MiB JSON output. Merge granularity is `paragraph`,\n`sentence` or `word`. PDF pages render sequentially at 144 DPI with bounded\ndimensions. Password-protected/corrupt PDFs and multi-frame images are rejected.\nThe output schema and immutable model provenance are exposed as `RESULT_SCHEMA`,\n`SOURCE_MODEL` and `MODEL_REVISION`.\n\nResults preserve model reading order and report empty pages. Confidence is the\nmodel's score, not a calibrated correctness probability. OCR can omit or misread\ntext, tables, handwriting and unusual layouts; review critical fields against the\nsource. This skill transcribes text rather than reconstructing table semantics.\n\nRun deterministic checks from the `mn-skills` root:\n\n```bash\npython -m pytest nvidia_ocr_skill/tests -q\npython3 scripts/sync_agent_skills.py --check\n```\n\nGPU inference is separately qualified by the opt-in `e2e` test. Default tests\ninject the model and downloader; they do not establish CUDA build or OCR quality.\nUpstream model weights use NVIDIA's license; upstream code and third-party\ncomponents retain their own notices in the built image.\n\n## Microservice dependency\n\nUse `type: \"microservice\"` and `source: \"docker\"` for `nvidia_ocr_skill`. Copy its WIT adapter version and SHA-256 from the built `dist/wit/components.json`. Set `service` to the `ocr` key in `execution.runtime.models`, where `model_spec.docker.image` pins the serving image by digest. The adapter and the image have independent digests.\n\nA Wasmtime worker selects `nvidia_ocr_skill` in `wit_skills` and grants `skill.nvidia-ocr.extract`. A native or container worker that imports the lightweight Python client sets `client_version` to its pip version constraint. Both routes use the same admitted model, image and GPU allocation.\n",
+        "entry_points": {
+          "mn.microservice.scoped.v1": {
+            "extract": "mn_nvidia_ocr_skill.wit:extract"
+          },
+          "mn.wit.scoped.v1": {
+            "extract": "mn_nvidia_ocr_skill.wit:extract"
+          }
+        },
         "modules": [
           "mn_nvidia_ocr_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "nvidia_ocr_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/nvidia_ocr_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded audio preparation and lazy Nemotron 3.5 NVFP4 transcription on NVIDIA Blackwell.",
@@ -1947,15 +2059,27 @@
         "dependencies": [
           "mirrorneuron-python-sdk>=1.4.1.dev46,<2"
         ],
-        "documentation": "# NVIDIA Transcribe\n\n`mirrorneuron-nvidia-transcribe-skill` (`mn_nvidia_transcribe_skill`) prepares\nlocal audio and uses the exact\n[NVIDIA Nemotron 3.5 Transcribe 30B A4B NVFP4 model](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-NVFP4).\n\n```python\nfrom mn_nvidia_transcribe_skill import NvidiaTranscribeClient, prepare_audio\n\nclient = NvidiaTranscribeClient()  # no download or GPU access\nwith prepare_audio(\"/authorized/recording.wav\") as document:\n    for chunk in document.chunks():\n        print(chunk.start_seconds, chunk.end_seconds, client.transcribe_chunk(chunk))\n```\n\nInstall with pip. The lightweight client and native WAV preparation require\nPython 3.12+, the SDK and the standard library. Other audio formats require\nFFmpeg on PATH. There is no package-install or model-download side effect during\nimport, folder discovery, audio preparation or client construction. The first\ntranscription calls the SDK-managed model service; cached weights are reused.\n\nThe NVFP4 runtime requires NVIDIA Blackwell and CUDA 13. NVIDIA documents a\n96 GB RTX PRO 6000 deployment; this skill uses that conservative memory floor.\nIt does not substitute BF16, FP8, CPU inference or a different model. The\nseparate model container uses Python 3.13 and the upstream locked vLLM 0.32.0 /\nNeMo Speech environment; MirrorNeuron workers retain Python 3.12. See\n[runtime setup and image publication](references/runtime.md). The default recipe\npulls the published `docker.io/homerquan/nvidia-transcribe:0.1.0` image on first use.\n\n`scan_audio_folder` recursively discovers WAV, FLAC, MP3, OGG and M4A files, with\n100-file, 10,000-entry, ten-directory-level and 2 GiB total bounds. Input files\nmust be regular files with no symlink path components. `prepare_audio` accepts\nup to 256 MiB and two hours, converts to 16 kHz mono PCM, and yields ordered\n300-second WAV chunks. It never silently cuts a recording to the limit. The\ndecoder deadline is 180 seconds; requests are at most 3,600 seconds and have no\nautomatic inference retries. Each chunk is below the SDK's binary request limit.\n\nThe request uses an `audio_url` data URI as documented by NVIDIA, thinking off,\ntemperature zero, no system message and verbatim transcription instructions.\nResponses ending for token limits or refusal fail explicitly. Empty transcripts\nremain empty for the caller to flag; they are not replaced with invented speech.\nChunk boundary words, overlapping speakers, noise and rare vocabulary can reduce\naccuracy. Transcription does not identify people or create word alignments.\n\nModel revision: `66c6adc4020179567074d0399cda2a4eeb2bb347`.\nNeMo Speech revision: `9b3fc483286e428e93d4426fb08599e89b8d46e3`.\nThe model uses OpenMDW-1.1; dependencies retain their separate licenses.\n\n```bash\npython -m pytest nvidia_transcribe_skill/tests -q -m 'not e2e'\npython3 scripts/sync_agent_skills.py --check\n```\n\nDefault tests use synthetic WAV and injected completions, with no GPU or network.\nThe opt-in `e2e` test needs a configured runtime and a published serving image.\n",
-        "entry_points": {},
+        "documentation": "# NVIDIA Transcribe\n\n`mirrorneuron-nvidia-transcribe-skill` (`mn_nvidia_transcribe_skill`) prepares\nlocal audio and uses the exact\n[NVIDIA Nemotron 3.5 Transcribe 30B A4B NVFP4 model](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-NVFP4).\n\n```python\nfrom mn_nvidia_transcribe_skill import NvidiaTranscribeClient, prepare_audio\n\nclient = NvidiaTranscribeClient()  # no download or GPU access\nwith prepare_audio(\"/authorized/recording.wav\") as document:\n    for chunk in document.chunks():\n        print(chunk.start_seconds, chunk.end_seconds, client.transcribe_chunk(chunk))\n```\n\nInstall with pip. The lightweight client and native WAV preparation require\nPython 3.12+, the SDK and the standard library. Other audio formats require\nFFmpeg on PATH. There is no package-install or model-download side effect during\nimport, folder discovery, audio preparation or client construction. The first\ntranscription calls the SDK-managed model service; cached weights are reused.\n\nThe NVFP4 runtime requires NVIDIA Blackwell and CUDA 13. NVIDIA documents a\n96 GB RTX PRO 6000 deployment; this skill uses that conservative memory floor.\nIt does not substitute BF16, FP8, CPU inference or a different model. The\nseparate model container uses Python 3.13 and the upstream locked vLLM 0.32.0 /\nNeMo Speech environment; MirrorNeuron workers retain Python 3.12. See\n[runtime setup and image publication](references/runtime.md). The default recipe\npulls the published `docker.io/homerquan/nvidia-transcribe:0.1.0` image on first use.\n\n`scan_audio_folder` recursively discovers WAV, FLAC, MP3, OGG and M4A files, with\n100-file, 10,000-entry, ten-directory-level and 2 GiB total bounds. Input files\nmust be regular files with no symlink path components. `prepare_audio` accepts\nup to 256 MiB and two hours, converts to 16 kHz mono PCM, and yields ordered\n300-second WAV chunks. It never silently cuts a recording to the limit. The\ndecoder deadline is 180 seconds; requests are at most 3,600 seconds and have no\nautomatic inference retries. Each chunk is below the SDK's binary request limit.\n\nThe request uses an `audio_url` data URI as documented by NVIDIA, thinking off,\ntemperature zero, no system message and verbatim transcription instructions.\nResponses ending for token limits or refusal fail explicitly. Empty transcripts\nremain empty for the caller to flag; they are not replaced with invented speech.\nChunk boundary words, overlapping speakers, noise and rare vocabulary can reduce\naccuracy. Transcription does not identify people or create word alignments.\n\nModel revision: `66c6adc4020179567074d0399cda2a4eeb2bb347`.\nNeMo Speech revision: `9b3fc483286e428e93d4426fb08599e89b8d46e3`.\nThe model uses OpenMDW-1.1; dependencies retain their separate licenses.\n\n```bash\npython -m pytest nvidia_transcribe_skill/tests -q -m 'not e2e'\npython3 scripts/sync_agent_skills.py --check\n```\n\nDefault tests use synthetic WAV and injected completions, with no GPU or network.\nThe opt-in `e2e` test needs a configured runtime and a published serving image.\n\n## Microservice dependency\n\nUse `type: \"microservice\"` and `source: \"docker\"` for `nvidia_transcribe_skill`. Copy its WIT adapter version and SHA-256 from the built `dist/wit/components.json`. Set `service` to the `transcribe` key in `execution.runtime.models`, where `model_spec.docker.image` pins the serving image by digest. The adapter and the image have independent digests.\n\nA Wasmtime worker selects `nvidia_transcribe_skill` in `wit_skills` and grants `skill.nvidia-transcribe.transcribe`. A native or container worker that imports the lightweight Python client sets `client_version` to its pip version constraint. Both routes use the same admitted model, image and GPU allocation.\n",
+        "entry_points": {
+          "mn.microservice.scoped.v1": {
+            "transcribe": "mn_nvidia_transcribe_skill.wit:transcribe"
+          },
+          "mn.wit.scoped.v1": {
+            "transcribe": "mn_nvidia_transcribe_skill.wit:transcribe"
+          }
+        },
         "modules": [
           "mn_nvidia_transcribe_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "nvidia_transcribe_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/nvidia_transcribe_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded OpenCode CLI adapter with endpoint-free runtime simulation and optional Linux write and TCP scopes for OpenShell workers.",
@@ -1965,14 +2089,23 @@
       "metadata": {
         "dependencies": [],
         "documentation": "# OpenCode Skill\n\n`mirrorneuron-opencode-skill` provides a reusable Python and command-line adapter\nfor OpenCode inside an OpenShell worker. It supports generation, editing, and\nread-only review in a caller-selected sandbox folder. It has no Python runtime\ndependencies; OpenCode and OpenShell are optional live dependencies.\n\nThe runtime's explicit `MN_BLUEPRINT_FAKE_LLM=1` or\n`MN_BLUEPRINT_FAKE_SKILLS=1` selection returns a deterministic, marked simulated\ntext event after request validation. This path starts no CLI, model connection,\nor tool and changes no source files. It preserves output bounds and reports no\nmeasured model usage. Omission keeps normal execution.\n\nSDK fake model bindings retain model identity and have an empty API endpoint.\n`OpenCodeGateway` accepts that empty endpoint only with an explicit runtime fake\nflag and returns no provider configuration. Model identity, headers, credentials,\ntransport, folder and output validation remain enabled. Live mode still requires\nan HTTP(S) endpoint; malformed nonempty URLs are rejected in every mode. The\noptional `env` on `provider`, `validated` and `build_command` uses the same\nenvironment overrides as `run_opencode`, including explicit fake-mode disablement.\n\nInstall the package in the worker image:\n\n```bash\npython3 -m pip install /path/to/opencode_skill\n```\n\nThe default model is **Muse Spark 1.3 Free — OpenCode Zen**, whose CLI identifier\nis `opencode/muse-spark-1.3-contributor-free`. The concatenated display label\n`Muse Spark 1.3 FreeOpenCode Zen` is also accepted. Model availability is checked\nby OpenCode at execution; there is no fallback to a paid model.\n\n## Python\n\nRun this code inside the sandbox after the caller has staged the source folder:\n\n```python\nfrom mn_opencode_skill import OpenCodeRequest, run_opencode\n\nresult = run_opencode(OpenCodeRequest(\n    folder=\"/sandbox/job/project\",\n    prompt=\"Implement the requested feature and run its relevant checks.\",\n    mode=\"generate\",\n    # model=\"provider/model\",  # optional override\n    timeout_seconds=600,\n))\nprint(result.text)\n```\n\n`mode=\"edit\"` changes existing code. `mode=\"review\"` returns findings without\nallowing file edits, shell commands, web access, or subagent delegation. The\nreviewer can read and search files; supply a diff in the prompt when needed.\n\n### Scoped input and output\n\nFor tasks that read input and create separate results, pass\n`writable_paths=(output_directory, private_state_directory)` and, optionally,\n`connect_ports=(4000, 443)`. Paths must already exist inside `sandbox_root`.\nThe CLI and every descendant can read within the outer sandbox but can mutate\nfile contents, create, remove, rename and link files only in these directories.\n`/dev/null` remains writable. TCP connections are limited to the selected ports;\nOpenShell still owns host, binary and HTTP endpoint authorization. Use separate\ncontroller and model ports. Empty tuples grant no corresponding rights.\n\nThese opt-in scopes require Linux ARM64/x86-64 with Landlock ABI 4 or later;\nunsupported kernels or failed policy installation reject execution. There is no\nunrestricted fallback. Landlock does not mediate chmod/chown metadata. Retain an\nimmutable input snapshot and validate exported outputs in the caller.\nSupply HOME, XDG_CACHE_HOME, XDG_DATA_HOME, XDG_CONFIG_HOME and TMPDIR through\n`run_opencode(request, env=...)`, pointing at the allowed private state folder.\nOmitting both scope fields preserves the existing launch contract.\n\n### Prepared model gateways\n\nCallers using the SDK's prepared LiteLLM route can bind it without changing the\nchosen model or copying host OpenCode credentials:\n\n```python\nfrom mn_opencode_skill import OpenCodeGateway\n\nrequest = OpenCodeRequest(\n    folder=\"/sandbox/job/project\", prompt=\"Review the supplied source.\", mode=\"review\",\n    model=\"provider/model\", gateway=OpenCodeGateway(\n        api_base=\"http://authorized-gateway:4000/v1\", model=\"exact-prepared-route\",\n        # api_key and headers are supplied privately by the caller when needed.\n    ),\n)\nresult = run_opencode(request)\n```\n\nThe gateway provider configuration is injected into the process environment,\nnot written to the project or returned as an artifact. Gateway mode enables\nonly that provider and disables model discovery. Review permissions, timeout,\noutput bounds and failure semantics are unchanged. Omit `gateway` for the\nexisting provider configuration behavior. Select `transport=\"responses\"`\nexplicitly for a gateway exposing that API. The caller owns route preparation,\nusage attribution and OpenShell's endpoint authorization; this adapter neither\nregisters upstream providers nor falls back to a direct endpoint on failure.\n\n## CLI\n\nFrom an OpenShell worker, with an existing folder and a UTF-8 prompt file:\n\n```bash\nmn-opencode --folder /sandbox/job/project \\\n  --prompt-file /sandbox/job/prompt.md --mode generate \\\n  --result-file /sandbox/job/result.json\n\nmn-opencode --folder /sandbox/job/project \\\n  --prompt \"Review this code for bugs; include file locations and severity.\" \\\n  --mode review --model opencode/muse-spark-1.3-contributor-free\n```\n\n`python3 -m mn_opencode_skill` exposes the same CLI. The caller creates the\nresult-file parent directory. The result includes model, mode, folder, session\nID, text, JSON events, stderr, exit code, and elapsed time. Tool events may\ncontain source code; store results according to the caller's data policy.\n\n## Limits and errors\n\n`sandbox_root` defaults to `/sandbox/job`; the existing folder's resolved path\nmust be inside that root. Default runtime is 600 seconds (maximum 3,600).\nCaptured stdout and stderr are limited to 8 MiB combined (maximum 64 MiB).\nPrompts are limited to 128 KiB. OpenCode is launched directly with an argument\nlist, with no shell interpolation or automatic retry. A missing binary, invalid\ninput, timeout, excess output, failed exit, malformed event stream, or model/tool\nerror raises `OpenCodeError` (invalid inputs raise `ValueError`). The CLI exits\nnonzero and prints a concise error on stderr. Failed results are not success\nartifacts.\n\nOpenCode 1.18.33+ is required for `--pure`, `--dir`, and JSON output. The adapter\ninjects run-local OpenCode permissions and disables sharing and auto-updates;\nit does not modify the project's OpenCode configuration files. The sandbox owns\nthe effective filesystem and network boundary. The default provider uses\n`https://opencode.ai/zen/v1/responses`; model discovery may also use\n`models.dev` unless the image includes a current model cache. Credentials, if\nneeded, remain caller supplied as `OPENCODE_API_KEY` or an OpenShell provider.\n\nSee [OpenCode Zen](https://opencode.ai/docs/zen/),\n[CLI](https://opencode.ai/docs/cli/), and\n[permissions](https://opencode.ai/docs/permissions/) for provider and tool setup.\n\n## Validation\n\nFrom the skill repository root:\n\n```bash\npython -m pytest opencode_skill/tests -q\npython3 scripts/sync_agent_skills.py --check\n```\n\nTests use a local fake executable and make no model or network calls. A live\nrun needs an OpenShell gateway, a compatible worker image, an allowed provider\nendpoint, and credentials if the provider requires them. The workflow owns\nexporting generated files to the native host.\n\n`result.usage` exposes numeric provider receipts from OpenCode's `step_finish`\nevents. Cached input and reasoning output are included; repeated step IDs are\ndeduplicated. Each receipt has a stable `event_id` for the caller's accounting\ncontract. `OpenCodeError.usage` preserves receipts captured before an event or\nprocess-exit failure. Missing or invalid usage remains unmeasured: the adapter\ndoes not tokenize text, estimate usage, make extra network calls, or certify\nthat OpenCode emitted a receipt for every model request.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.scoped.v1": {
+            "review": "mn_opencode_skill.wit:review"
+          }
+        },
         "modules": [
           "mn_opencode_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "opencode_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/opencode_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable process map node, edge, gap, and Mermaid flowchart helpers.",
@@ -1989,7 +2122,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/process_map_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable public-safe research planning, browser execution, and source normalization.",
@@ -1999,14 +2132,26 @@
       "metadata": {
         "dependencies": [],
         "documentation": "# Public Research Orchestrator Skill\n\nReusable public-safe research planning and source normalization helpers.\n\n`source_records_from_browser_result` converts the web-browser skill's bounded\nresult into deduplicated public-research source records while leaving query,\nquality, and evidence policy with the calling blueprint.\n\n`BrowserResearch(settings, entity=..., verification_target=...)` collects\nbounded browser evidence with `browse_urls(urls, query_label=...)` and\n`research_queries(queries, max_sources=...)`. `sources` and `warnings` retain\nsource identity, blocked statuses and explicit failures. Browser calls/loaders\nare injectable for offline tests. The caller chooses topics, safe public inputs,\nlimits and whether source coverage justifies further searching.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.data.v1": {
+            "normalize-sources": "mn_public_research_orchestrator_skill.public_research:source_records_from_browser_result"
+          },
+          "mn.wit.scoped.v1": {
+            "research": "mn_public_research_orchestrator_skill.wit:research"
+          }
+        },
         "modules": [
           "mn_public_research_orchestrator_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "public_research_orchestrator_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/public_research_orchestrator_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "MirrorNeuron skill package for reusable deterministic scoring method contracts.",
@@ -2023,7 +2168,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/scoring_framework_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable CSV/table profiling, numeric summary, and data quality helpers.",
@@ -2040,7 +2185,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/spreadsheet_analysis_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Offline source dependencies, Python package import candidates, function calls and Git evolution for 13 languages.",
@@ -2069,7 +2214,7 @@
         }
       },
       "source": "reference:mn-skills/static_code_analysis_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Local cross-run evidence history, occurrence reconciliation and temporal graph witnesses.",
@@ -2081,14 +2226,28 @@
           "mirrorneuron-graph-analysis-skill>=1.3.47"
         ],
         "documentation": "# Temporal graph skill\n\nReusable cross-run evidence mechanics for retrospective investigations and\nother evolving local histories. Python 3.12+, standard-library SQLite and the\nexisting graph analysis skill. No model, GPU, graph binary or network is needed\nfor deterministic temporal operators.\n\n```python\nfrom mn_temporal_graph_skill import EvidenceHistory, distinct_occurrences\n\nhistory = EvidenceHistory(\"state/history.sqlite3\", \"explicit-host-epoch\")\ntry:\n    receipt = history.ingest_scan(scan)\n    assertions = history.assertions(receipt[\"revision\"], scope=\"user:example\")\n    count = distinct_occurrences([r for r in assertions if r[\"kind\"] == \"event\"])\nfinally:\n    history.close()\n```\n\nThe caller owns trusted source adapters, identity semantics, authorized paths,\npatterns, negative-evidence rules, case grouping and domain interpretation.\nAn import's declared capabilities are a contract, not proof of authenticity.\nDo not pass model-produced occurrences or adjacency into trusted ingestion.\nReports may contain sensitive evidence; keep the selected storage local.\n\nTransactions serialize scan commits. Immutable assertions have exact locators\nand independent first-known revisions. Repeated acquisitions preserve receipts\nwithout counting new events. Reused ambiguous occurrence keys are conflicts.\nEarlier knowledge queries never expose later supports. Exact reports retain\ntheir original text. A different host epoch requires a separate database.\n\nTemporal paths use the existing graph traversal API, preserving ordered support\nand rejecting incompatible times and scopes. Partial search cannot establish\nan exhaustive negative. Source sequence conflicts remain visible. Snapshot\npresence does not imply continuous state or execution.\nAlternative routes through converging graphs are retained up to a disclosed\n256-path cap. `predecessor_state` retrieves older anchors; `state_at` distinguishes\nan exact observation from a last-known state without inventing continuous validity.\n\nVersion 1 limitations: no identity merge/split ledger, evidence pruning API,\nincremental affected-region scheduler, or baseline policy. Query materialization\nmust be bounded by the caller. Do not claim complete forensic reconstruction.\n\nInstall both skill projects in local mode. Validate with\n`python -m pytest temporal_graph_skill/tests graph_analysis_skill/tests -q`,\n`python scripts/audit_shared_skill_genericity.py`, and\n`python scripts/sync_agent_skills.py --check`.\n",
-        "entry_points": {},
+        "entry_points": {
+          "mn.wit.data.v1": {
+            "compare-time": "mn_temporal_graph_skill.temporal:compare_time",
+            "distinct-occurrences": "mn_temporal_graph_skill.temporal:distinct_occurrences"
+          },
+          "mn.wit.scoped.v1": {
+            "assertions": "mn_temporal_graph_skill.wit:assertions",
+            "ingest-scan": "mn_temporal_graph_skill.wit:ingest_scan"
+          }
+        },
         "modules": [
           "mn_temporal_graph_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "temporal_graph_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/temporal_graph_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "MirrorNeuron skill package for deterministic text splitting, classification, and chunk aggregation.",
@@ -2105,7 +2264,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/text_analysis_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Reusable vendor comparison matrix, weighted scoring, and recommendation helpers.",
@@ -2122,7 +2281,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/vendor_comparison_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Bounded software checks, identity-bound observations and deterministic evidence accounting.",
@@ -2137,7 +2296,7 @@
           "packaging>=23",
           "PyYAML>=6,<7"
         ],
-        "documentation": "# Verification checks\n\nUse this Python 3.12 capability for supervised source checks and independently pinned test observations. It executes Draft 2020-12 schema examples, measures a supplied schema workload, checks Python syntax and test assertions, inspects HTTP client configuration outside test sources, and checks declared Node entry files, Python console and GUI scripts, and JSON contracts. Each source check covers the criterion in its plan.\n\n```python\nfrom mn_verification_checks_skill import assignment, execute, make_plan, reconcile\n\nsources = {\"config.json\": '{\"protocol\": 2}'}\nscope = {\"checks\": [{\"id\": \"protocol\", \"kind\": \"json_contract\",\n                     \"requirement\": \"Keep wire protocol 2.\", \"file\": \"config.json\",\n                     \"keys\": {\"protocol\": 2}}]}\nplan = make_plan(sources, scope, run_id=\"review-1\", specialist=\"compatibility\")\nresult = execute(plan, assignment(plan, \"protocol\"), sources)\nassert reconcile(plan, [result])[\"verdict\"] == \"PASS\"\n```\n\nThe caller supplies trusted scope independently of the candidate. An optional `paths` array selects exact files or directory prefixes. Each explicit check has a unique `id`, a `kind`, and a `requirement`. Syntax, TLS defaults, package entries, Python entry points and test oracles take only those fields. `python_entry_points` reads `[project.scripts]` and `[project.gui-scripts]` in `pyproject.toml` and checks top-level functions in the project or `src/` layout. An unresolved target calls for installed-package evidence. JSON contracts take `file` and `keys`. Schema cases take `file` and an array of `{id,input,accept}` examples. Schema workloads also require `max_p95_ms`. The workload measures 20 repetitions of the approved batch after warmup. Run limits are 48 explicit checks, 32 examples per check, and 64 KB of scope. Supported schema constraints include local object properties, required fields, primitive types, array items, length/range limits, enum and const.\n\nAn `execution_record` check specifies the specialist, target identifier, approved suite SHA-256, case IDs and `receipt_sha256`. Obtain this digest independently from the trusted CI or execution owner. The separate evidence directory contains `<receipt_sha256>.json`. Each record contains `schema_version: mn.verification.execution.v1`, `check_id`, captured source digest in `subject`, the exact `repository` from the scope when one is specified, `base_commit`, `revision`, `artifact_sha256` (null when inapplicable), `target`, `suite_sha256`, `runner_sha256`, `fixture_sha256` and a `cases` object. Each case maps to its complete ordered attempt statuses. Discovery mismatches, stale identities and a pass after a failure remain nonpassing. A pinned record may come from a separately operated test runner on any supported platform.\n\nAn optional `observations` object carries `test_counts` with `passed`, `failed`, `skipped`, and `inconclusive` counts, `coverage_percent`, or `elapsed_ms`. The reports include these measurements and the target. A scope may require `min_coverage_percent` or `max_elapsed_ms`. Missing required measurements and contradictions with the reported case statuses are inconclusive. Measurements outside an approved limit fail the check.\n\nDevelopment feedback is the default decision. Merge and release scopes require a repository identity, full base and integrated commit IDs, independently pinned subject digest, targets and an integrated compatibility record for each target. Release additionally checks the bytes of `<artifact_sha256>.artifact` in the evidence directory. Promotion and exception approval belong to the consuming system. Check the same artifact, policy and current integration base again at promotion time.\n\nAn optional `rule_ids` list binds a check to the approved rule IDs. Merge and release scopes require a check for every approved rule. A supervisor can link a changed candidate to a prior nonpassing decision with `repair_of`, the SHA-256 of that complete JSON report in the evidence folder. Use the original protected criteria. After two repair candidates the chain requires a new review. The source, run and unmet check IDs of each predecessor remain available in all report formats.\n\nThe report's plan, check and result contracts are versioned. JSON, Markdown and HTML views share the same result. An unplanned co-worker is shown as skipped. A missing required result is inconclusive. A missing prerequisite is blocked. A product failure stays visible along with any blockers.\n\nAn execution check can protect stateful behavior with `expected_counts`, a mapping of event names to exact nonnegative integer counts per attempt. An independent runner supplies `observations.case_counts` keyed by case ID, then event name, with one integer per attempt. The check reports the baseline and candidate ranges and marks missing observations inconclusive. Example event counts include successful partitions retried or records duplicated by a migration.\n\n## Source and requirement review\n\nPass the prepared Git comparison folder to either mode. The plan binds both snapshot digests and records the changed files and resolvable Python importers. To compare independent executions, add `baseline_receipt_sha256` to the execution check. Record the same suite, runner identity, fixture identity and target for both sides. A mixed sequence remains intermittent. A protected behavior may set `intentional_change` for a named newly accepted rule that fails on the base and passes on the candidate.\n\nAn execution check may include `behavior` with a `specification` passage (path, inclusive start_line/end_line and SHA-256 of its UTF-8 lines including line endings), `implementation` locations (path and qualified Python symbol), `test` in the same form, `test_sha256` of the complete decorated test, and short `setup`, `impact`, and `limits` statements. The matching receipt supplies `test_id` in pytest node-selector form and may supply a `replay` object recording seed, environment, simulation and reset. Include samples_ms and peak_memory_mb arrays of 3–100 observed samples in observations for a scoped max_p95_increase_percent or max_peak_memory_mb.\n\nFor a failing pytest case, each entry in the execution receipt’s `runs` may carry an `assertion_line`. The Docker adapter exports the terminal assertion location from the named test’s JUnit traceback. The worker verifies that the line belongs to an assertion in the protected test body before citing it. Traceback text and assertion values stay in the test environment.\n\nA behavior check about the test itself may include `test_quality` with `controls` and `recommendation`. List the independent fixture counters that establish correct application behavior and specify their expected values in the check’s `expected_counts`. Use one protected case. A confirmed test-quality finding requires the controls to match on every attempt and the named test to fail at the same verified assertion. Missing controls, mixed outcomes or different failure sites leave the cause inconclusive. The case history remains available.\n\nOn a suite check, `test_inventory_sha256` pins a separate JSON object with subject, revision, suite_sha256, check_id, origin and cases. Each case includes id, path, line and status. An optional origin links path, line, the exact line's SHA-256 and a basis of generator_record or reviewed_link. A generator record may include a producer with its source path, line and line SHA-256. The report distinguishes document-driven parametrization, passage links established in review, and suite-level provenance. Case counts must match the independent CI receipt.\n\nA schema_cases check may include an independently approved acceptance_schema. The verifier derives missing-field, invalid-input and adjacent boundary examples, and measures whether cases distinguish a weakened constraint. Security inventory accepts an optional advisories_sha256 pin. Its JSON file records source, ISO as_of date and entries with id, distribution, importable module, affected version specifier and fixed version. Unresolved versions, advisory freshness and deployment coverage remain visible.\n\nThe changed-test check compares each previously enabled Python test with its candidate declaration and follows directly called, unambiguous module helpers. It flags a removed outcome check and an exact expected value reduced to a truth check when the rest of the test body is the same. Both findings cite the old and new source. An imported helper or separate test can justify the change with independent evidence.\n\n## Local and CI execution\n\nUse `mn-verification-pytest --comparison PAIR --contract protected.json --image sha256:IMAGE_ID --output OUTPUT` on a machine with Docker and a prepared local image containing the project’s dependencies and pytest. The contract includes repository, target, simulation and named checks. Each check supplies id, specialist, requirement, rule_ids and the behavior definition above. The command prints the generated verification scope path. Select it and the accompanying evidence directory in the specialist or coordinator. Exit 0 means the selected candidate cases passed, 1 records a failed case and 2 records incomplete verification. The blueprint applies policy and release thresholds when it consumes the resulting records.\n\nThe adapter materializes the captured text into read-only source mounts. Every repeat gets a fresh non-root container, a fixed hash seed, an empty fixture directory, disabled container networking, and bounded CPU, memory, processes and runtime. The input image is local and digest-bound. The project supplies its controlled database, synthetic fixtures or simulated services. Use the independent receipt format for external environments, browser journeys and other frameworks. The report identifies project test commands without running repository shell scripts. Named smoke checks can run for each change and a larger protected set can run on a scheduled CI job.\n\nFor private operation, the four standalone checks work on local bytes and a dated local advisory snapshot. The coordinator’s source-model route is deployment-configured. Select an on-premises model and keep Core logs, evidence storage and report destinations on trusted local volumes. Captures and audit exports can contain private source. High-confidence credential material is withheld from specialist reports; deployment staging and retention remain operator-owned.\n\nUse `mn-verification-feedback final_artifact.json feedback.json` to summarize a developer review locally. Pin the exact report_sha256 and supply observations with finding_id, disposition (confirmed, dismissed or open) and optional reproduction_seconds. Supply independently reported missed defects with id, severity and impact. The export reports the confirmation rate among decided findings, timing sample size, median time to reproduce and the reported missed defects. Missing feedback produces no quality estimate.\n\n## WIT component\n\nWASI 0.3 blueprints select `verification_checks_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/verification-checks@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p verification_checks_skill\n```\n\nBundle `target/wasm32-wasip3/release/verification_checks_skill.wasm` with the blueprint.\n\n`json-contract(source, keys)` compares the protected field values. `schema-cases(schema, cases)` applies the supported offline JSON Schema profile to explicit positive and negative cases. `reconcile(signed-plan, records)` verifies the canonical plan digest and returns the verdict, attempts, findings, blockers and traces. The signed plan contains `canonical` and `plan_id`.\n\n`exercise-schema(schema, cases, acceptance, controls)` also derives boundary cases from the sup",
+        "documentation": "# Verification checks\n\nUse this Python 3.12 capability for supervised source checks and independently pinned test observations. It executes Draft 2020-12 schema examples, measures a supplied schema workload, checks Python syntax and test assertions, inspects HTTP client configuration outside test sources, and checks declared Node entry files, Python console and GUI scripts, and JSON contracts. Each source check covers the criterion in its plan.\n\n```python\nfrom mn_verification_checks_skill import assignment, execute, make_plan, reconcile\n\nsources = {\"config.json\": '{\"protocol\": 2}'}\nscope = {\"checks\": [{\"id\": \"protocol\", \"kind\": \"json_contract\",\n                     \"requirement\": \"Keep wire protocol 2.\", \"file\": \"config.json\",\n                     \"keys\": {\"protocol\": 2}}]}\nplan = make_plan(sources, scope, run_id=\"review-1\", specialist=\"compatibility\")\nresult = execute(plan, assignment(plan, \"protocol\"), sources)\nassert reconcile(plan, [result])[\"verdict\"] == \"PASS\"\n```\n\nThe caller supplies trusted scope independently of the candidate. An optional `paths` array selects exact files or directory prefixes. Each explicit check has a unique `id`, a `kind`, and a `requirement`. Syntax, TLS defaults, package entries, Python entry points and test oracles take only those fields. `python_entry_points` reads `[project.scripts]` and `[project.gui-scripts]` in `pyproject.toml` and checks top-level functions in the project or `src/` layout. An unresolved target calls for installed-package evidence. JSON contracts take `file` and `keys`. Schema cases take `file` and an array of `{id,input,accept}` examples. Schema workloads also require `max_p95_ms`. The workload measures 20 repetitions of the approved batch after warmup. Run limits are 48 explicit checks, 32 examples per check, and 64 KB of scope. Supported schema constraints include local object properties, required fields, primitive types, array items, length/range limits, enum and const.\n\nAn `execution_record` check specifies the specialist, target identifier, approved suite SHA-256, case IDs and `receipt_sha256`. Obtain this digest independently from the trusted CI or execution owner. The separate evidence directory contains `<receipt_sha256>.json`. Each record contains `schema_version: mn.verification.execution.v1`, `check_id`, captured source digest in `subject`, the exact `repository` from the scope when one is specified, `base_commit`, `revision`, `artifact_sha256` (null when inapplicable), `target`, `suite_sha256`, `runner_sha256`, `fixture_sha256` and a `cases` object. Each case maps to its complete ordered attempt statuses. Discovery mismatches, stale identities and a pass after a failure remain nonpassing. A pinned record may come from a separately operated test runner on any supported platform.\n\nAn optional `observations` object carries `test_counts` with `passed`, `failed`, `skipped`, and `inconclusive` counts, `coverage_percent`, or `elapsed_ms`. The reports include these measurements and the target. A scope may require `min_coverage_percent` or `max_elapsed_ms`. Missing required measurements and contradictions with the reported case statuses are inconclusive. Measurements outside an approved limit fail the check.\n\nDevelopment feedback is the default decision. Merge and release scopes require a repository identity, full base and integrated commit IDs, independently pinned subject digest, targets and an integrated compatibility record for each target. Release additionally checks the bytes of `<artifact_sha256>.artifact` in the evidence directory. Promotion and exception approval belong to the consuming system. Check the same artifact, policy and current integration base again at promotion time.\n\nAn optional `rule_ids` list binds a check to the approved rule IDs. Merge and release scopes require a check for every approved rule. A supervisor can link a changed candidate to a prior nonpassing decision with `repair_of`, the SHA-256 of that complete JSON report in the evidence folder. Use the original protected criteria. After two repair candidates the chain requires a new review. The source, run and unmet check IDs of each predecessor remain available in all report formats.\n\nThe report's plan, check and result contracts are versioned. JSON, Markdown and HTML views share the same result. An unplanned co-worker is shown as skipped. A missing required result is inconclusive. A missing prerequisite is blocked. A product failure stays visible along with any blockers.\n\nAn execution check can protect stateful behavior with `expected_counts`, a mapping of event names to exact nonnegative integer counts per attempt. An independent runner supplies `observations.case_counts` keyed by case ID, then event name, with one integer per attempt. The check reports the baseline and candidate ranges and marks missing observations inconclusive. Example event counts include successful partitions retried or records duplicated by a migration.\n\n## Source and requirement review\n\nPass the prepared Git comparison folder to either mode. The plan binds both snapshot digests and records the changed files and resolvable Python importers. To compare independent executions, add `baseline_receipt_sha256` to the execution check. Record the same suite, runner identity, fixture identity and target for both sides. A mixed sequence remains intermittent. A protected behavior may set `intentional_change` for a named newly accepted rule that fails on the base and passes on the candidate.\n\nAn execution check may include `behavior` with a `specification` passage (path, inclusive start_line/end_line and SHA-256 of its UTF-8 lines including line endings), `implementation` locations (path and qualified Python symbol), `test` in the same form, `test_sha256` of the complete decorated test, and short `setup`, `impact`, and `limits` statements. The matching receipt supplies `test_id` in pytest node-selector form and may supply a `replay` object recording seed, environment, simulation and reset. Include samples_ms and peak_memory_mb arrays of 3–100 observed samples in observations for a scoped max_p95_increase_percent or max_peak_memory_mb.\n\nFor a failing pytest case, each entry in the execution receipt’s `runs` may carry an `assertion_line`. The Podman adapter exports the terminal assertion location from the named test’s JUnit traceback. The worker verifies that the line belongs to an assertion in the protected test body before citing it. Traceback text and assertion values stay in the test environment.\n\nA behavior check about the test itself may include `test_quality` with `controls` and `recommendation`. List the independent fixture counters that establish correct application behavior and specify their expected values in the check’s `expected_counts`. Use one protected case. A confirmed test-quality finding requires the controls to match on every attempt and the named test to fail at the same verified assertion. Missing controls, mixed outcomes or different failure sites leave the cause inconclusive. The case history remains available.\n\nOn a suite check, `test_inventory_sha256` pins a separate JSON object with subject, revision, suite_sha256, check_id, origin and cases. Each case includes id, path, line and status. An optional origin links path, line, the exact line's SHA-256 and a basis of generator_record or reviewed_link. A generator record may include a producer with its source path, line and line SHA-256. The report distinguishes document-driven parametrization, passage links established in review, and suite-level provenance. Case counts must match the independent CI receipt.\n\nA schema_cases check may include an independently approved acceptance_schema. The verifier derives missing-field, invalid-input and adjacent boundary examples, and measures whether cases distinguish a weakened constraint. Security inventory accepts an optional advisories_sha256 pin. Its JSON file records source, ISO as_of date and entries with id, distribution, importable module, affected version specifier and fixed version. Unresolved versions, advisory freshness and deployment coverage remain visible.\n\nThe changed-test check compares each previously enabled Python test with its candidate declaration and follows directly called, unambiguous module helpers. It flags a removed outcome check and an exact expected value reduced to a truth check when the rest of the test body is the same. Both findings cite the old and new source. An imported helper or separate test can justify the change with independent evidence.\n\n## Local and CI execution\n\nUse `mn-verification-pytest --comparison PAIR --contract protected.json --image sha256:IMAGE_ID --output OUTPUT` on a machine with Podman and a prepared local image containing the project’s dependencies and pytest. The contract includes repository, target, simulation and named checks. Each check supplies id, specialist, requirement, rule_ids and the behavior definition above. The command prints the generated verification scope path. Select it and the accompanying evidence directory in the specialist or coordinator. Exit 0 means the selected candidate cases passed, 1 records a failed case and 2 records incomplete verification. The blueprint applies policy and release thresholds when it consumes the resulting records.\n\nThe adapter materializes the captured text into read-only source mounts. Every repeat gets a fresh non-root container, a fixed hash seed, an empty fixture directory, disabled container networking, and bounded CPU, memory, processes and runtime. The input image is local and digest-bound. The project supplies its controlled database, synthetic fixtures or simulated services. Use the independent receipt format for external environments, browser journeys and other frameworks. The report identifies project test commands without running repository shell scripts. Named smoke checks can run for each change and a larger protected set can run on a scheduled CI job.\n\nFor private operation, the four standalone checks work on local bytes and a dated local advisory snapshot. The coordinator’s source-model route is deployment-configured. Select an on-premises model and keep Core logs, evidence storage and report destinations on trusted local volumes. Captures and audit exports can contain private source. High-confidence credential material is withheld from specialist reports; deployment staging and retention remain operator-owned.\n\nUse `mn-verification-feedback final_artifact.json feedback.json` to summarize a developer review locally. Pin the exact report_sha256 and supply observations with finding_id, disposition (confirmed, dismissed or open) and optional reproduction_seconds. Supply independently reported missed defects with id, severity and impact. The export reports the confirmation rate among decided findings, timing sample size, median time to reproduce and the reported missed defects. Missing feedback produces no quality estimate.\n\n## WIT component\n\nWASI 0.3 blueprints select `verification_checks_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/verification-checks@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p verification_checks_skill\n```\n\nBundle `target/wasm32-wasip3/release/verification_checks_skill.wasm` with the blueprint.\n\n`json-contract(source, keys)` compares the protected field values. `schema-cases(schema, cases)` applies the supported offline JSON Schema profile to explicit positive and negative cases. `reconcile(signed-plan, records)` verifies the canonical plan digest and returns the verdict, attempts, findings, blockers and traces. The signed plan contains `canonical` and `plan_id`.\n\n`exercise-schema(schema, cases, acceptance, controls)` also derives boundary cases from the sup",
         "entry_points": {},
         "modules": [
           "mn_verification_checks_skill"
@@ -2150,7 +2309,7 @@
         }
       },
       "source": "reference:mn-skills/verification_checks_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Policy-governed Kitesurf browsing and bounded page extraction.",
@@ -2173,6 +2332,9 @@
           "mn.skills.setup": {
             "browser_runtime": "mn_web_browser_skill.runtime:prepare_runtime"
           },
+          "mn.wit.scoped.v1": {
+            "browse": "mn_web_browser_skill.wit:browse"
+          },
           "mn.worker.prepare": {
             "browser_runtime": "mn_web_browser_skill.worker_preparation:prepare_worker"
           }
@@ -2180,10 +2342,15 @@
         "modules": [
           "mn_web_browser_skill"
         ],
-        "requires_python": ">=3.12"
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "web_browser_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
       },
       "source": "reference:mn-skills/web_browser_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "Offline Geist report templates with section navigation and shadcn/ui components (mn-web-report-skill).",
@@ -2194,8 +2361,12 @@
         "dependencies": [
           "mn-python-sdk-common>=1.3.61.dev25,<2"
         ],
-        "documentation": "# mn-web-report-skill\n\nReusable, offline report presentation. Install the independently packaged\n`mirrorneuron-web-report-skill` and import `mn_web_report_skill`.\n\nThe template uses Vercel's bundled Geist foundations and local Geist Sans and Mono.\nReports use 16px section headings, 13px body text and 12px metadata at the default\nbrowser font size. Small windows group secondary tabs under **More views**. At 960px and wider, the\nsidebar shows every view. Wide reports keep the selected record in view beside the evidence\npanel. Keyboard navigation follows the tab direction and touch controls have larger targets.\nThe header, Actions menu and evidence Sheet use shadcn/ui, Radix UI and Lucide. Domain-specific\ncharts, evidence policy, authorizations and report data stay in the caller.\n\n```python\nfrom mn_web_report_skill import render_document\n\npage = render_document(\n    title=\"Review\", identity=\"Captured source\",\n    content_html='<main id=\"content\"><h2>Overview</h2><p>Ready for review.</p></main>',\n    script='window.report = MNWebReport.createReport({tabs:[[\"overview\",\"Overview\",\"content\"]]});',\n    data={\"status\": \"ready\"},\n)\n```\n\n`content_html`, `script` and `style` are trusted application sources, never model\nor document content. `data` is JSON encoded and cannot terminate its script tag.\nThe renderer bounds the completed document (32 MiB by default), hashes executable\nscripts/styles for CSP, and embeds assets for offline copies. It does not write\nfiles unless `write_assets(destination)` is explicitly called. That operation\ncopies only packaged assets and refuses symlinks in its destination path.\n\nFor external-asset reports use `asset_bytes`, `asset_names` and `write_assets`.\nThe packaged files contain no domain data or domain-specific UI components.\nNode is needed only to rebuild the components, not to render or read reports.\n\nFor standard reports, `render_report_html(document)` and\n`render_report_markdown(document)` accept the common `ReportDocument` contract\n(`mn.report_document.v1`). Paragraphs, qualified metrics, tables, findings with\nsource references, warnings and relative attachments are rendered from escaped\ndata. Unknown primitives, unsafe attachment paths, malformed tables and oversized\ndocuments fail before rendering. Section tabs reveal the selected section.\nPrinted copies and browsers with scripts disabled show every section. These\nhelpers do not write or publish files.\nThe lower-level `render_document` API remains available for trusted custom views.\n\nAuthoring: Node 22+, `cd frontend && npm ci && npm run build && npm test`.\nPython: `python -m pytest web_report_skill/tests -q`. After editing this manual\nor SKILL.md run `python3 scripts/sync_agent_skills.py` at the repository root.\nSee [the integration contract](references/integration.md) for browser APIs.\n\n## WIT component\n\nWASI 0.3 blueprints select `web_report_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/web-report@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p web_report_skill\n```\n\nBundle `target/wasm32-wasip3/release/web_report_skill.wasm` with the blueprint.\n\n`render(document)` takes a serialized report document and returns `html` and `markdown`. Supported blocks include paragraphs, warnings, metrics, tables, findings and relative attachments. The output carries the shared offline style, fonts, section navigation and content-security policy.\n",
-        "entry_points": {},
+        "documentation": "# mn-web-report-skill\n\nReusable, offline report presentation. Install the independently packaged\n`mirrorneuron-web-report-skill` and import `mn_web_report_skill`.\n\nThe template uses Vercel's bundled Geist foundations and local Geist Sans and Mono.\nReports use 16px section headings, 13px body text and 12px metadata at the default\nbrowser font size. Small windows group secondary tabs under **More views**. At 960px and wider, the\nsidebar shows every view. Wide reports keep the selected record in view beside the evidence\npanel. Keyboard navigation follows the tab direction and touch controls have larger targets.\nThe header, Actions menu and evidence Sheet use shadcn/ui, Radix UI and Lucide. Domain-specific\ncharts, evidence policy, authorizations and report data stay in the caller.\n\n```python\nfrom mn_web_report_skill import render_document\n\npage = render_document(\n    title=\"Review\", identity=\"Captured source\",\n    content_html='<main id=\"content\"><h2>Overview</h2><p>Ready for review.</p></main>',\n    script='window.report = MNWebReport.createReport({tabs:[[\"overview\",\"Overview\",\"content\"]]});',\n    data={\"status\": \"ready\"},\n)\n```\n\n`content_html`, `script` and `style` are trusted application sources, never model\nor document content. `data` is JSON encoded and cannot terminate its script tag.\nThe renderer bounds the completed document (32 MiB by default), hashes executable\nscripts/styles for CSP, and embeds assets for offline copies. It does not write\nfiles unless `write_assets(destination)` is explicitly called. That operation\ncopies only packaged assets and refuses symlinks in its destination path.\n\nFor external-asset reports use `asset_bytes`, `asset_names` and `write_assets`.\nThe packaged files contain no domain data or domain-specific UI components.\nNode is needed only to rebuild the components, not to render or read reports.\n\nFor standard reports, `render_report_html(document)` and\n`render_report_markdown(document)` accept the common `ReportDocument` contract\n(`mn.report_document.v1`). Paragraphs, qualified metrics, tables, findings with\nsource references, warnings and relative attachments are rendered from escaped\ndata. Unknown primitives, unsafe attachment paths, malformed tables and oversized\ndocuments fail before rendering. Section tabs reveal the selected section.\nPrinted copies and browsers with scripts disabled show every section. These\nhelpers do not write or publish files.\nThe lower-level `render_document` API remains available for trusted custom views.\n\nAuthoring: Node 22+, `cd frontend && npm ci && npm run build && npm test`.\nPython: `python -m pytest web_report_skill/tests -q`. After editing this manual\nor SKILL.md run `python3 scripts/sync_agent_skills.py` at the repository root.\nSee [the integration contract](references/integration.md) for browser APIs.\n\n## WIT component\n\nWasm workers select `web_report_skill` in `wit_skills` and pin the component by\nversion and SHA-256 in `dependencies.json`. Grant `skill.web-report.render` to\nthe steps that render reports. Install the Web Report wheel with the\n`render` entry point on the executor.\n\nThe component exports `mirror-neuron:skills/web-report@1.0.0`.\n`render(document)` takes a serialized `ReportDocument` and returns both\n`html` and `markdown`. The Rust bridge calls the same Python renderers and\nvalidation as the pip API. Requests and results use the native SDK's JSON\ntransport limits.\n\nBuild the component with the repository's pinned WIT tools.\n\n```sh\npython3.12 scripts/build_wit_skills.py --output dist/wit --store-components\n```\n\nUse the Web Report pin from `dist/wit/components.json`.\n",
+        "entry_points": {
+          "mn.wit.data.v1": {
+            "render": "mn_web_report_skill.wit:render"
+          }
+        },
         "modules": [
           "mn_web_report_skill"
         ],
@@ -2207,7 +2378,7 @@
         }
       },
       "source": "reference:mn-skills/web_report_skill",
-      "version": "1.4.1.dev30"
+      "version": "1.4.1.dev36"
     },
     {
       "description": "MirrorNeuron Python SDK",
@@ -2225,7 +2396,7 @@
           "jsonschema>=4.23,<5",
           "referencing>=0.35,<1"
         ],
-        "documentation": "# MirrorNeuron Python SDK\n\nNode removal through CLI or REST succeeds for an idle node without a separate\nmanual drain. Active reservations, queued/deferred work and native requests\nblock removal; jobs and runtime processes remain intact. Reciprocal removal\nmust be acknowledged before success. Periodic federation advertisements only\nrefresh existing members, and membership/state updates serialize together so a\nremoved node stays absent through refresh and restart. Explicit node addition\njoins it again. Upgrade Core on both computers and the SDK together.\n\nArchive waits for execution-owner cleanup before acknowledging completion.\nThe SDK uses a 310-second Core deadline; REST and resource adapters share a\n330-second cleanup deadline for archive and Job/Run deletion. Ordinary reads\nretain their short deadlines. No mutation is replayed after a transport timeout.\n\nSynchronous Job creation, bundle replacement, run launch and configuration or\ncontract refresh share the one-hour preparation budget across REST and SDK.\nThese operations can prepare dependencies before returning a receipt. Async\nlaunch acceptance, status-only updates and ordinary reads keep short deadlines;\narchive retains its separate cleanup budget even when configuration is supplied.\n\nDocker workers use their prepared Core control route for all SDK calls, including\nhuman-review publication and execution identity lookup. The worker's\n`MN_GRPC_TARGET` matches `MN_RUNTIME_MODEL_CONTROL_TARGET`; it never inherits the\nsurface computer's loopback address. Core binds the execution owner’s target\nand existing credential at every Docker invocation, including saved definitions\nprepared before this fix.\n\n## Native runtime transport\n\n`mirrorneuron-surface` provides `RuntimeControlClient` and\n`RuntimeResources` over Core's authenticated gRPC runtime gateway. CLI and API\ninstall this package on client and full installations. Execution nodes install\n`mirrorneuron-runtime`, which owns host services, blueprint preparation, durable\noperations and monitors. A full installation includes both packages.\n\nThe API and CLI also use `mn_surface.catalog.list_catalog_blueprints()`\nto read the catalog configured on their computer. It uses the existing SDK\ncatalog loader, works before connecting to a node, and returns display metadata.\nRuntime nodes resolve and prepare individual blueprints for execution.\nOn full local installations, `mn runtime restart-sidecars --api` applies the\nselected catalog to the native blueprint service before restarting the API.\n\n`mn_surface.connect(host, token)` validates runtime identity and\nrequired capabilities before replacing the private, atomic `MN_HOME/client.json`\nprofile. Its version-1 fields are `target`, `token`, `node_name`, `runtime_id`, and\noptional `runtime_home`. Public results omit the credential. Local attachment\nreads `runtime.token` from the installed runtime; the surface's `api.token` is\nseparate. A failed connection preserves the previous profile.\n\nThe transport preserves structured failures, operation receipts, SSE events,\nartifact ranges, uploads and job UI HTTP/WebSocket streams. Mutations are never\nautomatically retried. Preparation executes on the runtime's catalog/filesystem;\nlocal sources require an attached local runtime. Existing `api_url` profiles\nproduce an explicit reconnect instruction and remain intact until validation\nsucceeds. The older `remote_api` Python utility remains available to existing\nSDK callers, but it is not used by the installation or surface connection model.\n\nSee [installation roles](../mn-deploy/docs/installation-roles.md).\n\nFull startup and sidecar restarts refresh `runtime-endpoints.json` after checking\nthe configured Web UI proxy. API-only restarts preserve a healthy proxy's address.\nMCP supervision forwards provider protocol errors so clients can reconnect to\naccepted operations after a temporary runtime interruption.\n\n## Measured processing speed\n\n`mn_sdk.blueprint.hooks.ProcessingProgress` emits bounded, content-free\n`processing_progress` diagnostic events using the existing worker stream.\nCall `start()`, then `record(key=..., units=..., duration_seconds=...,\ncompleted_at=...)` after measured work, and `finish()` when processing ends.\nUse `record_model_response(block, request, key=..., units=...)` for journaled\nmodel calls: it uses their original duration and completion time on replay.\nThe cumulative average includes model preparation and request overhead; it is\nnot instantaneous GPU throughput. Units are singular identifiers (such as\n`page`, `audio_second`, `byte` or `item`), and totals may be unknown.\n\nREST and streaming workflow snapshots project `mn.processing.v1` receipts in\n`processing` on the run, matching public steps and current step. Fields are\nopaque scope ID, unit, completed amount, optional total, measured elapsed\nseconds, original sample time, sequence, status and step/agent/attempt identity.\nInvalid measurements are omitted; zero duration never means infinite speed.\nSequences reject older samples, retries close prior scopes, and paused or\nterminal work has no active speed. Reconnect replays retained runtime events;\nif that history no longer contains a measurement, speed remains unavailable\nuntil another measurement arrives. These observations never extend budgets,\nchange routing, reserve resources, retry inference or enter user activity.\n\nDeploy the updated SDK to workers and the API together, then reprepare affected\nblueprints. This source addition is not available in previously published SDKs.\n\n## Large gRPC replies\n\nThe SDK automatically reads oversized Core and native-runtime replies from the\nlocal Syncthing replica. A client with a shared root advertises\n`x-mn-shared-response: v1`. Replies up to 4 MiB travel inline. Larger unary\nreplies and individual stream frames arrive as a small file reference and\ndecode into the same protobuf type. The SDK waits up to 60 seconds for\nreplication, within the call's remaining deadline. If a file is missing or\ndamaged, the SDK raises `SharedResponseError` without repeating the command.\n\nThe shared root contains encrypted `grpc-response-v1-<sha256>.bin` files.\nThe decryption key travels in the RPC. Publishers collect files older than\n24 hours on subsequent publication, at most once per hour. Clients without\na shared root and older clients use ordinary inline gRPC.\n\n## Workflow preparation progress\n\nFirst-use progress covers Docker Model Runner's streamed pull and CLI output,\nDocker image layers, and weight downloads reported during a managed\ncontainer's direct admission. Docker Compose supplies structured image-layer\nbytes where available. The standalone Docker CLI reports completed layers.\nDuring cold startup the owner recognizes Hugging Face transfer output and\nfile counts after a transfer begins. Model servers can also emit a JSON line\nwith `schema: \"mn.preparation.v1\"`, `kind: \"model\"`, `phase: \"downloading\"`\nand a measured `percent` or `current_bytes` and `total_bytes`. Ordinary\nloading and cache checks stay quiet. Only measurements enter the workflow.\n\nActive preparation is reported as `mn.preparation.v1` receipts in\n`preparations` on workflow snapshots, public steps and agents. Receipts contain\nan opaque ID, step/agent/attempt identity, kind, generic purpose, phase, status,\nnullable percent (0–100) and safe message. Model names, repositories, artifacts,\nendpoints and raw backend messages are excluded from preparation presentation.\nDownload percentages reflect measurements; unknown loading progress remains\nindeterminate and is separate from workflow completion.\nManaged Docker Model Runner installs stream progress as it arrives. The final\nRPC receipt carries the event count, so its size is independent of the download.\n\n`runtime_preparation_started`, `runtime_preparation_progress` and\n`runtime_preparation_finished` share one identity and fixed timeout. Progress\nnever renews that timeout. The owner ledger retains safe progress for reconnects;\ncompletion, cancellation and retries retire the active preparation.\n`runtime_model_wait_started` and `runtime_model_wait_finished` describe gateway\nrequests whose loading and inference cannot be separated. Their durable wait\nreceipts never extend execution budgets and have no percentage. Upgrade Core,\nSDK/common, API, CLI and desktop together to consume this contract.\n\n## Blueprint catalog folders and submodules\n\nCatalog entries remain ordinary paths in `index.json`. A package can be a plain\nfolder or a Git submodule. GitHub source preparation initializes submodules\nrecursively and checks out the exact commits recorded by the selected catalog\nrevision; it never follows submodule branch tips. Plain folders need no extra\nGit operation. Missing or unavailable pinned commits fail catalog preparation.\nSubmodule preparation completes before a new clone replaces the previous cache.\nOffline reads use initialized local objects without cloning, fetching or pulling;\nmissing submodules fail explicitly.\n\nLocal source mode (`MN_BLUEPRINT_SOURCE=local`, `MN_BLUEPRINT_LOCAL=<folder>`)\nreads the filesystem directly, including submodule working folders and local\nedits. It never initializes, fetches, resets or checks out Git state. Explicit\nlocal folder sources follow the same rule; revision selection is available only\nfor remote Git catalogs. Deploy this SDK update to catalog consumers before\nswitching a hosted catalog from folders to submodules. Public submodule HTTPS\nURLs let consumers download packages without SSH keys.\n\n## Current contracts\n\nOnly current SDK contracts are supported. Import shared helpers from their owning SDK/component module. Model definitions require an explicit `dmr` or `docker` source. Model registries require version 2 and explicit installation records; DockerWorker build contexts require archive version 2. Native cleanup uses registered resources only. Model usage comes only from `model_usage.jsonl`; missing measurements remain partial. Historical aliases, record upgrades, Redis RAG arguments, and unversioned artifact references are unsupported.\n\nBackward compatibility and automatic migration of obsolete state are unsupported.\n\n## Job timeouts\n\nWorkflow controls are soft inactivity inspection intervals (300 seconds by\ndefault), separate from explicit block/tool/inference operation budgets.\n`mn_sdk_common.preparation.runtime_preparation` brackets bounded lazy model,\ndependency and service setup so it does not consume workflow or local block\nexecution time. Nested setup is excluded once; cancellation stays active.\nNative model requests advertise a bounded external wait during inference,\nafter preparation closes. Automatic beacons never claim useful progress.\n\nDeploy matching Core, SDK, common and blocks components before preparing Jobs.\nCore inspects worker ownership asynchronously at the workflow limit and extends\nhealthy work; stale counters and wait identities cannot renew a stuck step.\nExisting failed runs are not replayed. Lazy pip installs keep their separate\n600-second subprocess bound; model preparation retains its independent RPC\nbudgets and retry identity.\n\nBlueprint authors use named capabilities from `mn_sdk.blueprint`, a declared `block` and a named runner. See [Blueprint authoring API](SPEC.md#blueprint-authoring-api) for the import, preparation and compatibility contracts.\n\n## Inactive Job responders\n\nCreating, updating, or restoring a Job initializes its responder without model\npreparation, RAG ingestion, or source-service startup. Idle Chat preparation no\nlonger takes a whole-PC claim that can reject the Job's own immediate Run start.\nModels and knowledge prepare on their first actual request through the existing\nnative admission path. Response `ready` means initialization is complete;\n`llm_ready` and `rag_ready` report preparation after real use. Deploy the matching\n`job-response` component and restart the native SDK service to update existing\nresponders.\n\nResponder model requests resolve the current Job owner, attached Run, attempt\nand",
+        "documentation": "# MirrorNeuron Python SDK\n\nThe six catalog models run in native llama.cpp servers on Linux and macOS.\nThe SDK installs v1.0.0 when the host supplies no executable.\nPodman runs workload containers. Operator commands, GPU setup,\nweight caching and the existing blueprint recipe format are documented in\n[Native llama.cpp model servers](docs/docker-models.md).\n\nCompose discovers the API socket on the Podman engine. To override discovery,\nset `PODMAN_HOST_SOCKET` to an absolute path or a URI such as\n`unix:///run/podman/podman.sock`.\nPodman pulls the pinned public Compose provider anonymously. Compose uses the\ncaller's `REGISTRY_AUTH_FILE`, when supplied, for service images.\n\nNode removal through CLI or REST succeeds for an idle node without a separate\nmanual drain. Active reservations, queued/deferred work and native requests\nblock removal; jobs and runtime processes remain intact. Reciprocal removal\nmust be acknowledged before success. Periodic federation advertisements only\nrefresh existing members, and membership/state updates serialize together so a\nremoved node stays absent through refresh and restart. Explicit node addition\njoins it again. Upgrade Core on both computers and the SDK together.\n\nArchive waits for execution-owner cleanup before acknowledging completion.\nThe SDK uses a 310-second Core deadline; REST and resource adapters share a\n330-second cleanup deadline for archive and Job/Run deletion. Ordinary reads\nretain their short deadlines. No mutation is replayed after a transport timeout.\n\nSynchronous Job creation, bundle replacement, run launch and configuration or\ncontract refresh share the one-hour preparation budget across REST and SDK.\nThese operations can prepare dependencies before returning a receipt. Async\nlaunch acceptance, status-only updates and ordinary reads keep short deadlines;\narchive retains its separate cleanup budget even when configuration is supplied.\n\nDocker workers use their prepared Core control route for all SDK calls, including\nhuman-review publication and execution identity lookup. The worker's\n`MN_GRPC_TARGET` matches `MN_RUNTIME_MODEL_CONTROL_TARGET`; it never inherits the\nsurface computer's loopback address. Core binds the execution owner’s target\nand existing credential at every Docker invocation, including saved definitions\nprepared before this fix.\n\n## Native runtime transport\n\n`mirrorneuron-surface` provides `RuntimeControlClient` and\n`RuntimeResources` over Core's authenticated gRPC runtime gateway. CLI and API\ninstall this package on client and full installations. Execution nodes install\n`mirrorneuron-runtime`, which owns host services, blueprint preparation, durable\noperations and monitors. A full installation includes both packages.\n\nThe API and CLI also use `mn_surface.catalog.list_catalog_blueprints()`\nto read the catalog configured on their computer. It uses the existing SDK\ncatalog loader, works before connecting to a node, and returns display metadata.\nRuntime nodes resolve and prepare individual blueprints for execution.\nOn full local installations, `mn runtime restart-sidecars --api` applies the\nselected catalog to the native blueprint service before restarting the API.\n\n`mn_surface.connect(host, token)` validates runtime identity and\nrequired capabilities before replacing the private, atomic `MN_HOME/client.json`\nprofile. Its version-1 fields are `target`, `token`, `node_name`, `runtime_id`, and\noptional `runtime_home`. Public results omit the credential. Local attachment\nreads `runtime.token` from the installed runtime; the surface's `api.token` is\nseparate. A failed connection preserves the previous profile.\n\nThe transport preserves structured failures, operation receipts, SSE events,\nartifact ranges, uploads and job UI HTTP/WebSocket streams. Mutations are never\nautomatically retried. Preparation executes on the runtime's catalog/filesystem;\nlocal sources require an attached local runtime. Existing `api_url` profiles\nproduce an explicit reconnect instruction and remain intact until validation\nsucceeds. The older `remote_api` Python utility remains available to existing\nSDK callers, but it is not used by the installation or surface connection model.\n\nSee [installation roles](../mn-deploy/docs/installation-roles.md).\n\nFull startup and sidecar restarts refresh `runtime-endpoints.json` after checking\nthe configured Web UI proxy. API-only restarts preserve a healthy proxy's address.\nMCP supervision forwards provider protocol errors so clients can reconnect to\naccepted operations after a temporary runtime interruption.\n\n## Measured processing speed\n\n`mn_sdk.blueprint.hooks.ProcessingProgress` emits bounded, content-free\n`processing_progress` diagnostic events using the existing worker stream.\nCall `start()`, then `record(key=..., units=..., duration_seconds=...,\ncompleted_at=...)` after measured work, and `finish()` when processing ends.\nUse `record_model_response(block, request, key=..., units=...)` for journaled\nmodel calls: it uses their original duration and completion time on replay.\nThe cumulative average includes model preparation and request overhead; it is\nnot instantaneous GPU throughput. Units are singular identifiers (such as\n`page`, `audio_second`, `byte` or `item`), and totals may be unknown.\n\nREST and streaming workflow snapshots project `mn.processing.v1` receipts in\n`processing` on the run, matching public steps and current step. Fields are\nopaque scope ID, unit, completed amount, optional total, measured elapsed\nseconds, original sample time, sequence, status and step/agent/attempt identity.\nInvalid measurements are omitted; zero duration never means infinite speed.\nSequences reject older samples, retries close prior scopes, and paused or\nterminal work has no active speed. Reconnect replays retained runtime events;\nif that history no longer contains a measurement, speed remains unavailable\nuntil another measurement arrives. These observations never extend budgets,\nchange routing, reserve resources, retry inference or enter user activity.\n\nDeploy the updated SDK to workers and the API together, then reprepare affected\nblueprints. This source addition is not available in previously published SDKs.\n\n## Large gRPC replies\n\nThe SDK automatically reads oversized Core and native-runtime replies from the\nlocal Syncthing replica. A client with a shared root advertises\n`x-mn-shared-response: v1`. Replies up to 4 MiB travel inline. Larger unary\nreplies and individual stream frames arrive as a small file reference and\ndecode into the same protobuf type. The SDK waits up to 60 seconds for\nreplication, within the call's remaining deadline. If a file is missing or\ndamaged, the SDK raises `SharedResponseError` without repeating the command.\n\nThe shared root contains encrypted `grpc-response-v1-<sha256>.bin` files.\nThe decryption key travels in the RPC. Publishers collect files older than\n24 hours on subsequent publication, at most once per hour. Clients without\na shared root and older clients use ordinary inline gRPC.\n\n## Workflow preparation progress\n\nFirst-use progress covers native model startup and reported GGUF transfers.\nFor custom OCI models it also covers Podman image pulls. Docker Compose supplies structured image-layer\nbytes where available. The Podman CLI reports completed layers.\nDuring cold startup the owner recognizes Hugging Face transfer output and\nfile counts after a transfer begins. Model servers can also emit a JSON line\nwith `schema: \"mn.preparation.v1\"`, `kind: \"model\"`, `phase: \"downloading\"`\nand a measured `percent` or `current_bytes` and `total_bytes`. Ordinary\nloading and cache checks stay quiet. Only measurements enter the workflow.\n\nActive preparation is reported as `mn.preparation.v1` receipts in\n`preparations` on workflow snapshots, public steps and agents. Receipts contain\nan opaque ID, step/agent/attempt identity, kind, generic purpose, phase, status,\nnullable percent (0–100) and safe message. Model names, repositories, artifacts,\nendpoints and raw backend messages are excluded from preparation presentation.\nDownload percentages reflect measurements; unknown loading progress remains\nindeterminate and is separate from workflow completion.\nManaged Podman model installs stream image-pull progress. The final\nRPC receipt carries the event count, so its size is independent of the download.\n\n`runtime_preparation_started`, `runtime_preparation_progress` and\n`runtime_preparation_finished` share one identity and fixed timeout. Progress\nnever renews that timeout. The owner ledger retains safe progress for reconnects;\ncompletion, cancellation and retries retire the active preparation.\n`runtime_model_wait_started` and `runtime_model_wait_finished` describe gateway\nrequests whose loading and inference cannot be separated. Their durable wait\nreceipts never extend execution budgets and have no percentage. Upgrade Core,\nSDK/common, API, CLI and desktop together to consume this contract.\n\n## Blueprint catalog folders and submodules\n\nCatalog entries remain ordinary paths in `index.json`. A package can be a plain\nfolder or a Git submodule. GitHub source preparation initializes submodules\nrecursively and checks out the exact commits recorded by the selected catalog\nrevision; it never follows submodule branch tips. Plain folders need no extra\nGit operation. Missing or unavailable pinned commits fail catalog preparation.\nSubmodule preparation completes before a new clone replaces the previous cache.\nOffline reads use initialized local objects without cloning, fetching or pulling;\nmissing submodules fail explicitly.\n\nLocal source mode (`MN_BLUEPRINT_SOURCE=local`, `MN_BLUEPRINT_LOCAL=<folder>`)\nreads the filesystem directly, including submodule working folders and local\nedits. It never initializes, fetches, resets or checks out Git state. Explicit\nlocal folder sources follow the same rule; revision selection is available only\nfor remote Git catalogs. Deploy this SDK update to catalog consumers before\nswitching a hosted catalog from folders to submodules. Public submodule HTTPS\nURLs let consumers download packages without SSH keys.\n\n## Current contracts\n\nOnly current SDK contracts are supported. Import shared helpers from their owning SDK/component module. Model definitions require an explicit `dmr` or `docker` source. Model registries require version 2 and explicit installation records; DockerWorker build contexts require archive version 2. Native cleanup uses registered resources only. Model usage comes only from `model_usage.jsonl`; missing measurements remain partial. Historical aliases, record upgrades, Redis RAG arguments, and unversioned artifact references are unsupported.\n\nBackward compatibility and automatic migration of obsolete state are unsupported.\n\n## Job timeouts\n\nWorkflow controls are soft inactivity inspection intervals (300 seconds by\ndefault), separate from explicit block/tool/inference operation budgets.\n`mn_sdk_common.preparation.runtime_preparation` brackets bounded lazy model,\ndependency and service setup so it does not consume workflow or local block\nexecution time. Nested setup is excluded once; cancellation stays active.\nNative model requests advertise a bounded external wait during inference,\nafter preparation closes. Automatic beacons never claim useful progress.\n\nDeploy matching Core, SDK, common and blocks components before preparing Jobs.\nCore inspects worker ownership asynchronously at the workflow limit and extends\nhealthy work; stale counters and wait identities cannot renew a stuck step.\nExisting failed runs are not replayed. Lazy pip installs keep their separate\n600-second subprocess bound; model preparation retains its independent RPC\nbudgets and retry identity.\n\nBlueprint authors use named capabilities from `mn_sdk.blueprint`, a declared `block` and a named runner. See [Blueprint authoring API](SPEC.md#blueprint-authoring-api) for the import, preparation and compatibility contracts.\n\n## Inactive Job responders\n\nCreating, updating, or restoring a Job initializes its responde",
         "entry_points": {},
         "modules": [
           "mn_sdk"
@@ -2233,7 +2404,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "Typed, testable blueprint composition blocks for MirrorNeuron",
@@ -2257,7 +2428,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/blueprint-blocks",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "MirrorNeuron SDK collaboration capability",
@@ -2281,7 +2452,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/collaboration",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "MirrorNeuron SDK common capability",
@@ -2304,7 +2475,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/common",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "Shared MirrorNeuron wire types, configuration, and read-only catalog contracts",
@@ -2329,7 +2500,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/contracts",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "MirrorNeuron SDK job-response capability",
@@ -2352,7 +2523,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/job-response",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "Job MCP services, discovery, and verified peer update contracts.",
@@ -2377,7 +2548,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/mcp",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "MirrorNeuron SDK models capability",
@@ -2400,7 +2571,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/models",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "Knowledge retrieval, optional local context, and exact source citation contracts.",
@@ -2425,7 +2596,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/rag",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "MirrorNeuron runtime node lifecycle and execution preparation services",
@@ -2450,7 +2621,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/runtime",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "MirrorNeuron SDK web-ui capability",
@@ -2473,7 +2644,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-python-sdk/packages/web-ui",
-      "version": "1.4.1.dev111"
+      "version": "1.4.1.dev129"
     },
     {
       "description": "Process one durable event transition without owning routing or the event loop.",

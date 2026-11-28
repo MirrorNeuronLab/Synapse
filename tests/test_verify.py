@@ -240,3 +240,41 @@ def test_optional_docs_warn_and_strict_fails(blueprint, catalog, schemas):
     report = verify(blueprint, catalog, schemas)
     assert report.valid
     assert not report.passes(strict=True)
+
+
+def test_microservice_verifies_its_job_recipe_and_optional_native_client(
+    blueprint, catalog, schemas
+):
+    decl = {
+        "name": "nvidia_ocr_skill",
+        "type": "microservice",
+        "source": "docker",
+        "service": "ocr",
+    }
+    edit_json(blueprint, "dependencies.json", lambda doc: doc.setdefault("skills", []).append(decl))
+    assert "dependency.microservice" in codes(verify(blueprint, catalog, schemas))
+    model = {
+        "model": "job-ocr",
+        "provider": "docker_model_runner",
+        "backend": "docker",
+        "model_spec": {
+            "id": "job-ocr",
+            "source": "docker",
+            "provider": "docker_model_runner",
+            "backend": "docker",
+            "protocol": "http_json",
+            "docker": {"image": "example/ocr@sha256:" + "a" * 64},
+        },
+    }
+    edit_json(
+        blueprint,
+        "execution.json",
+        lambda doc: doc.setdefault("runtime", {}).setdefault("models", {}).update(ocr=model),
+    )
+    assert verify(blueprint, catalog, schemas).passes(strict=True)
+    edit_json(
+        blueprint,
+        "dependencies.json",
+        lambda doc: doc["skills"][-1].update(client_version=">=9999"),
+    )
+    assert "dependency.version_mismatch" in codes(verify(blueprint, catalog, schemas))
