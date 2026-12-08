@@ -1,6 +1,6 @@
 {
   "files": {
-    "authoring.json": "d72a2e94047a435c647758109097f2381c781cdd3df8f799a97636b8eb05f010",
+    "authoring.json": "a886db1ea72beecaa57f1bf591a73c59c2db744a21fe4148ff7acbcb4160e1a6",
     "catalog.json": "5ae03cc7c9908631b875cfebf6809f7d1f6d82c431248b65c2ada247e3d4b710",
     "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
     "schemas/dependencies.schema.json": "2d98f06e2bc49e9bef7b15a23b61347330f1ad2eed23bd7150feddd8d583dae7",

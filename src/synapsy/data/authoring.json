@@ -81,6 +81,7 @@
       "ContextBudgetExceeded",
       "ContextPolicy",
       "ContextSession",
+      "EvidenceClient",
       "NeedsPartition",
       "RuntimeEmbeddings",
       "context_memory_section_enabled",
