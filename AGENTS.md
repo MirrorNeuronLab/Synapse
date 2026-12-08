@@ -11,13 +11,15 @@ Typer and Rich provide the command-line interface. There is no MCP server.
 
 Catalog discovery combines:
 
-- agent templates from `../mn-agents`
+- agent templates (`kind: "agent"` entries) from `../mn-motifs/index.json`
 - reusable skill packages from `../mn-skills`
 - reference workflow patterns from `../mn-blueprints`
 - blocks, schemas, and authoring contracts from `../mn-python-sdk`
 
 Versioned references in `src/synapsy/data/` support standalone use. Refresh them
 explicitly with `scripts/sync_contracts.py`, preserving provenance and tests.
+`--keep-sdk` refreshes only the mn-motifs and mn-skills entries; the SDK half still
+expects the former `mn-python-sdk` checkout layout.
 
 ## Issue Fixing Policy
 
@@ -47,7 +49,7 @@ composition before generating files with `--plan`.
 
 Respect the existing MirrorNeuron separation of responsibilities:
 
-- `mn-agents` owns reusable agent templates.
+- `mn-motifs` owns reusable agent templates and motifs.
 - `mn-skills` owns reusable Python helper packages.
 - `mn-blueprints` owns deployable workflow blueprints.
 - `mn-python-sdk` owns runtime authoring contracts and reusable blocks.

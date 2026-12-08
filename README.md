@@ -148,7 +148,10 @@ synapsy catalog --workspace .. --kind skill --search 'evidence document review'
 
 Discovery runs each command and reads:
 
-- `mn-agents/index.json` and its indexed `resources/agent.json` files.
+- `mn-motifs/index.json` (`mn-motifs.index.v1`) and the `agents/<name>/agent.json`
+  runtime-node templates its `kind: "agent"` entries pin by `sha256`. Workers reference
+  them as `mn-motifs.<name>@<version>`, for example `mn-motifs.worker_python_docker@1`.
+  Agent templates are not packages, so `dependencies.json` does not list them.
 - `mn-skills/*/pyproject.toml`, distribution versions and bounded README excerpts.
 - Skills with a `wasm/Cargo.toml` also list their WIT dependency name, component version and target on the same catalog entry.
 - `mn-python-sdk` schemas, public authoring contracts, component metadata and the
@@ -164,7 +167,7 @@ For separate locations, write a catalog config:
 ```json
 {
   "sdk": "/path/to/mn-python-sdk",
-  "agents": ["/path/to/mn-agents"],
+  "agents": ["/path/to/mn-motifs"],
   "skills": ["/path/to/mn-skills"],
   "blueprints": ["/path/to/mn-blueprints", "./private-reference"],
   "blocks": ["./additional-block-definitions.json"]

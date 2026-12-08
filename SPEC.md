@@ -39,8 +39,9 @@ There is no scheduler or MCP server in this package.
 ## Catalog and schema contracts
 
 An explicit workspace/config takes precedence over nearest-ancestor discovery.
-Config paths resolve relative to the config file. Agent resources follow their
-current index. Skills and SDK components use pyproject metadata and static or
+Config paths resolve relative to the config file. Agent templates are the
+`kind: "agent"` entries of the `mn-motifs.index.v1` index, each pinned by `sha256`
+and named `mn-motifs.<name>@<version>`; they are not packages. Skills and SDK components use pyproject metadata and static or
 setuptools-scm distribution versions, separate from agent/block API majors.
 For a skill with a `wasm/Cargo.toml`, the same entry includes the WIT name,
 component version and target under `metadata.wit`. Lookups accept its WIT name
@@ -147,8 +148,9 @@ Implemented checks cover:
    physical graph references; block/implementation conflicts.
 4. Workers against frozen SDK defaults, selected agents, inherited stereotypes,
    required inputs and registered runners.
-5. Dependencies against catalog distribution identities, API majors, version
-   constraints, duplicate declarations and selected-agent declarations.
+5. Dependencies against catalog distribution identities, version constraints and
+   duplicate declarations; `mn-motifs` worker references against the agent catalog
+   and its API versions. Agent templates must not be declared as dependencies.
 6. Block schemas, hook/adapter slots, graph bindings, ancestor references, deadlines,
    publication projections, common capability dependencies and investigation limits.
 7. Output artifact IDs/paths, primary consistency, optionality and embedded schemas,

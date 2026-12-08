@@ -154,11 +154,14 @@ def test_invalid_versions_and_unknown_components(blueprint, catalog, schemas):
         blueprint,
         "dependencies.json",
         lambda data: data.update(
-            skills=[{"name": "invented-skill", "version": "1.0.0"}],
-            agents=[{"name": "invented-agent", "version": "*"}],
+            skills=[
+                {"name": "invented-skill", "version": "1.0.0"},
+                {"name": "other-invented-skill", "version": "*"},
+            ],
+            agents=[{"name": "invented-agent", "version": "1"}],
         ),
     )
-    assert {"dependency.unknown", "dependency.version"} <= codes(
+    assert {"dependency.unknown", "dependency.version", "agent.declared"} <= codes(
         verify(blueprint, catalog, schemas)
     )
 

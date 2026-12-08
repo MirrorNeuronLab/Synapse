@@ -34,7 +34,7 @@ def test_inherited_stereotype_must_match_selected_agent(blueprint, catalog, sche
         blueprint,
         "execution.json",
         lambda data: data["defaults"]["worker"].update(
-            uses="mn-agents.worker.python_host@1",
+            uses="mn-motifs.worker_python_host@1",
             **{"with": {"stereotype": "blueprint_host_worker"}},
         ),
     )
@@ -276,3 +276,16 @@ print('SDK block composition and durable replay passed with synthetic I/O')
         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_worker_agents_resolve_from_the_mn_motifs_catalog(blueprint, catalog, schemas):
+    assert not {"agent.unknown", "agent.api_version"} & codes(
+        verify_blueprint(blueprint, catalog=catalog, schemas=schemas)
+    )
+    edit_json(
+        blueprint,
+        "execution.json",
+        lambda data: data["defaults"]["worker"].update(uses="mn-motifs.worker_invented@1"),
+    )
+    report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas)
+    assert "agent.unknown" in codes(report)

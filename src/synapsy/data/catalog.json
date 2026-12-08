@@ -1,12 +1,12 @@
 {
   "entries": [
     {
-      "description": "Generic Python worker executed by MirrorNeuron.Runner.HostLocal.",
-      "distribution": "mn-worker-python-host-agent",
-      "id": "mn-agents.worker.python_host",
+      "description": "Map router for message ingress and lightweight routing nodes.",
+      "distribution": "",
+      "id": "mn-motifs.control_message_router",
       "kind": "agent",
       "metadata": {
-        "agent_id": "mn-agents.worker.python_host",
+        "agent_id": "mn-motifs.control_message_router",
         "behavior": {
           "delegation": {
             "allow_recursive": false,
@@ -18,7 +18,7 @@
               {
                 "artifact_id": "result",
                 "mime_type": "application/json",
-                "schema": "mn-agents.worker.python_host.output.v1"
+                "schema": "mn-motifs.control_message_router.output.v1"
               }
             ],
             "events": [
@@ -28,8 +28,104 @@
             ],
             "messages": [
               {
-                "fallback_message_type": "worker_completed",
-                "message_type": "config.output_message_type"
+                "fallback_message_type": "route_message",
+                "message_type": "config.emit_type"
+              }
+            ]
+          },
+          "lifecycle_events": {
+            "failure": [
+              "agent_started",
+              "agent_failed"
+            ],
+            "success": [
+              "agent_started",
+              "agent_completed"
+            ]
+          },
+          "required_config": [],
+          "routing": {
+            "transitions": [
+              {
+                "then": {
+                  "reason": "agent_completed",
+                  "type": "terminate"
+                },
+                "when": {
+                  "type": "always"
+                }
+              }
+            ]
+          },
+          "schema_version": "mn.agent.behavior.v1",
+          "summary": "Route or normalize incoming workflow messages."
+        },
+        "defaults": {
+          "agent_type": "router",
+          "type": "map"
+        },
+        "description": "Map router for message ingress and lightweight routing nodes.",
+        "input_spec": "input.spec.json",
+        "inputs": {
+          "optional": [
+            "stereotype",
+            "node_type",
+            "role",
+            "emit_type",
+            "conditions",
+            "routing_mode",
+            "output_message_type"
+          ],
+          "required": []
+        },
+        "kind": "router",
+        "output_spec": "output.spec.json",
+        "package_kind": "runtime_node",
+        "payloads": "payloads",
+        "provides": [
+          "runtime_shape",
+          "rendered_manifest_node",
+          "behavior_simulation"
+        ],
+        "renders_to": "manifest.nodes[]",
+        "schema_version": "mn.agent.package.v1",
+        "stereotypes": {},
+        "template_category": "control",
+        "template_id": "mn-motifs.control_message_router",
+        "version": 1
+      },
+      "source": "reference:mn-motifs/agents/control_message_router/agent.json",
+      "version": "1"
+    },
+    {
+      "description": "Reduce sink that marks a run complete when the final message arrives.",
+      "distribution": "",
+      "id": "mn-motifs.control_terminal_sink",
+      "kind": "agent",
+      "metadata": {
+        "agent_id": "mn-motifs.control_terminal_sink",
+        "behavior": {
+          "delegation": {
+            "allow_recursive": false,
+            "enabled": false,
+            "inherits_tools": false
+          },
+          "emits": {
+            "artifacts": [
+              {
+                "artifact_id": "result",
+                "mime_type": "application/json",
+                "schema": "mn-motifs.control_terminal_sink.output.v1"
+              }
+            ],
+            "events": [
+              "agent_started",
+              "agent_completed",
+              "agent_failed"
+            ],
+            "messages": [
+              {
+                "message_type": "run_completed"
               }
             ]
           },
@@ -44,10 +140,119 @@
             ]
           },
           "required_config": [
-            "command",
-            "runner_module",
-            "upload_path",
-            "workdir"
+            "complete_on_message"
+          ],
+          "routing": {
+            "transitions": [
+              {
+                "then": {
+                  "reason": "terminal_report_received",
+                  "type": "terminate"
+                },
+                "when": {
+                  "message_type": "blueprint_report",
+                  "type": "from_message_type"
+                }
+              }
+            ]
+          },
+          "schema_version": "mn.agent.behavior.v1",
+          "summary": "Collect the terminal workflow result and complete the run."
+        },
+        "defaults": {
+          "agent_type": "aggregator",
+          "role": "result_sink",
+          "type": "reduce"
+        },
+        "description": "Reduce sink that marks a run complete when the final message arrives.",
+        "input_spec": "input.spec.json",
+        "inputs": {
+          "optional": [
+            "stereotype",
+            "node_type",
+            "role",
+            "complete_on_message",
+            "complete_run",
+            "terminal_sink",
+            "output_message_type"
+          ],
+          "required": []
+        },
+        "kind": "aggregator",
+        "output_spec": "output.spec.json",
+        "package_kind": "runtime_node",
+        "payloads": "payloads",
+        "provides": [
+          "runtime_shape",
+          "rendered_manifest_node",
+          "behavior_simulation"
+        ],
+        "renders_to": "manifest.nodes[]",
+        "schema_version": "mn.agent.package.v1",
+        "stereotypes": {
+          "terminal_report_sink": {
+            "description": "Common terminal report sink used by report-producing workflows.",
+            "with": {
+              "complete_on_message": true,
+              "complete_run": true,
+              "terminal_sink": true
+            }
+          }
+        },
+        "template_category": "control",
+        "template_id": "mn-motifs.control_terminal_sink",
+        "version": 1
+      },
+      "source": "reference:mn-motifs/agents/control_terminal_sink/agent.json",
+      "version": "1"
+    },
+    {
+      "description": "Generic BEAM module node with module source and emitted message type.",
+      "distribution": "",
+      "id": "mn-motifs.module_beam_module",
+      "kind": "agent",
+      "metadata": {
+        "agent_id": "mn-motifs.module_beam_module",
+        "behavior": {
+          "delegation": {
+            "allow_recursive": false,
+            "enabled": false,
+            "inherits_tools": false
+          },
+          "emits": {
+            "artifacts": [
+              {
+                "artifact_id": "result",
+                "mime_type": "application/json",
+                "schema": "mn-motifs.module_beam_module.output.v1"
+              }
+            ],
+            "events": [
+              "agent_started",
+              "agent_completed",
+              "agent_failed"
+            ],
+            "messages": [
+              {
+                "fallback_message_type": "module_completed",
+                "message_type": "config.emit_type"
+              }
+            ]
+          },
+          "lifecycle_events": {
+            "failure": [
+              "agent_started",
+              "agent_failed"
+            ],
+            "success": [
+              "agent_started",
+              "agent_completed"
+            ]
+          },
+          "required_config": [
+            "module",
+            "module_source",
+            "emit_type"
           ],
           "routing": {
             "transitions": [
@@ -63,26 +268,229 @@
             ]
           },
           "schema_version": "mn.agent.behavior.v1",
-          "summary": "Run a Python script on the host with standard lifecycle, retry, and beacon config."
+          "summary": "Load a BEAM module node that emits typed workflow messages."
         },
         "defaults": {
-          "agent_beacon_required": true,
+          "agent_type": "module",
+          "type": "generic"
+        },
+        "description": "Generic BEAM module node with module source and emitted message type.",
+        "input_spec": "input.spec.json",
+        "inputs": {
+          "optional": [
+            "stereotype",
+            "node_type",
+            "role",
+            "backpressure",
+            "answer_node"
+          ],
+          "required": [
+            "module",
+            "module_source",
+            "emit_type"
+          ]
+        },
+        "kind": "module",
+        "output_spec": "output.spec.json",
+        "package_kind": "runtime_node",
+        "payloads": "payloads",
+        "provides": [
+          "runtime_shape",
+          "rendered_manifest_node",
+          "behavior_simulation"
+        ],
+        "renders_to": "manifest.nodes[]",
+        "schema_version": "mn.agent.package.v1",
+        "stereotypes": {},
+        "template_category": "data",
+        "template_id": "mn-motifs.module_beam_module",
+        "version": 1
+      },
+      "source": "reference:mn-motifs/agents/module_beam_module/agent.json",
+      "version": "1"
+    },
+    {
+      "description": "Generic OpenShell-backed service shape with port and tunnel metadata.",
+      "distribution": "",
+      "id": "mn-motifs.service_openshell",
+      "kind": "agent",
+      "metadata": {
+        "agent_id": "mn-motifs.service_openshell",
+        "behavior": {
+          "delegation": {
+            "allow_recursive": false,
+            "enabled": false,
+            "inherits_tools": false
+          },
+          "emits": {
+            "artifacts": [
+              {
+                "artifact_id": "result",
+                "mime_type": "application/json",
+                "schema": "mn-motifs.service_openshell.output.v1"
+              }
+            ],
+            "events": [
+              "agent_started",
+              "agent_completed",
+              "agent_failed"
+            ],
+            "messages": [
+              {
+                "fallback_message_type": "service_ready",
+                "message_type": "config.output_message_type"
+              }
+            ]
+          },
+          "lifecycle_events": {
+            "failure": [
+              "agent_started",
+              "agent_failed"
+            ],
+            "success": [
+              "agent_started",
+              "agent_completed"
+            ]
+          },
+          "required_config": [
+            "runner_module",
+            "custom_openshell_image",
+            "container_port",
+            "external_port",
+            "tunnel"
+          ],
+          "routing": {
+            "transitions": [
+              {
+                "then": {
+                  "reason": "agent_completed",
+                  "type": "terminate"
+                },
+                "when": {
+                  "type": "always"
+                }
+              }
+            ]
+          },
+          "schema_version": "mn.agent.behavior.v1",
+          "summary": "Start an OpenShell-backed service with explicit ports and readiness metadata."
+        },
+        "defaults": {
+          "agent_type": "service",
+          "required": true,
+          "runner_module": "MirrorNeuron.Runner.OpenShell",
+          "type": "generic"
+        },
+        "description": "Generic OpenShell-backed service shape with port and tunnel metadata.",
+        "input_spec": "input.spec.json",
+        "inputs": {
+          "optional": [
+            "stereotype",
+            "node_type",
+            "role",
+            "required",
+            "healthcheck_path",
+            "output_message_type"
+          ],
+          "required": [
+            "custom_openshell_image",
+            "container_port",
+            "external_port",
+            "tunnel"
+          ]
+        },
+        "kind": "service",
+        "output_spec": "output.spec.json",
+        "package_kind": "runtime_node",
+        "payloads": "payloads",
+        "provides": [
+          "runtime_shape",
+          "rendered_manifest_node",
+          "behavior_simulation"
+        ],
+        "renders_to": "manifest.nodes[]",
+        "schema_version": "mn.agent.package.v1",
+        "stereotypes": {},
+        "template_category": "data",
+        "template_id": "mn-motifs.service_openshell",
+        "version": 1
+      },
+      "source": "reference:mn-motifs/agents/service_openshell/agent.json",
+      "version": "1"
+    },
+    {
+      "description": "Host-local LLM worker shape with an llm_config reference.",
+      "distribution": "",
+      "id": "mn-motifs.worker_llm_host",
+      "kind": "agent",
+      "metadata": {
+        "agent_id": "mn-motifs.worker_llm_host",
+        "behavior": {
+          "delegation": {
+            "allow_recursive": false,
+            "enabled": false,
+            "inherits_tools": false
+          },
+          "emits": {
+            "artifacts": [
+              {
+                "artifact_id": "result",
+                "mime_type": "application/json",
+                "schema": "mn-motifs.worker_llm_host.output.v1"
+              }
+            ],
+            "events": [
+              "agent_started",
+              "agent_completed",
+              "agent_failed"
+            ],
+            "messages": [
+              {
+                "fallback_message_type": "llm_worker_completed",
+                "message_type": "config.output_message_type"
+              }
+            ]
+          },
+          "lifecycle_events": {
+            "failure": [
+              "agent_started",
+              "agent_failed"
+            ],
+            "success": [
+              "agent_started",
+              "agent_completed"
+            ]
+          },
+          "required_config": [
+            "runner_module",
+            "llm_config"
+          ],
+          "routing": {
+            "transitions": [
+              {
+                "then": {
+                  "reason": "agent_completed",
+                  "type": "terminate"
+                },
+                "when": {
+                  "type": "always"
+                }
+              }
+            ]
+          },
+          "schema_version": "mn.agent.behavior.v1",
+          "summary": "Run a host-local LLM worker using a named llm_config."
+        },
+        "defaults": {
           "agent_type": "executor",
           "beacon_enabled": true,
           "beacon_interval_ms": 15000,
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 45000,
-          "from": "base",
-          "no_auto_providers": true,
-          "no_keep": true,
-          "pool": "default",
-          "pool_slots": 1,
           "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "tty": false,
-          "type": "generic",
-          "workdir_template": "/sandbox/job/{upload_path}"
+          "type": "map"
         },
-        "description": "Generic Python worker executed by MirrorNeuron.Runner.HostLocal.",
+        "description": "Host-local LLM worker shape with an llm_config reference.",
         "input_spec": "input.spec.json",
         "inputs": {
           "optional": [
@@ -90,24 +498,14 @@
             "node_type",
             "role",
             "output_message_type",
-            "environment",
-            "pass_env",
-            "pool",
-            "pool_slots",
-            "workdir",
-            "command",
-            "side_effect",
             "timeout_seconds",
             "max_attempts",
             "retry_backoff_ms",
-            "safe_to_retry",
-            "idempotent"
+            "tools",
+            "system_prompt_ref"
           ],
           "required": [
-            "upload_path"
-          ],
-          "required_unless_command": [
-            "script"
+            "llm_config"
           ]
         },
         "kind": "executor",
@@ -119,187 +517,23 @@
           "rendered_manifest_node",
           "behavior_simulation"
         ],
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-worker-python-host-agent",
-          "factory": "create_agent",
-          "module": "mn_worker_python_host_agent"
-        },
         "renders_to": "manifest.nodes[]",
         "schema_version": "mn.agent.package.v1",
-        "stereotypes": {
-          "blueprint_host_worker": {
-            "description": "Standard host-local blueprint worker.",
-            "with": {
-              "command": [
-                "python3",
-                "-m",
-                "mn_sdk.step_runtime"
-              ],
-              "idempotent": true,
-              "safe_to_retry": true,
-              "side_effect": "read",
-              "upload_as": "runtime",
-              "upload_path": "runtime",
-              "workdir": "/sandbox/job/runtime"
-            }
-          },
-          "internal_write_worker": {
-            "description": "Host-local worker that writes only internal run artifacts.",
-            "with": {
-              "side_effect": "internal_write"
-            }
-          }
-        },
+        "stereotypes": {},
         "template_category": "data",
-        "template_id": "mn-agents.worker.python_host",
+        "template_id": "mn-motifs.worker_llm_host",
         "version": 1
       },
-      "source": "reference:mn-agents/worker_python_host_agent/src/mn_worker_python_host_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "WASI 0.3 component worker with a private invocation directory.",
-      "distribution": "mn-worker-wasmtime-agent",
-      "id": "mn-agents.worker.wasmtime",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.worker.wasmtime",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [
-              {
-                "artifact_id": "result",
-                "mime_type": "application/json",
-                "schema": "mn-agents.worker.wasmtime.output.v1"
-              }
-            ],
-            "events": [
-              "agent_started",
-              "agent_completed",
-              "agent_failed"
-            ],
-            "messages": [
-              {
-                "fallback_message_type": "worker_completed",
-                "message_type": "config.output_message_type"
-              }
-            ]
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [
-            "wasm_component",
-            "runner_module"
-          ],
-          "routing": {
-            "transitions": [
-              {
-                "then": {
-                  "reason": "agent_completed",
-                  "type": "terminate"
-                },
-                "when": {
-                  "type": "always"
-                }
-              }
-            ]
-          },
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Execute a WIT-composed WASI 0.3 command component inside Wasmtime."
-        },
-        "defaults": {
-          "agent_beacon_required": true,
-          "agent_type": "executor",
-          "beacon_enabled": true,
-          "beacon_interval_ms": 15000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 45000,
-          "pool": "default",
-          "pool_slots": 1,
-          "runner_module": "MirrorNeuron.Runner.Wasmtime",
-          "type": "generic"
-        },
-        "description": "WASI 0.3 component worker with a private invocation directory.",
-        "input_spec": "input.spec.json",
-        "inputs": {
-          "optional": [
-            "wasm_inputs",
-            "wasm_config",
-            "wasm_config_fields",
-            "wasm_capabilities",
-            "wasm_optional_inputs",
-            "wit_skills",
-            "output_message_type",
-            "timeout_seconds",
-            "max_output_bytes",
-            "beacon_enabled",
-            "beacon_timeout_ms",
-            "agent_beacon_required",
-            "pool",
-            "pool_slots",
-            "safe_to_retry",
-            "idempotent",
-            "stereotype"
-          ],
-          "required": [
-            "wasm_component"
-          ]
-        },
-        "kind": "executor",
-        "output_spec": "output.spec.json",
-        "package_kind": "runtime_node",
-        "payloads": "payloads",
-        "provides": [
-          "runtime_shape",
-          "rendered_manifest_node",
-          "behavior_simulation"
-        ],
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-worker-wasmtime-agent",
-          "factory": "create_agent",
-          "module": "mn_worker_wasmtime_agent"
-        },
-        "renders_to": "manifest.nodes[]",
-        "schema_version": "mn.agent.package.v1",
-        "stereotypes": {
-          "component_worker": {
-            "description": "WASI command with read-only effects outside its private invocation directory.",
-            "with": {
-              "idempotent": true,
-              "safe_to_retry": true,
-              "side_effect": "read"
-            }
-          }
-        },
-        "template_category": "data",
-        "template_id": "mn-agents.worker.wasmtime",
-        "version": 1
-      },
-      "source": "reference:mn-agents/worker_wasmtime_agent/src/mn_worker_wasmtime_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
+      "source": "reference:mn-motifs/agents/worker_llm_host/agent.json",
+      "version": "1"
     },
     {
       "description": "Generic Python worker executed by MirrorNeuron.Runner.DockerWorker.",
-      "distribution": "mn-worker-python-docker-agent",
-      "id": "mn-agents.worker.python_docker",
+      "distribution": "",
+      "id": "mn-motifs.worker_python_docker",
       "kind": "agent",
       "metadata": {
-        "agent_id": "mn-agents.worker.python_docker",
+        "agent_id": "mn-motifs.worker_python_docker",
         "behavior": {
           "delegation": {
             "allow_recursive": false,
@@ -311,7 +545,7 @@
               {
                 "artifact_id": "result",
                 "mime_type": "application/json",
-                "schema": "mn-agents.worker.python_docker.output.v1"
+                "schema": "mn-motifs.worker_python_docker.output.v1"
               }
             ],
             "events": [
@@ -420,12 +654,6 @@
           "rendered_manifest_node",
           "behavior_simulation"
         ],
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-worker-python-docker-agent",
-          "factory": "create_agent",
-          "module": "mn_worker_python_docker_agent"
-        },
         "renders_to": "manifest.nodes[]",
         "schema_version": "mn.agent.package.v1",
         "stereotypes": {
@@ -466,19 +694,19 @@
           }
         },
         "template_category": "data",
-        "template_id": "mn-agents.worker.python_docker",
+        "template_id": "mn-motifs.worker_python_docker",
         "version": 1
       },
-      "source": "reference:mn-agents/worker_python_docker_agent/src/mn_worker_python_docker_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
+      "source": "reference:mn-motifs/agents/worker_python_docker/agent.json",
+      "version": "1"
     },
     {
-      "description": "Host-local LLM worker shape with an llm_config reference.",
-      "distribution": "mn-worker-llm-host-agent",
-      "id": "mn-agents.worker.llm_host",
+      "description": "Generic Python worker executed by MirrorNeuron.Runner.HostLocal.",
+      "distribution": "",
+      "id": "mn-motifs.worker_python_host",
       "kind": "agent",
       "metadata": {
-        "agent_id": "mn-agents.worker.llm_host",
+        "agent_id": "mn-motifs.worker_python_host",
         "behavior": {
           "delegation": {
             "allow_recursive": false,
@@ -490,7 +718,7 @@
               {
                 "artifact_id": "result",
                 "mime_type": "application/json",
-                "schema": "mn-agents.worker.llm_host.output.v1"
+                "schema": "mn-motifs.worker_python_host.output.v1"
               }
             ],
             "events": [
@@ -500,7 +728,7 @@
             ],
             "messages": [
               {
-                "fallback_message_type": "llm_worker_completed",
+                "fallback_message_type": "worker_completed",
                 "message_type": "config.output_message_type"
               }
             ]
@@ -516,8 +744,10 @@
             ]
           },
           "required_config": [
+            "command",
             "runner_module",
-            "llm_config"
+            "upload_path",
+            "workdir"
           ],
           "routing": {
             "transitions": [
@@ -533,18 +763,26 @@
             ]
           },
           "schema_version": "mn.agent.behavior.v1",
-          "summary": "Run a host-local LLM worker using a named llm_config."
+          "summary": "Run a Python script on the host with standard lifecycle, retry, and beacon config."
         },
         "defaults": {
+          "agent_beacon_required": true,
           "agent_type": "executor",
           "beacon_enabled": true,
           "beacon_interval_ms": 15000,
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 45000,
+          "from": "base",
+          "no_auto_providers": true,
+          "no_keep": true,
+          "pool": "default",
+          "pool_slots": 1,
           "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "type": "map"
+          "tty": false,
+          "type": "generic",
+          "workdir_template": "/sandbox/job/{upload_path}"
         },
-        "description": "Host-local LLM worker shape with an llm_config reference.",
+        "description": "Generic Python worker executed by MirrorNeuron.Runner.HostLocal.",
         "input_spec": "input.spec.json",
         "inputs": {
           "optional": [
@@ -552,14 +790,24 @@
             "node_type",
             "role",
             "output_message_type",
+            "environment",
+            "pass_env",
+            "pool",
+            "pool_slots",
+            "workdir",
+            "command",
+            "side_effect",
             "timeout_seconds",
             "max_attempts",
             "retry_backoff_ms",
-            "tools",
-            "system_prompt_ref"
+            "safe_to_retry",
+            "idempotent"
           ],
           "required": [
-            "llm_config"
+            "upload_path"
+          ],
+          "required_unless_command": [
+            "script"
           ]
         },
         "kind": "executor",
@@ -571,356 +819,46 @@
           "rendered_manifest_node",
           "behavior_simulation"
         ],
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-worker-llm-host-agent",
-          "factory": "create_agent",
-          "module": "mn_worker_llm_host_agent"
-        },
-        "renders_to": "manifest.nodes[]",
-        "schema_version": "mn.agent.package.v1",
-        "stereotypes": {},
-        "template_category": "data",
-        "template_id": "mn-agents.worker.llm_host",
-        "version": 1
-      },
-      "source": "reference:mn-agents/worker_llm_host_agent/src/mn_worker_llm_host_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "Reduce sink that marks a run complete when the final message arrives.",
-      "distribution": "mn-control-terminal-sink-agent",
-      "id": "mn-agents.control.terminal_sink",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.control.terminal_sink",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [
-              {
-                "artifact_id": "result",
-                "mime_type": "application/json",
-                "schema": "mn-agents.control.terminal_sink.output.v1"
-              }
-            ],
-            "events": [
-              "agent_started",
-              "agent_completed",
-              "agent_failed"
-            ],
-            "messages": [
-              {
-                "message_type": "run_completed"
-              }
-            ]
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [
-            "complete_on_message"
-          ],
-          "routing": {
-            "transitions": [
-              {
-                "then": {
-                  "reason": "terminal_report_received",
-                  "type": "terminate"
-                },
-                "when": {
-                  "message_type": "blueprint_report",
-                  "type": "from_message_type"
-                }
-              }
-            ]
-          },
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Collect the terminal workflow result and complete the run."
-        },
-        "defaults": {
-          "agent_type": "aggregator",
-          "role": "result_sink",
-          "type": "reduce"
-        },
-        "description": "Reduce sink that marks a run complete when the final message arrives.",
-        "input_spec": "input.spec.json",
-        "inputs": {
-          "optional": [
-            "stereotype",
-            "node_type",
-            "role",
-            "complete_on_message",
-            "complete_run",
-            "terminal_sink",
-            "output_message_type"
-          ],
-          "required": []
-        },
-        "kind": "aggregator",
-        "output_spec": "output.spec.json",
-        "package_kind": "runtime_node",
-        "payloads": "payloads",
-        "provides": [
-          "runtime_shape",
-          "rendered_manifest_node",
-          "behavior_simulation"
-        ],
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-control-terminal-sink-agent",
-          "factory": "create_agent",
-          "module": "mn_control_terminal_sink_agent"
-        },
         "renders_to": "manifest.nodes[]",
         "schema_version": "mn.agent.package.v1",
         "stereotypes": {
-          "terminal_report_sink": {
-            "description": "Common terminal report sink used by report-producing workflows.",
+          "blueprint_host_worker": {
+            "description": "Standard host-local blueprint worker.",
             "with": {
-              "complete_on_message": true,
-              "complete_run": true,
-              "terminal_sink": true
+              "command": [
+                "python3",
+                "-m",
+                "mn_sdk.step_runtime"
+              ],
+              "idempotent": true,
+              "safe_to_retry": true,
+              "side_effect": "read",
+              "upload_as": "runtime",
+              "upload_path": "runtime",
+              "workdir": "/sandbox/job/runtime"
+            }
+          },
+          "internal_write_worker": {
+            "description": "Host-local worker that writes only internal run artifacts.",
+            "with": {
+              "side_effect": "internal_write"
             }
           }
         },
-        "template_category": "control",
-        "template_id": "mn-agents.control.terminal_sink",
-        "version": 1
-      },
-      "source": "reference:mn-agents/control_terminal_sink_agent/src/mn_control_terminal_sink_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "Map router for message ingress and lightweight routing nodes.",
-      "distribution": "mn-control-message-router-agent",
-      "id": "mn-agents.control.message_router",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.control.message_router",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [
-              {
-                "artifact_id": "result",
-                "mime_type": "application/json",
-                "schema": "mn-agents.control.message_router.output.v1"
-              }
-            ],
-            "events": [
-              "agent_started",
-              "agent_completed",
-              "agent_failed"
-            ],
-            "messages": [
-              {
-                "fallback_message_type": "route_message",
-                "message_type": "config.emit_type"
-              }
-            ]
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "routing": {
-            "transitions": [
-              {
-                "then": {
-                  "reason": "agent_completed",
-                  "type": "terminate"
-                },
-                "when": {
-                  "type": "always"
-                }
-              }
-            ]
-          },
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Route or normalize incoming workflow messages."
-        },
-        "defaults": {
-          "agent_type": "router",
-          "type": "map"
-        },
-        "description": "Map router for message ingress and lightweight routing nodes.",
-        "input_spec": "input.spec.json",
-        "inputs": {
-          "optional": [
-            "stereotype",
-            "node_type",
-            "role",
-            "emit_type",
-            "conditions",
-            "routing_mode",
-            "output_message_type"
-          ],
-          "required": []
-        },
-        "kind": "router",
-        "output_spec": "output.spec.json",
-        "package_kind": "runtime_node",
-        "payloads": "payloads",
-        "provides": [
-          "runtime_shape",
-          "rendered_manifest_node",
-          "behavior_simulation"
-        ],
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-control-message-router-agent",
-          "factory": "create_agent",
-          "module": "mn_control_message_router_agent"
-        },
-        "renders_to": "manifest.nodes[]",
-        "schema_version": "mn.agent.package.v1",
-        "stereotypes": {},
-        "template_category": "control",
-        "template_id": "mn-agents.control.message_router",
-        "version": 1
-      },
-      "source": "reference:mn-agents/control_message_router_agent/src/mn_control_message_router_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "Generic BEAM module node with module source and emitted message type.",
-      "distribution": "mn-module-beam-module-agent",
-      "id": "mn-agents.module.beam_module",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.module.beam_module",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [
-              {
-                "artifact_id": "result",
-                "mime_type": "application/json",
-                "schema": "mn-agents.module.beam_module.output.v1"
-              }
-            ],
-            "events": [
-              "agent_started",
-              "agent_completed",
-              "agent_failed"
-            ],
-            "messages": [
-              {
-                "fallback_message_type": "module_completed",
-                "message_type": "config.emit_type"
-              }
-            ]
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [
-            "module",
-            "module_source",
-            "emit_type"
-          ],
-          "routing": {
-            "transitions": [
-              {
-                "then": {
-                  "reason": "agent_completed",
-                  "type": "terminate"
-                },
-                "when": {
-                  "type": "always"
-                }
-              }
-            ]
-          },
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Load a BEAM module node that emits typed workflow messages."
-        },
-        "defaults": {
-          "agent_type": "module",
-          "type": "generic"
-        },
-        "description": "Generic BEAM module node with module source and emitted message type.",
-        "input_spec": "input.spec.json",
-        "inputs": {
-          "optional": [
-            "stereotype",
-            "node_type",
-            "role",
-            "backpressure",
-            "answer_node"
-          ],
-          "required": [
-            "module",
-            "module_source",
-            "emit_type"
-          ]
-        },
-        "kind": "module",
-        "output_spec": "output.spec.json",
-        "package_kind": "runtime_node",
-        "payloads": "payloads",
-        "provides": [
-          "runtime_shape",
-          "rendered_manifest_node",
-          "behavior_simulation"
-        ],
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-module-beam-module-agent",
-          "factory": "create_agent",
-          "module": "mn_module_beam_module_agent"
-        },
-        "renders_to": "manifest.nodes[]",
-        "schema_version": "mn.agent.package.v1",
-        "stereotypes": {},
         "template_category": "data",
-        "template_id": "mn-agents.module.beam_module",
+        "template_id": "mn-motifs.worker_python_host",
         "version": 1
       },
-      "source": "reference:mn-agents/module_beam_module_agent/src/mn_module_beam_module_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
+      "source": "reference:mn-motifs/agents/worker_python_host/agent.json",
+      "version": "1"
     },
     {
-      "description": "Generic OpenShell-backed service shape with port and tunnel metadata.",
-      "distribution": "mn-service-openshell-agent",
-      "id": "mn-agents.service.openshell",
+      "description": "WASI 0.3 component worker with a private invocation directory.",
+      "distribution": "",
+      "id": "mn-motifs.worker_wasmtime",
       "kind": "agent",
       "metadata": {
-        "agent_id": "mn-agents.service.openshell",
+        "agent_id": "mn-motifs.worker_wasmtime",
         "behavior": {
           "delegation": {
             "allow_recursive": false,
@@ -932,7 +870,7 @@
               {
                 "artifact_id": "result",
                 "mime_type": "application/json",
-                "schema": "mn-agents.service.openshell.output.v1"
+                "schema": "mn-motifs.worker_wasmtime.output.v1"
               }
             ],
             "events": [
@@ -942,7 +880,7 @@
             ],
             "messages": [
               {
-                "fallback_message_type": "service_ready",
+                "fallback_message_type": "worker_completed",
                 "message_type": "config.output_message_type"
               }
             ]
@@ -958,11 +896,8 @@
             ]
           },
           "required_config": [
-            "runner_module",
-            "custom_openshell_image",
-            "container_port",
-            "external_port",
-            "tunnel"
+            "wasm_component",
+            "runner_module"
           ],
           "routing": {
             "transitions": [
@@ -978,33 +913,47 @@
             ]
           },
           "schema_version": "mn.agent.behavior.v1",
-          "summary": "Start an OpenShell-backed service with explicit ports and readiness metadata."
+          "summary": "Execute a WIT-composed WASI 0.3 command component inside Wasmtime."
         },
         "defaults": {
-          "agent_type": "service",
-          "required": true,
-          "runner_module": "MirrorNeuron.Runner.OpenShell",
+          "agent_beacon_required": true,
+          "agent_type": "executor",
+          "beacon_enabled": true,
+          "beacon_interval_ms": 15000,
+          "beacon_missed_action": "fail_attempt",
+          "beacon_timeout_ms": 45000,
+          "pool": "default",
+          "pool_slots": 1,
+          "runner_module": "MirrorNeuron.Runner.Wasmtime",
           "type": "generic"
         },
-        "description": "Generic OpenShell-backed service shape with port and tunnel metadata.",
+        "description": "WASI 0.3 component worker with a private invocation directory.",
         "input_spec": "input.spec.json",
         "inputs": {
           "optional": [
-            "stereotype",
-            "node_type",
-            "role",
-            "required",
-            "healthcheck_path",
-            "output_message_type"
+            "wasm_inputs",
+            "wasm_config",
+            "wasm_config_fields",
+            "wasm_capabilities",
+            "wasm_optional_inputs",
+            "wit_skills",
+            "output_message_type",
+            "timeout_seconds",
+            "max_output_bytes",
+            "beacon_enabled",
+            "beacon_timeout_ms",
+            "agent_beacon_required",
+            "pool",
+            "pool_slots",
+            "safe_to_retry",
+            "idempotent",
+            "stereotype"
           ],
           "required": [
-            "custom_openshell_image",
-            "container_port",
-            "external_port",
-            "tunnel"
+            "wasm_component"
           ]
         },
-        "kind": "service",
+        "kind": "executor",
         "output_spec": "output.spec.json",
         "package_kind": "runtime_node",
         "payloads": "payloads",
@@ -1013,457 +962,24 @@
           "rendered_manifest_node",
           "behavior_simulation"
         ],
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-service-openshell-agent",
-          "factory": "create_agent",
-          "module": "mn_service_openshell_agent"
-        },
         "renders_to": "manifest.nodes[]",
         "schema_version": "mn.agent.package.v1",
-        "stereotypes": {},
+        "stereotypes": {
+          "component_worker": {
+            "description": "WASI command with read-only effects outside its private invocation directory.",
+            "with": {
+              "idempotent": true,
+              "safe_to_retry": true,
+              "side_effect": "read"
+            }
+          }
+        },
         "template_category": "data",
-        "template_id": "mn-agents.service.openshell",
+        "template_id": "mn-motifs.worker_wasmtime",
         "version": 1
       },
-      "source": "reference:mn-agents/service_openshell_agent/src/mn_service_openshell_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "",
-      "distribution": "mn-prototype-operation-router-agent",
-      "id": "mn-agents.prototype.operation_router",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.prototype.operation_router",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [],
-            "events": [],
-            "messages": []
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Dispatches a named operation to an injected strategy."
-        },
-        "handler_factory": {
-          "context": "opaque mapping or StepContext",
-          "selector": "operation",
-          "strategy_contract": "handler(context, **parameters)",
-          "unknown_operation": "error"
-        },
-        "package_kind": "handler_factory",
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-prototype-operation-router-agent",
-          "factory": "create_agent",
-          "module": "mn_prototype_operation_router_agent"
-        },
-        "schema_version": "mn.agent.package.v1",
-        "version": 1
-      },
-      "source": "reference:mn-agents/prototype_operation_router_agent/src/mn_prototype_operation_router_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "",
-      "distribution": "mn-prototype-stateful-step-agent",
-      "id": "mn-agents.prototype.stateful_step",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.prototype.stateful_step",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [
-              "workflow_state"
-            ],
-            "events": [],
-            "messages": [
-              "workflow_step_result"
-            ]
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Runs an injected handler with shared step lifecycle and workflow state, with an optional route-neutral idempotent message boundary."
-        },
-        "handler_factory": {
-          "context": "StatefulStepContext",
-          "lifecycle": "mn_sdk.blueprint_support.execute_step_handler",
-          "state_store": "WorkflowStateStore"
-        },
-        "package_kind": "handler_factory",
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-prototype-stateful-step-agent",
-          "factory": "create_agent",
-          "module": "mn_prototype_stateful_step_agent"
-        },
-        "schema_version": "mn.agent.package.v1",
-        "version": 1
-      },
-      "source": "reference:mn-agents/prototype_stateful_step_agent/src/mn_prototype_stateful_step_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "",
-      "distribution": "mn-prototype-entity-queue-agent",
-      "id": "mn-agents.prototype.entity_queue",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.prototype.entity_queue",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [],
-            "events": [],
-            "messages": []
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Processes an ordered entity queue with explicit skip and failure policies."
-        },
-        "handler_factory": {
-          "default_workers": 1,
-          "failure_policy": "fail_fast",
-          "ordering": "input_order",
-          "skip_strategy": "injected"
-        },
-        "package_kind": "handler_factory",
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-prototype-entity-queue-agent",
-          "factory": "create_agent",
-          "module": "mn_prototype_entity_queue_agent"
-        },
-        "schema_version": "mn.agent.package.v1",
-        "version": 1
-      },
-      "source": "reference:mn-agents/prototype_entity_queue_agent/src/mn_prototype_entity_queue_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "",
-      "distribution": "mn-prototype-bounded-tool-loop-agent",
-      "id": "mn-agents.prototype.bounded_tool_loop",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.prototype.bounded_tool_loop",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [],
-            "events": [],
-            "messages": []
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Runs a finite strategy-driven tool loop and records its trace."
-        },
-        "handler_factory": {
-          "limits": [
-            "max_iterations",
-            "max_tool_calls"
-          ],
-          "tool_policy": "injected",
-          "trace": "action_and_observation"
-        },
-        "package_kind": "handler_factory",
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-prototype-bounded-tool-loop-agent",
-          "factory": "create_agent",
-          "module": "mn_prototype_bounded_tool_loop_agent"
-        },
-        "schema_version": "mn.agent.package.v1",
-        "version": 1
-      },
-      "source": "reference:mn-agents/prototype_bounded_tool_loop_agent/src/mn_prototype_bounded_tool_loop_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "",
-      "distribution": "mn-prototype-actor-review-agent",
-      "id": "mn-agents.prototype.actor_review",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.prototype.actor_review",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": true,
-            "inherits_tools": true
-          },
-          "emits": {
-            "artifacts": [],
-            "events": [],
-            "messages": []
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Runs injected actor reviews with normalized findings and explicit failure policy."
-        },
-        "handler_factory": {
-          "failure_policy": [
-            "fail",
-            "warn"
-          ],
-          "persistence": "injected",
-          "runner": "injected"
-        },
-        "package_kind": "handler_factory",
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-prototype-actor-review-agent",
-          "factory": "create_agent",
-          "module": "mn_prototype_actor_review_agent"
-        },
-        "schema_version": "mn.agent.package.v1",
-        "version": 1
-      },
-      "source": "reference:mn-agents/prototype_actor_review_agent/src/mn_prototype_actor_review_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "",
-      "distribution": "mn-prototype-artifact-finalizer-agent",
-      "id": "mn-agents.prototype.artifact_finalizer",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.prototype.artifact_finalizer",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [
-              {
-                "artifact_id": "final_artifact"
-              }
-            ],
-            "events": [
-              "artifact_written"
-            ],
-            "messages": []
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Finalizes explicitly declared artifacts and emits write events."
-        },
-        "handler_factory": {
-          "destinations": [
-            "run",
-            "output",
-            "both"
-          ],
-          "event": "artifact_written",
-          "writes": [
-            "json",
-            "text",
-            "bytes"
-          ]
-        },
-        "package_kind": "handler_factory",
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-prototype-artifact-finalizer-agent",
-          "factory": "create_agent",
-          "module": "mn_prototype_artifact_finalizer_agent"
-        },
-        "schema_version": "mn.agent.package.v1",
-        "version": 1
-      },
-      "source": "reference:mn-agents/prototype_artifact_finalizer_agent/src/mn_prototype_artifact_finalizer_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "",
-      "distribution": "mn-prototype-supervised-service-agent",
-      "id": "mn-agents.prototype.supervised_service",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.prototype.supervised_service",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [],
-            "events": [],
-            "messages": []
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Supervises a bounded cycle or blocking service with orderly shutdown."
-        },
-        "handler_factory": {
-          "modes": [
-            "serve",
-            "cycle"
-          ],
-          "signals": [
-            "SIGTERM",
-            "SIGINT"
-          ],
-          "stop_file": true
-        },
-        "package_kind": "handler_factory",
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-prototype-supervised-service-agent",
-          "factory": "create_agent",
-          "module": "mn_prototype_supervised_service_agent"
-        },
-        "schema_version": "mn.agent.package.v1",
-        "version": 1
-      },
-      "source": "reference:mn-agents/prototype_supervised_service_agent/src/mn_prototype_supervised_service_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
-    },
-    {
-      "description": "",
-      "distribution": "mn-prototype-stream-processor-agent",
-      "id": "mn-agents.prototype.stream_processor",
-      "kind": "agent",
-      "metadata": {
-        "agent_id": "mn-agents.prototype.stream_processor",
-        "behavior": {
-          "delegation": {
-            "allow_recursive": false,
-            "enabled": false,
-            "inherits_tools": false
-          },
-          "emits": {
-            "artifacts": [],
-            "events": [],
-            "messages": []
-          },
-          "lifecycle_events": {
-            "failure": [
-              "agent_started",
-              "agent_failed"
-            ],
-            "success": [
-              "agent_started",
-              "agent_completed"
-            ]
-          },
-          "required_config": [],
-          "schema_version": "mn.agent.behavior.v1",
-          "summary": "Processes ordered stream items with retry and post-emission checkpoints."
-        },
-        "handler_factory": {
-          "checkpoint": "after_emit",
-          "failure_policy": [
-            "fail_fast",
-            "collect"
-          ],
-          "ordering": "source_order",
-          "retries": true
-        },
-        "package_kind": "handler_factory",
-        "python": {
-          "definition_loader": "load_agent_definition",
-          "distribution": "mn-prototype-stream-processor-agent",
-          "factory": "create_agent",
-          "module": "mn_prototype_stream_processor_agent"
-        },
-        "schema_version": "mn.agent.package.v1",
-        "version": 1
-      },
-      "source": "reference:mn-agents/prototype_stream_processor_agent/src/mn_prototype_stream_processor_agent/resources/agent.json",
-      "version": "1.4.1.dev6"
+      "source": "reference:mn-motifs/agents/worker_wasmtime/agent.json",
+      "version": "1"
     },
     {
       "description": "MirrorNeuron skill package for reusable LLM actor review prompt and finding helpers.",
@@ -1480,7 +996,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/actor_review_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded goal, prompt, tool, trace, and generated-code helpers for isolated autonomous research workers.",
@@ -1497,7 +1013,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/autonomous_research_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded offline Elixir/Erlang module and syntax dependency extraction.",
@@ -1529,7 +1045,7 @@
         }
       },
       "source": "reference:mn-skills/beam_analysis_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable client report outline, Markdown rendering, and quality review helpers.",
@@ -1546,7 +1062,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/client_report_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable code/script specification, safe filename, and Python skeleton helpers.",
@@ -1563,7 +1079,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/code_generation_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded grepai discovery, offline BM25/literal retrieval and reusable Tree-sitter navigation.",
@@ -1592,7 +1108,7 @@
         }
       },
       "source": "reference:mn-skills/code_search_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Compare scoped, pinned observations and inspect static test oracles.",
@@ -1616,7 +1132,7 @@
         }
       },
       "source": "reference:mn-skills/comparison_evidence_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Supervised native and Podman-worker access to a Mac desktop through agent-desktop.",
@@ -1625,7 +1141,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mirrorneuron-python-sdk>=1.4.1.dev46,<2"
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2"
         ],
         "documentation": "# Mac computer use\n\n`mirrorneuron-computer-use-skill` exposes a Python session for supervised local\nMac tasks. Vercel’s agent-desktop CLI supplies accessibility snapshots, window\nscreenshots, named actions, typing, shortcuts, scrolling and application\nactivation. The signed **mirrorneuron-pc-use.app** owns the session, permission UI,\nsecure-field checks and emergency stop. HTTPS links use the system URL handler.\n\n## Setup\n\nUse Python 3.12+ on a Mac running macOS 14 or later. Declare the Python skill\nwith `setup: on_install` and the npm dependency\n`{\"type\":\"npm\",\"source\":\"npmjs\",\"name\":\"agent-desktop\",\"version\":\"1.3.1\"}`.\nWorker preparation supplies the local `node_modules` root in `MN_NPM_MODULES`.\nThe skill uses the published Intel or Apple Silicon binary with install scripts\ndisabled. It checks the binary and companion digests before execution and\nrejects an older helper that lacks the agent-desktop backend.\n\nAdding the co-worker downloads the signed, notarized Mac app from GAR.\n`mn-computer-use setup` prepares it manually and `mn-computer-use doctor`\nverifies the bundle. `MN_COMPUTER_USE_APP` selects an alternate destination.\nThe release includes the native source digest and comes from the existing\nmn-deploy signing and notarization workflow. Customer setup needs no compiler.\n\nEnable Accessibility and Screen Recording for **mirrorneuron-pc-use** when prompted.\nCheck the agent-desktop entry too if macOS lists it separately. Start a task\nwith an unlocked local desktop. Stop control immediately from the CU menu.\n\n## Session behavior\n\n`ComputerSession` takes an exclusive per-user desktop lease. The permission\nowner accepts a bounded set of operations through authenticated local IPC.\nThe CLI state and outputs live in the private session directory. Each input\nconsumes its observation token. The skill maps current control IDs to snapshot\nrefs internally and never puts typed text on the command line. The caller must\nsuspend before human takeover and check the resulting screen after delivery.\n\nSee [the skill contract](SKILL.md) for supported actions and examples. See\n[Vercel’s agent-desktop](https://github.com/vercel-labs/agent-desktop) for the upstream CLI.\n\nRun `python -m pytest computer_use_skill/tests -q` for deterministic checks.\nA live desktop exercise requires a user-authorized task and OS grants.\n\nDocker solvers use `mn_computer_use_skill.docker_session.DockerComputerSession(job_id, run_id)`.\nA supervised companion on the same Mac attaches to the job’s running Podman\ncontainer through the local Podman socket and its in-container `/usr/bin/socat`.\nThe connection uses a run-specific Unix socket inside the container. The Mac\nprocess owns the desktop lease and opens the signed app when the solver connects.\nClosing the solver connection releases the lease. Both sides use the blueprint’s\npinned agent-desktop dependency. The signed app executes its macOS binary.\n",
         "entry_points": {
@@ -1648,7 +1164,7 @@
         }
       },
       "source": "reference:mn-skills/computer_use_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Complete local MarkItDown conversion with dedicated lazy LLM OCR and source provenance.",
@@ -1657,7 +1173,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mirrorneuron-python-sdk",
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2",
           "pypdf>=3.0.0",
           "markitdown[docx,pptx,xlsx,xls,pdf]>=0.1.8,<0.2"
         ],
@@ -1678,7 +1194,7 @@
         }
       },
       "source": "reference:mn-skills/docs_to_markdown_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded explicit SMTP delivery for MirrorNeuron blueprints.",
@@ -1687,7 +1203,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mn-python-sdk-common>=1.2,<2.0"
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2"
         ],
         "documentation": "# Email Delivery Skill\n\n`Package:` `mirrorneuron-email-delivery-skill`\n\nBounded SMTP delivery for MirrorNeuron blueprints. Use dedicated provider skills for Resend or Slack; the older fanout module and its exports are removed. The SMTP adapter performs one bounded, allowlisted TLS transaction and leaves approval, recipient policy, and durable idempotency to the calling blueprint.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Never put SMTP usernames, passwords, sender addresses, or live recipients in committed defaults or fixtures. Inject credentials through the worker's narrowly scoped secret environment.\n- SMTP sends are not retried. Callers must reserve the send durably before connecting and treat an interrupted transaction as indeterminate.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {
@@ -1706,7 +1222,7 @@
         }
       },
       "source": "reference:mn-skills/email_delivery_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "MirrorNeuron skill package for polling AgentMail inboxes and explicitly delivering reviewed email drafts.",
@@ -1715,7 +1231,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mn-python-sdk-common>=1.2,<2.0"
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2"
         ],
         "documentation": "# Email Receive Agentmail Skill\n\n`Package:` `mirrorneuron-email-receive-agentmail-skill`\n\nMirrorNeuron skill package for polling and replying to AgentMail inbox messages.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n\n## Reviewed drafts\n\n`AgentMailDraftClient` adds bounded inbox provisioning (`client_id`), message\npagination (`page_token`), message retrieval, and create/get/send draft methods.\n`create_draft` accepts one recipient, plain text, HTML, and optional `in_reply_to`;\nit never schedules sending. `send_draft` is an explicit side effect. The caller\nowns approval, suppression, durable claims, and reconciliation; this client never\nretries a send. Treat a transport failure as an uncertain outcome. Exceptions\ncontain status and Retry-After only, never request content or provider bodies.\nThe endpoint is fixed to the AgentMail HTTPS API. Keys must come from a credential\nstore or the process environment and are excluded from object representations.\n",
         "entry_points": {
@@ -1737,7 +1253,7 @@
         }
       },
       "source": "reference:mn-skills/email_receive_agentmail_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "MirrorNeuron skill package for sending email through Resend.",
@@ -1746,7 +1262,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mn-python-sdk-common>=1.2,<2.0"
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2"
         ],
         "documentation": "# Email Send Resend Skill\n\n`Package:` `mirrorneuron-email-send-resend-skill`\n\nMirrorNeuron skill package for sending email through Resend.\n\n## Quick Start\n\nInstall this skill from source:\n\n```bash\npython3.12 -m venv .venv\n.venv/bin/python -m pip install -e .\n```\n\nRun package tests when a `tests/` folder is present:\n\n```bash\n.venv/bin/python -m pytest -q\n```\n\n## Details\n\n- [Skill instructions](SKILL.md)\n- [Skill catalog](../../mn-docs/skill-catalog.md)\n- [Blueprints and Skills](../../mn-docs/blueprints-and-skills.md)\n- [Documentation Style](../../mn-docs/documentation-style.md)\n\n## Notes\n\n- Keep reusable helper behavior in this package.\n- Keep blueprint-specific prompts, scenarios, policy, and customer assumptions in the owning blueprint.\n- Review `pyproject.toml` before adding dependencies.\n",
         "entry_points": {
@@ -1768,7 +1284,7 @@
         }
       },
       "source": "reference:mn-skills/email_send_resend_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "MirrorNeuron skill package for reusable source, evidence, claim, and evidence graph scoring.",
@@ -1802,7 +1318,7 @@
         }
       },
       "source": "reference:mn-skills/evidence_engine_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable helpers for turning briefs and sections into first-draft slide outlines.",
@@ -1819,7 +1335,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/first_draft_slides_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded, read-only recursive folder discovery with portable relative paths.",
@@ -1841,7 +1357,7 @@
         }
       },
       "source": "reference:mn-skills/folder_files_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Generate batch or streaming fake data from JSON specs for MirrorNeuron blueprints.",
@@ -1860,7 +1376,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/generate_fake_data_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded RGX graph analysis, source-supported multigraph traversal and persistent file identity.",
@@ -1892,7 +1408,7 @@
         }
       },
       "source": "reference:mn-skills/graph_analysis_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable implementation plan, milestone, dependency, and risk register helpers.",
@@ -1909,7 +1425,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/implementation_plan_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable live-video sequence sampling, temporal image/video transport and preview mechanics.",
@@ -1938,7 +1454,7 @@
         }
       },
       "source": "reference:mn-skills/live_video_analysis_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded live observations and retrospective queries of local macOS unified logs.",
@@ -1965,7 +1481,7 @@
         }
       },
       "source": "reference:mn-skills/macos_logs_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable market research brief, source synthesis, and outline helpers.",
@@ -1982,7 +1498,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/market_research_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable deterministic email draft, rendering, and quality-check helpers.",
@@ -1999,7 +1515,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/marketing_email_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable meeting transcript parsing, action extraction, and summary formatting helpers.",
@@ -2016,7 +1532,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/meeting_summary_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded Nemotron OCR v2 document extraction with lazy SDK-managed CUDA preparation.",
@@ -2025,7 +1541,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mirrorneuron-python-sdk>=1.4.1.dev46,<2",
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2",
           "jsonschema>=4.23,<5"
         ],
         "documentation": "# NVIDIA OCR\n\n`mirrorneuron-nvidia-ocr-skill` (`mn_nvidia_ocr_skill`) extracts complete text,\nconfidence scores and normalized bounding boxes using\n[NVIDIA Nemotron OCR v2](https://huggingface.co/nvidia/nemotron-ocr-v2), pinned to\n`0e83e83f17943524b90afa6c0fd82ac2bc1a40ca`, multilingual variant.\n\n```python\nfrom mn_nvidia_ocr_skill import NvidiaOcrClient\n\nresult = NvidiaOcrClient().ocr_path(\"/authorized/input/scan.pdf\")\nfor page in result[\"pages\"]:\n    print(page[\"page_number\"], page[\"text\"])\n```\n\nInstall the package with pip. Ordinary installation requires neither CUDA nor\nmodel weights. Linux amd64, Python 3.12, NVIDIA CUDA and a prepared model image\nare required by the model service. The default recipe declares 48 GiB of GPU\nmemory. The supplied Dockerfile uses NVIDIA's PyTorch CUDA development image,\ninstalls pinned upstream code with `--no-build-isolation`, and downloads no\ncheckpoint weights while building. During first SDK-managed startup, it compiles\nthe C++/CUDA extension natively for the selected GPU and caches that binary.\nSee [runtime setup](references/runtime.md) for building and declaring that image.\n\nThe SDK owns lazy model preparation, routing, node selection, caching and lifecycle.\nClient construction and catalog listing have no installation side effects. The\nfirst valid request prepares the model through the SDK; subsequent requests reuse\nits binding and cache. Model weights are cached in the runtime-owned volume.\nNeither package code nor blueprint hooks invoke Docker or install Python packages.\n\nSupported inputs: PNG, JPEG, single-frame TIFF, BMP, WebP and PDF. Limits: 32 MiB\nper file, 50 PDF pages, 25 million pixels per image/page, 10,000 total regions,\n4 MiB extracted text and 8 MiB JSON output. Merge granularity is `paragraph`,\n`sentence` or `word`. PDF pages render sequentially at 144 DPI with bounded\ndimensions. Password-protected/corrupt PDFs and multi-frame images are rejected.\nThe output schema and immutable model provenance are exposed as `RESULT_SCHEMA`,\n`SOURCE_MODEL` and `MODEL_REVISION`.\n\nResults preserve model reading order and report empty pages. Confidence is the\nmodel's score, not a calibrated correctness probability. OCR can omit or misread\ntext, tables, handwriting and unusual layouts; review critical fields against the\nsource. This skill transcribes text rather than reconstructing table semantics.\n\nRun deterministic checks from the `mn-skills` root:\n\n```bash\npython -m pytest nvidia_ocr_skill/tests -q\npython3 scripts/sync_agent_skills.py --check\n```\n\nGPU inference is separately qualified by the opt-in `e2e` test. Default tests\ninject the model and downloader; they do not establish CUDA build or OCR quality.\nUpstream model weights use NVIDIA's license; upstream code and third-party\ncomponents retain their own notices in the built image.\n\n## Microservice dependency\n\nUse `type: \"microservice\"` and `source: \"docker\"` for `nvidia_ocr_skill`. Copy its WIT adapter version and SHA-256 from the built `dist/wit/components.json`. Set `service` to the `ocr` key in `execution.runtime.models`, where `model_spec.docker.image` pins the serving image by digest. The adapter and the image have independent digests.\n\nA Wasmtime worker selects `nvidia_ocr_skill` in `wit_skills` and grants `skill.nvidia-ocr.extract`. A native or container worker that imports the lightweight Python client sets `client_version` to its pip version constraint. Both routes use the same admitted model, image and GPU allocation.\n",
@@ -2048,7 +1564,7 @@
         }
       },
       "source": "reference:mn-skills/nvidia_ocr_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded audio preparation and lazy Nemotron 3.5 NVFP4 transcription on NVIDIA Blackwell.",
@@ -2057,7 +1573,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mirrorneuron-python-sdk>=1.4.1.dev46,<2"
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2"
         ],
         "documentation": "# NVIDIA Transcribe\n\n`mirrorneuron-nvidia-transcribe-skill` (`mn_nvidia_transcribe_skill`) prepares\nlocal audio and uses the exact\n[NVIDIA Nemotron 3.5 Transcribe 30B A4B NVFP4 model](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-NVFP4).\n\n```python\nfrom mn_nvidia_transcribe_skill import NvidiaTranscribeClient, prepare_audio\n\nclient = NvidiaTranscribeClient()  # no download or GPU access\nwith prepare_audio(\"/authorized/recording.wav\") as document:\n    for chunk in document.chunks():\n        print(chunk.start_seconds, chunk.end_seconds, client.transcribe_chunk(chunk))\n```\n\nInstall with pip. The lightweight client and native WAV preparation require\nPython 3.12+, the SDK and the standard library. Other audio formats require\nFFmpeg on PATH. There is no package-install or model-download side effect during\nimport, folder discovery, audio preparation or client construction. The first\ntranscription calls the SDK-managed model service; cached weights are reused.\n\nThe NVFP4 runtime requires NVIDIA Blackwell and CUDA 13. NVIDIA documents a\n96 GB RTX PRO 6000 deployment; this skill uses that conservative memory floor.\nIt does not substitute BF16, FP8, CPU inference or a different model. The\nseparate model container uses Python 3.13 and the upstream locked vLLM 0.32.0 /\nNeMo Speech environment; MirrorNeuron workers retain Python 3.12. See\n[runtime setup and image publication](references/runtime.md). The default recipe\npulls the published `docker.io/homerquan/nvidia-transcribe:0.1.0` image on first use.\n\n`scan_audio_folder` recursively discovers WAV, FLAC, MP3, OGG and M4A files, with\n100-file, 10,000-entry, ten-directory-level and 2 GiB total bounds. Input files\nmust be regular files with no symlink path components. `prepare_audio` accepts\nup to 256 MiB and two hours, converts to 16 kHz mono PCM, and yields ordered\n300-second WAV chunks. It never silently cuts a recording to the limit. The\ndecoder deadline is 180 seconds; requests are at most 3,600 seconds and have no\nautomatic inference retries. Each chunk is below the SDK's binary request limit.\n\nThe request uses an `audio_url` data URI as documented by NVIDIA, thinking off,\ntemperature zero, no system message and verbatim transcription instructions.\nResponses ending for token limits or refusal fail explicitly. Empty transcripts\nremain empty for the caller to flag; they are not replaced with invented speech.\nChunk boundary words, overlapping speakers, noise and rare vocabulary can reduce\naccuracy. Transcription does not identify people or create word alignments.\n\nModel revision: `66c6adc4020179567074d0399cda2a4eeb2bb347`.\nNeMo Speech revision: `9b3fc483286e428e93d4426fb08599e89b8d46e3`.\nThe model uses OpenMDW-1.1; dependencies retain their separate licenses.\n\n```bash\npython -m pytest nvidia_transcribe_skill/tests -q -m 'not e2e'\npython3 scripts/sync_agent_skills.py --check\n```\n\nDefault tests use synthetic WAV and injected completions, with no GPU or network.\nThe opt-in `e2e` test needs a configured runtime and a published serving image.\n\n## Microservice dependency\n\nUse `type: \"microservice\"` and `source: \"docker\"` for `nvidia_transcribe_skill`. Copy its WIT adapter version and SHA-256 from the built `dist/wit/components.json`. Set `service` to the `transcribe` key in `execution.runtime.models`, where `model_spec.docker.image` pins the serving image by digest. The adapter and the image have independent digests.\n\nA Wasmtime worker selects `nvidia_transcribe_skill` in `wit_skills` and grants `skill.nvidia-transcribe.transcribe`. A native or container worker that imports the lightweight Python client sets `client_version` to its pip version constraint. Both routes use the same admitted model, image and GPU allocation.\n",
         "entry_points": {
@@ -2079,7 +1595,7 @@
         }
       },
       "source": "reference:mn-skills/nvidia_transcribe_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded OpenCode CLI adapter with endpoint-free runtime simulation and optional Linux write and TCP scopes for OpenShell workers.",
@@ -2105,7 +1621,7 @@
         }
       },
       "source": "reference:mn-skills/opencode_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable process map node, edge, gap, and Mermaid flowchart helpers.",
@@ -2122,7 +1638,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/process_map_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable public-safe research planning, browser execution, and source normalization.",
@@ -2151,7 +1667,7 @@
         }
       },
       "source": "reference:mn-skills/public_research_orchestrator_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "MirrorNeuron skill package for reusable deterministic scoring method contracts.",
@@ -2168,7 +1684,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/scoring_framework_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable CSV/table profiling, numeric summary, and data quality helpers.",
@@ -2185,7 +1701,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/spreadsheet_analysis_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Offline source dependencies, Python package import candidates, function calls and Git evolution for 13 languages.",
@@ -2214,7 +1730,7 @@
         }
       },
       "source": "reference:mn-skills/static_code_analysis_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Local cross-run evidence history, occurrence reconciliation and temporal graph witnesses.",
@@ -2247,7 +1763,7 @@
         }
       },
       "source": "reference:mn-skills/temporal_graph_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "MirrorNeuron skill package for deterministic text splitting, classification, and chunk aggregation.",
@@ -2264,7 +1780,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/text_analysis_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Reusable vendor comparison matrix, weighted scoring, and recommendation helpers.",
@@ -2281,7 +1797,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/vendor_comparison_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Bounded software checks, identity-bound observations and deterministic evidence accounting.",
@@ -2309,7 +1825,7 @@
         }
       },
       "source": "reference:mn-skills/verification_checks_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Policy-governed Kitesurf browsing and bounded page extraction.",
@@ -2318,7 +1834,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mn-python-sdk-common>=1.3.58.dev0,<2.0",
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2",
           "trafilatura>=1.10.0",
           "lxml-html-clean>=0.4.0,<1",
           "curl_cffi>=0.16.3,<0.17",
@@ -2350,7 +1866,7 @@
         }
       },
       "source": "reference:mn-skills/web_browser_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "Offline Geist report templates with section navigation and shadcn/ui components (mn-web-report-skill).",
@@ -2359,7 +1875,7 @@
       "kind": "skill",
       "metadata": {
         "dependencies": [
-          "mn-python-sdk-common>=1.3.61.dev25,<2"
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2"
         ],
         "documentation": "# mn-web-report-skill\n\nReusable, offline report presentation. Install the independently packaged\n`mirrorneuron-web-report-skill` and import `mn_web_report_skill`.\n\nThe template uses Vercel's bundled Geist foundations and local Geist Sans and Mono.\nReports use 16px section headings, 13px body text and 12px metadata at the default\nbrowser font size. Small windows group secondary tabs under **More views**. At 960px and wider, the\nsidebar shows every view. Wide reports keep the selected record in view beside the evidence\npanel. Keyboard navigation follows the tab direction and touch controls have larger targets.\nThe header, Actions menu and evidence Sheet use shadcn/ui, Radix UI and Lucide. Domain-specific\ncharts, evidence policy, authorizations and report data stay in the caller.\n\n```python\nfrom mn_web_report_skill import render_document\n\npage = render_document(\n    title=\"Review\", identity=\"Captured source\",\n    content_html='<main id=\"content\"><h2>Overview</h2><p>Ready for review.</p></main>',\n    script='window.report = MNWebReport.createReport({tabs:[[\"overview\",\"Overview\",\"content\"]]});',\n    data={\"status\": \"ready\"},\n)\n```\n\n`content_html`, `script` and `style` are trusted application sources, never model\nor document content. `data` is JSON encoded and cannot terminate its script tag.\nThe renderer bounds the completed document (32 MiB by default), hashes executable\nscripts/styles for CSP, and embeds assets for offline copies. It does not write\nfiles unless `write_assets(destination)` is explicitly called. That operation\ncopies only packaged assets and refuses symlinks in its destination path.\n\nFor external-asset reports use `asset_bytes`, `asset_names` and `write_assets`.\nThe packaged files contain no domain data or domain-specific UI components.\nNode is needed only to rebuild the components, not to render or read reports.\n\nFor standard reports, `render_report_html(document)` and\n`render_report_markdown(document)` accept the common `ReportDocument` contract\n(`mn.report_document.v1`). Paragraphs, qualified metrics, tables, findings with\nsource references, warnings and relative attachments are rendered from escaped\ndata. Unknown primitives, unsafe attachment paths, malformed tables and oversized\ndocuments fail before rendering. Section tabs reveal the selected section.\nPrinted copies and browsers with scripts disabled show every section. These\nhelpers do not write or publish files.\nThe lower-level `render_document` API remains available for trusted custom views.\n\nAuthoring: Node 22+, `cd frontend && npm ci && npm run build && npm test`.\nPython: `python -m pytest web_report_skill/tests -q`. After editing this manual\nor SKILL.md run `python3 scripts/sync_agent_skills.py` at the repository root.\nSee [the integration contract](references/integration.md) for browser APIs.\n\n## WIT component\n\nWasm workers select `web_report_skill` in `wit_skills` and pin the component by\nversion and SHA-256 in `dependencies.json`. Grant `skill.web-report.render` to\nthe steps that render reports. Install the Web Report wheel with the\n`render` entry point on the executor.\n\nThe component exports `mirror-neuron:skills/web-report@1.0.0`.\n`render(document)` takes a serialized `ReportDocument` and returns both\n`html` and `markdown`. The Rust bridge calls the same Python renderers and\nvalidation as the pip API. Requests and results use the native SDK's JSON\ntransport limits.\n\nBuild the component with the repository's pinned WIT tools.\n\n```sh\npython3.12 scripts/build_wit_skills.py --output dist/wit --store-components\n```\n\nUse the Web Report pin from `dist/wit/components.json`.\n",
         "entry_points": {
@@ -2378,7 +1894,7 @@
         }
       },
       "source": "reference:mn-skills/web_report_skill",
-      "version": "1.4.1.dev36"
+      "version": "1.4.1.dev37"
     },
     {
       "description": "MirrorNeuron Python SDK",

@@ -49,8 +49,16 @@ def check_dependencies(
     bundle_root: Path | None = None,
 ) -> None:
     seen = set()
-    declared = set()
-    for field, kind in (("packages", "package"), ("skills", "skill"), ("agents", "agent")):
+    if dependencies.get("agents"):
+        report.add(
+            "error",
+            "agent.declared",
+            "dependencies",
+            "Agent templates are not packages; reference them from execution.json by their mn-motifs uses reference",
+            path,
+            "/agents",
+        )
+    for field, kind in (("packages", "package"), ("skills", "skill")):
         for index, record in enumerate(dependencies.get(field, [])):
             if (
                 record.get("type") == "wit"
@@ -129,7 +137,6 @@ def check_dependencies(
                 name, version = record["name"], record["version"]
             location = f"/{field}/{index}"
             normalized = canonicalize_name(name)
-            declared.add(normalized)
             if normalized in seen:
                 report.add(
                     "error",
@@ -201,7 +208,7 @@ def check_dependencies(
         if not isinstance(value, dict) or not isinstance(value.get("uses"), str):
             continue
         identifier, _, api_version = value["uses"].partition("@")
-        if not identifier.startswith("mn-agents."):
+        if not identifier.startswith("mn-motifs."):
             continue
         entry = catalog.find("agent", identifier)
         if entry is None:
@@ -213,23 +220,13 @@ def check_dependencies(
                 execution_path,
                 pointer((*location, "uses")),
             )
-        else:
-            if api_version and str(entry.metadata.get("version")) != api_version:
-                report.add(
-                    "error",
-                    "agent.api_version",
-                    "dependencies",
-                    "Agent API version does not match the catalog",
-                    execution_path,
-                    pointer((*location, "uses")),
-                )
-            if canonicalize_name(entry.distribution) not in declared:
-                report.add(
-                    "error",
-                    "agent.undeclared",
-                    "dependencies",
-                    f"Agent distribution must be declared: {entry.distribution}",
-                    path,
-                    "/agents",
-                )
+        elif api_version and str(entry.metadata.get("version")) != api_version:
+            report.add(
+                "error",
+                "agent.api_version",
+                "dependencies",
+                "Agent API version does not match the catalog",
+                execution_path,
+                pointer((*location, "uses")),
+            )
     report.metrics["declared_dependencies"] = len(seen)

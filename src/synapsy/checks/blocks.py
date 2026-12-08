@@ -260,9 +260,7 @@ def check_blocks(
     path: str,
 ) -> None:
     declared = {
-        item["name"]
-        for field in ("packages", "skills", "agents")
-        for item in dependencies.get(field, [])
+        item["name"] for field in ("packages", "skills") for item in dependencies.get(field, [])
     }
     step_ids = {step["id"]: step for step in workflow.get("steps", [])}
     graph = execution.get("agents", {})
@@ -439,10 +437,6 @@ def check_blocks(
                 (
                     "mirrorneuron-docs-to-markdown-skill",
                     family == "evidence_intake" and "read_source" not in adapters,
-                ),
-                (
-                    "mn-prototype-supervised-service-agent",
-                    family == "monitored_service" and "supervise" not in adapters,
                 ),
                 (
                     "mirrorneuron-web-report-skill",

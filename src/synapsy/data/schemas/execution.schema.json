@@ -492,7 +492,7 @@
       }
     },
     "worker_defaults": {
-      "uses": "mn-agents.worker.python_docker@1",
+      "uses": "mn-motifs.worker_python_docker@1",
       "agent_type": "executor",
       "type": "generic",
       "with": {

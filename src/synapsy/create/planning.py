@@ -134,7 +134,7 @@ def offline_plan(
             "type": "batch",
             "defaults": {
                 "worker": {
-                    "uses": "mn-agents.worker.python_docker@1",
+                    "uses": "mn-motifs.worker_python_docker@1",
                     "with": {"runner": "docker_worker", "image": "python:3.12-slim"},
                 }
             },
@@ -157,7 +157,6 @@ def offline_plan(
                 dependency(catalog, "package", "mirrorneuron-python-sdk"),
                 dependency(catalog, "package", "mn-blueprint-blocks"),
             ],
-            "agents": [dependency(catalog, "agent", "mn-agents.worker.python_docker")],
         },
         extensions={
             "mn.blocks": ExtensionPlan(

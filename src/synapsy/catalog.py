@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import subprocess
@@ -93,7 +94,7 @@ class Catalog:
 
 def discover_workspace(start: Path | None = None) -> Path | None:
     for path in ((start or Path.cwd()).resolve(), *(start or Path.cwd()).resolve().parents):
-        if (path / "mn-python-sdk").is_dir() or (path / "mn-agents").is_dir():
+        if (path / "mn-python-sdk").is_dir() or (path / "mn-motifs").is_dir():
             return path
     return None
 
@@ -124,48 +125,35 @@ def _project(path: Path) -> tuple[dict[str, Any], str]:
 
 
 def discover_agents(root: Path) -> list[Entry]:
+    """Read the runtime-node agent templates listed in an mn-motifs catalog index."""
     index = root / "index.json"
-    if index.exists():
-        data = read_json(index)
-        if not isinstance(data.get("agents"), list):
-            raise SynapsyError(f"Expected agents array in {index}")
-        paths = [
-            package_path(root, item["resource_path"])
-            for item in data["agents"]
-            if isinstance(item, dict) and isinstance(item.get("resource_path"), str)
-        ]
-        if len(paths) != len(data["agents"]):
-            raise SynapsyError(f"Every agent index entry requires resource_path: {index}")
-    else:
-        paths = sorted(root.glob("*/src/*/resources/agent.json"))
+    data = read_json(index)
+    if data.get("schema_version") != "mn-motifs.index.v1" or not isinstance(
+        data.get("motifs"), list
+    ):
+        raise SynapsyError(f"Expected an mn-motifs.index.v1 motifs array in {index}")
     result = []
-    for path in paths:
-        data = read_json(path)
-        identifier = data.get("agent_id") or data.get("template_id")
-        if not isinstance(identifier, str):
-            raise SynapsyError(f"Missing agent identity: {path}")
-        package = next(
-            (
-                parent
-                for parent in path.parents
-                if (parent / "pyproject.toml").is_file() and parent.is_relative_to(root)
-            ),
-            None,
-        )
-        project, version = _project(package) if package else ({}, "")
-        python_metadata = data.get("python", {})
-        if not isinstance(python_metadata, dict):
-            raise SynapsyError(f"Agent python metadata must be an object: {path}")
-        distribution = python_metadata.get("distribution") or project.get("name", "")
+    for item in data["motifs"]:
+        if not isinstance(item, dict) or item.get("kind") != "agent":
+            continue
+        reference, path, digest = item.get("uses"), item.get("path"), item.get("sha256")
+        if not all(isinstance(value, str) for value in (reference, path, digest)):
+            raise SynapsyError(f"Every agent motif requires uses, path and sha256: {index}")
+        resource = package_path(root, path)
+        if hashlib.sha256(resource.read_bytes()).hexdigest() != digest:
+            raise SynapsyError(f"Agent template digest does not match the index: {resource}")
+        definition = read_json(resource)
+        identifier, _, version = reference.rpartition("@")
+        if definition.get("agent_id") != identifier or str(definition.get("version")) != version:
+            raise SynapsyError(f"Agent template identity does not match {reference}: {resource}")
         result.append(
             Entry(
                 "agent",
                 identifier,
-                data.get("description", ""),
-                str(path),
+                definition.get("description", ""),
+                str(resource),
                 version,
-                distribution,
-                data,
+                metadata=definition,
             )
         )
     return result
@@ -350,7 +338,7 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
     entries = []
     notes = []
     for key, kind, folder, discover in (
-        ("agents", "agent", "mn-agents", discover_agents),
+        ("agents", "agent", "mn-motifs", discover_agents),
         ("skills", "skill", "mn-skills", lambda path: discover_projects(path, "skill")),
         ("blueprints", "blueprint", "mn-blueprints", discover_blueprints),
     ):

@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -29,21 +30,43 @@ def test_fresh_skill_discovery_without_a_hardcoded_list(tmp_path):
     assert first.fingerprint != second.fingerprint
 
 
-def test_modern_agent_index_and_resource_metadata(tmp_path):
-    root = tmp_path / "agents"
+def motif_catalog(root: Path, definition: dict, *, digest: str | None = None) -> None:
+    write(root / "agents/future/agent.json", definition)
+    content = (root / "agents/future/agent.json").read_bytes()
     write(
         root / "index.json",
-        {"agents": [{"resource_path": "future/src/future/resources/agent.json"}]},
+        {
+            "schema_version": "mn-motifs.index.v1",
+            "motifs": [
+                {
+                    "uses": "mn-motifs.future@2",
+                    "kind": "agent",
+                    "path": "agents/future/agent.json",
+                    "sha256": digest or hashlib.sha256(content).hexdigest(),
+                },
+                {"uses": "mn-motifs.branch@1", "kind": "handler", "path": "x", "sha256": "0"},
+            ],
+        },
     )
-    write(
-        root / "future/src/future/resources/agent.json",
-        {"agent_id": "mn-agents.future", "version": 2, "python": {"distribution": "future-agent"}},
-    )
-    (root / "future/pyproject.toml").write_text('[project]\nname="future-agent"\nversion="2.1.0"\n')
-    entries = discover_agents(root)
-    assert len(entries) == 1
-    assert entries[0].version == "2.1.0"
-    assert entries[0].metadata["version"] == 2
+
+
+def test_agents_are_discovered_from_the_mn_motifs_index(tmp_path):
+    root = tmp_path / "mn-motifs"
+    motif_catalog(root, {"agent_id": "mn-motifs.future", "version": 2, "description": "Novel"})
+    [entry] = discover_agents(root)
+    assert (entry.id, entry.version, entry.distribution) == ("mn-motifs.future", "2", "")
+    assert entry.metadata["version"] == 2
+    assert load_catalog(tmp_path).find("agent", "mn-motifs.future") == entry
+
+
+def test_agent_template_must_match_its_index_pin(tmp_path):
+    root = tmp_path / "mn-motifs"
+    motif_catalog(root, {"agent_id": "mn-motifs.future", "version": 2}, digest="0" * 64)
+    with pytest.raises(SynapsyError, match="digest"):
+        discover_agents(root)
+    motif_catalog(root, {"agent_id": "mn-motifs.other", "version": 2})
+    with pytest.raises(SynapsyError, match="identity"):
+        discover_agents(root)
 
 
 def test_wit_component_is_part_of_its_owning_skill(tmp_path):

@@ -2,6 +2,8 @@
 
 Run with an environment containing Synapsy's dependencies:
   python scripts/sync_contracts.py --workspace /path/to/mirror-neuron-set
+Pass --keep-sdk to refresh only the mn-motifs agent and mn-skills entries and keep
+the bundled SDK schemas, authoring contract, package and block entries.
 Review the resulting data/provenance.json and contract changes before release.
 """
 
@@ -18,32 +20,43 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from synapsy.catalog import discover_agents, discover_blocks, discover_projects  # noqa: E402
-from synapsy.io import json_text  # noqa: E402
+from synapsy.io import json_text, read_json  # noqa: E402
 from synapsy.schemas import authoring_contract, sdk_contracts_root  # noqa: E402
+
+
+def git_revision(path: Path) -> str:
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument("--keep-sdk", action="store_true")
     args = parser.parse_args()
     workspace = args.workspace.resolve()
     sdk = workspace / "mn-python-sdk"
     target = ROOT / "src/synapsy/data"
     target.mkdir(parents=True, exist_ok=True)
-    source = sdk_contracts_root(sdk) / "blueprints/schemas"
-    shutil.copytree(source, target / "schemas", dirs_exist_ok=True)
-    (target / "authoring.json").write_text(json_text(authoring_contract(sdk)))
-    entries = (
-        discover_agents(workspace / "mn-agents")
-        + discover_projects(workspace / "mn-skills", "skill")
-        + discover_projects(sdk, "package")
-        + discover_blocks(sdk)
+    entries = discover_agents(workspace / "mn-motifs") + discover_projects(
+        workspace / "mn-skills", "skill"
     )
+    if args.keep_sdk:
+        bundled = read_json(target / "catalog.json")["entries"]
+        sdk_records = [item for item in bundled if item["kind"] in {"package", "block"}]
+        sdk_revision = read_json(target / "provenance.json")["sources"]["mn-python-sdk"]
+    else:
+        source = sdk_contracts_root(sdk) / "blueprints/schemas"
+        shutil.copytree(source, target / "schemas", dirs_exist_ok=True)
+        (target / "authoring.json").write_text(json_text(authoring_contract(sdk)))
+        entries += discover_projects(sdk, "package") + discover_blocks(sdk)
+        sdk_records = []
+        sdk_revision = git_revision(sdk)
     serialized = []
     for entry in entries:
         record = entry.to_dict()
         record["source"] = "reference:" + str(Path(entry.source).relative_to(workspace))
         serialized.append(record)
+    serialized += sdk_records
     (target / "catalog.json").write_text(json_text({"entries": serialized}))
     files = {
         str(path.relative_to(target)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -51,10 +64,10 @@ def main():
         if path.name != "provenance.json"
     }
     revisions = {
-        name: subprocess.check_output(
-            ["git", "-C", str(workspace / name), "rev-parse", "HEAD"], text=True
-        ).strip()
-        for name in ("mn-python-sdk", "mn-agents", "mn-skills")
+        "mn-motifs": "sha256:"
+        + hashlib.sha256((workspace / "mn-motifs/index.json").read_bytes()).hexdigest(),
+        "mn-python-sdk": sdk_revision,
+        "mn-skills": git_revision(workspace / "mn-skills"),
     }
     (target / "provenance.json").write_text(
         json_text(
