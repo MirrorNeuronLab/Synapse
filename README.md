@@ -118,7 +118,8 @@ synapsy verify ./incident_review --workspace .. \
 ```
 
 Compilation is opt-in because StepSpec modules can execute code. Use trusted code
-and the intended SDK/components. The deadline defaults to 60 seconds (`--timeout`).
+and the intended SDK/components. The SDK compiles through its native `mn-sdk`
+binary: install it beside the selected Python or set `MN_SDK_BIN` to its path. The deadline defaults to 60 seconds (`--timeout`).
 Synapsy does not submit jobs, install dependencies or prepare services. The same
 compile gate is available on `create --compile --python ...` before publication.
 
@@ -154,11 +155,16 @@ Discovery runs each command and reads:
   Agent templates are not packages, so `dependencies.json` does not list them.
 - `mn-skills/*/pyproject.toml`, distribution versions and bounded README excerpts.
 - Skills with a `wasm/Cargo.toml` also list their WIT dependency name, component version and target on the same catalog entry.
-- `mn-python-sdk` schemas, public authoring contracts, component metadata and the
-  public data-only `mn_blueprint_blocks.catalog()` API in an isolated subprocess.
+- The unified `mn-sdk/python` project: schemas, public authoring contracts, and the
+  data-only `mn_sdk.blocks.catalog()` and component catalogs, read in an isolated
+  subprocess. Package entries are the logical distributions the SDK accepts in
+  `dependencies.packages` (`mirrorneuron-python-sdk`, `mn-blueprint-blocks`,
+  `mn-python-sdk-*`); the single `mn-sdk` wheel provides all of them.
+- WIT-only skills (a `SKILL.md` and `wasm/` without `pyproject.toml`) are not yet
+  discovered.
 - `mn-blueprints/index.json`, when available, or configured reference directories.
 
-This workspace's runtime consists of `MirrorNeuron`, `mn-python-sdk`, `mn-cli` and
+This workspace's runtime consists of `MirrorNeuron`, `mn-sdk`, `mn-cli` and
 `mn-api`. Synapsy uses SDK-owned authoring contracts; no `mn-runtime` directory is
 assumed. These repositories remain read-only.
 
@@ -166,7 +172,7 @@ For separate locations, write a catalog config:
 
 ```json
 {
-  "sdk": "/path/to/mn-python-sdk",
+  "sdk": "/path/to/mn-sdk",
   "agents": ["/path/to/mn-motifs"],
   "skills": ["/path/to/mn-skills"],
   "blueprints": ["/path/to/mn-blueprints", "./private-reference"],

@@ -14,12 +14,14 @@ Catalog discovery combines:
 - agent templates (`kind: "agent"` entries) from `../mn-motifs/index.json`
 - reusable skill packages from `../mn-skills`
 - reference workflow patterns from `../mn-blueprints`
-- blocks, schemas, and authoring contracts from `../mn-python-sdk`
+- blocks, components, schemas, and authoring contracts from `../mn-sdk/python`
 
 Versioned references in `src/synapsy/data/` support standalone use. Refresh them
 explicitly with `scripts/sync_contracts.py`, preserving provenance and tests.
-`--keep-sdk` refreshes only the mn-motifs and mn-skills entries; the SDK half still
-expects the former `mn-python-sdk` checkout layout.
+`--keep-sdk` refreshes only the mn-motifs and mn-skills entries and keeps the
+bundled SDK data. Generated `dependencies.packages` still use the SDK's logical
+distribution names (`mirrorneuron-python-sdk`, `mn-blueprint-blocks`); these are
+what `mn-sdk` validates, not the retired `mn-python-sdk` checkout.
 
 ## Issue Fixing Policy
 
@@ -52,10 +54,10 @@ Respect the existing MirrorNeuron separation of responsibilities:
 - `mn-motifs` owns reusable agent templates and motifs.
 - `mn-skills` owns reusable Python helper packages.
 - `mn-blueprints` owns deployable workflow blueprints.
-- `mn-python-sdk` owns runtime authoring contracts and reusable blocks.
+- `mn-sdk` owns runtime authoring contracts and reusable blocks.
 - `Synapse` owns planning, recommendation, validation, and blueprint generation.
 
-Keep edits in this repository. `MirrorNeuron`, `mn-python-sdk`, `mn-cli`,
+Keep edits in this repository. `MirrorNeuron`, `mn-sdk`, `mn-cli`,
 `mn-api`, and the agent, skill, and blueprint repositories are read-only references.
 
 Do not move domain logic into shared agents or skills just because Synapse needs it. Domain prompts, policy choices, scenario data, customer assumptions, and final artifact semantics belong in the generated blueprint.

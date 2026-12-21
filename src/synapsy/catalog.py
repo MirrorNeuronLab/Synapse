@@ -20,6 +20,10 @@ from packaging.utils import canonicalize_name
 
 from .io import SynapsyError, fingerprint, package_path, parse_json, read_json, read_text
 
+SDK_PROJECT = "mn-sdk"
+# The SDK's own name for its full authoring distribution; components map onto it.
+SDK_PACKAGE = "mirrorneuron-python-sdk"
+
 
 @dataclass(frozen=True)
 class Entry:
@@ -94,9 +98,22 @@ class Catalog:
 
 def discover_workspace(start: Path | None = None) -> Path | None:
     for path in ((start or Path.cwd()).resolve(), *(start or Path.cwd()).resolve().parents):
-        if (path / "mn-python-sdk").is_dir() or (path / "mn-motifs").is_dir():
+        if (path / "mn-sdk").is_dir() or (path / "mn-motifs").is_dir():
             return path
     return None
+
+
+def sdk_project(path: Path) -> Path:
+    """Resolve an ``mn-sdk`` checkout (or its ``python`` folder) to the Python project."""
+    for candidate in (path, path / "python"):
+        manifest = candidate / "pyproject.toml"
+        if manifest.is_file():
+            project, _ = _project(candidate)
+            if project.get("name") == SDK_PROJECT:
+                return candidate
+    raise SynapsyError(
+        f"SDK must be an {SDK_PROJECT} checkout or its python/ project folder: {path}"
+    )
 
 
 @lru_cache(maxsize=64)
@@ -162,8 +179,6 @@ def discover_agents(root: Path) -> list[Entry]:
 def discover_projects(root: Path, kind: str) -> list[Entry]:
     paths = [root] if (root / "pyproject.toml").exists() else []
     paths.extend(path.parent for path in sorted(root.glob("*/pyproject.toml")))
-    if kind == "package":
-        paths.extend(path.parent for path in sorted(root.glob("packages/*/pyproject.toml")))
     result = []
     for path in paths:
         project, version = _project(path)
@@ -249,16 +264,34 @@ def discover_blueprints(root: Path) -> list[Entry]:
     return result
 
 
-def discover_blocks(sdk_root: Path) -> list[Entry]:
-    """Invoke the trusted SDK's public data-only catalog in an isolated process."""
-    source = sdk_root / "packages/blueprint-blocks/src"
-    common = sdk_root / "packages/common/src"
-    if not (source / "mn_blueprint_blocks/catalog.py").is_file():
-        raise SynapsyError("Configured SDK has no public blueprint-blocks catalog")
-    script = "import sys,json; sys.path[:0]=sys.argv[1:]; from mn_blueprint_blocks import catalog; print(json.dumps(catalog()))"
+_SDK_SCRIPT = """import json, sys
+sys.path[:0] = sys.argv[1:]
+from mn_sdk.blocks.catalog import catalog
+from mn_sdk.contracts.components.catalog import CATALOG, SDK_COMPONENT_VERSION
+print(json.dumps({
+    "blocks": catalog(),
+    "version": SDK_COMPONENT_VERSION,
+    "components": [
+        {"name": n, "distribution": s.distribution, "module": s.module, "version": s.version}
+        for n, s in CATALOG.items()
+    ],
+}))
+"""
+
+
+def discover_sdk(sdk_root: Path) -> list[Entry]:
+    """Read the SDK's data-only block and component catalogs in an isolated process.
+
+    Package entries are the logical distribution identities that the SDK accepts
+    in ``dependencies.packages``; the unified ``mn-sdk`` wheel provides all of them.
+    """
+    blocks = sdk_root / "mn_sdk/blocks/catalog.py"
+    components = sdk_root / "mn_sdk/contracts/components/catalog.py"
+    if not (blocks.is_file() and components.is_file()):
+        raise SynapsyError("Configured SDK has no public block or component catalog")
     try:
         result = subprocess.run(
-            [sys.executable, "-I", "-B", "-c", script, str(source), str(common)],
+            [sys.executable, "-I", "-B", "-c", _SDK_SCRIPT, str(sdk_root)],
             capture_output=True,
             text=True,
             timeout=20,
@@ -266,15 +299,39 @@ def discover_blocks(sdk_root: Path) -> list[Entry]:
             env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise SynapsyError(
-            "Could not read the configured SDK block catalog within 20 seconds"
-        ) from exc
+        raise SynapsyError("Could not read the configured SDK catalogs within 20 seconds") from exc
     if result.returncode:
         raise SynapsyError(
-            "Configured SDK block catalog could not load; install its declared data-only dependencies in the synapsy environment"
+            "Configured SDK catalogs could not load; install its declared data-only dependencies in the synapsy environment"
         )
     data = parse_json(result.stdout)
-    return block_entries(data, str(source / "mn_blueprint_blocks/catalog.py"))
+    if not isinstance(data.get("components"), list) or not isinstance(data.get("version"), str):
+        raise SynapsyError(f"SDK component catalog is malformed: {components}")
+    project, _ = _project(sdk_root)
+    packages = [
+        Entry(
+            "package",
+            SDK_PACKAGE,
+            project.get("description", ""),
+            str(sdk_root),
+            data["version"],
+            SDK_PACKAGE,
+            {"modules": ["mn_sdk"]},
+        )
+    ]
+    for item in data["components"]:
+        packages.append(
+            Entry(
+                "package",
+                item["distribution"],
+                f"SDK {item['name']} component ({item['module']})",
+                str(components),
+                item["version"],
+                item["distribution"],
+                {"component": item["name"], "module": item["module"]},
+            )
+        )
+    return packages + block_entries(data["blocks"], str(blocks))
 
 
 def block_entries(data: Any, source: str) -> list[Entry]:
@@ -329,11 +386,15 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
     sdk = config.get("sdk")
     if sdk is not None and not isinstance(sdk, str):
         raise SynapsyError("Catalog sdk must be a directory path")
-    sdk_root = (
-        (anchor / Path(sdk).expanduser()).resolve()
-        if sdk
-        else (root / "mn-python-sdk" if root and (root / "mn-python-sdk").is_dir() else None)
-    )
+    if sdk:
+        configured_sdk = (anchor / Path(sdk).expanduser()).resolve()
+        if not configured_sdk.is_dir():
+            raise SynapsyError(f"Configured SDK does not exist: {configured_sdk}")
+        sdk_root = sdk_project(configured_sdk)
+    elif root and (root / SDK_PROJECT).is_dir():
+        sdk_root = sdk_project(root / SDK_PROJECT)
+    else:
+        sdk_root = None
     snapshot = read_json(Path(str(files("synapsy").joinpath("data/catalog.json"))))
     entries = []
     notes = []
@@ -353,10 +414,7 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
                 f"{key}: using the bundled versioned reference catalog; configure paths to discover current packages"
             )
     if sdk_root:
-        if not sdk_root.is_dir():
-            raise SynapsyError(f"Configured SDK does not exist: {sdk_root}")
-        entries.extend(discover_projects(sdk_root, "package"))
-        entries.extend(discover_blocks(sdk_root))
+        entries.extend(discover_sdk(sdk_root))
     else:
         entries.extend(
             Entry(**item) for item in snapshot["entries"] if item["kind"] in {"package", "block"}

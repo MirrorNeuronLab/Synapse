@@ -1,9 +1,9 @@
 {
   "files": {
-    "authoring.json": "a886db1ea72beecaa57f1bf591a73c59c2db744a21fe4148ff7acbcb4160e1a6",
-    "catalog.json": "5ae03cc7c9908631b875cfebf6809f7d1f6d82c431248b65c2ada247e3d4b710",
+    "authoring.json": "bdddf2d343a3a44aa884038afef5d22606e325c83fdd543d244425b7dfa18a85",
+    "catalog.json": "91be577d2b30a6b8d5a4636306110586e63f957c9504c3ee42ae008558550eda",
     "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
-    "schemas/dependencies.schema.json": "2d98f06e2bc49e9bef7b15a23b61347330f1ad2eed23bd7150feddd8d583dae7",
+    "schemas/dependencies.schema.json": "48bacb9fdadec3196c6615a340fcc30de574ec5d7436860dfeb49585803c9f21",
     "schemas/execution.schema.json": "fe42970a1d7696a66099c2fe834a230003446ac2781fb52bf8bfa534145d1780",
     "schemas/extension.schema.json": "787974d34f03a7f8e77fb98c4c1071027b4301c3944ed4693a909a27e1c49105",
     "schemas/extensions/agentic.schema.json": "83b5ebaddb77ff58e358b88f917a84805a7a3016413eead13949681cda3236ad",
@@ -21,14 +21,14 @@
     "schemas/extensions/ui.schema.json": "5b24983e138a95d6af58a22a3698dbf337171b789a43933b8c277914e431fee2",
     "schemas/manifest.schema.json": "818e46ee0d2951ea3493429ec03129edc8293093245df2b9ed66941410af2f0e",
     "schemas/resolved.schema.json": "b2f3013d3f54e2474f670c004b1700f1b532ed5f2d637ae04a0047077cbbb8d9",
-    "schemas/workflow.schema.json": "85b02f736ff9caf72b17426a9dc75d80fa82e49b5571b2e5d66b88a7e64a8efc"
+    "schemas/workflow.schema.json": "3d6b01bd622d4cf38fcd4fa8ee17151545373b6c423394b73cf926ec79f6403c"
   },
   "format": "MirrorNeuron blueprint v1",
   "license": "MIT; source schema and catalog copyrights remain with MirrorNeuron contributors",
   "note": "A versioned authoring reference, not proof of installed runtime capabilities. Configured sources replace their bundled catalogs.",
   "sources": {
     "mn-motifs": "sha256:a0aeee8015d98d831e9fc8fa90afc6727a13db39635b26dca789e46f9a89df75",
-    "mn-python-sdk": "9879cfdbc33697b3c031bbef5808c7d1d26e5f99",
-    "mn-skills": "056d96ba10be7e40c9b88907c2597fe930627eec"
+    "mn-sdk": "dcf84b47be8f979c4a8875e66c869d1a6781111d",
+    "mn-skills": "c2d13db7b611c7c9c7f48aa6c4f600edda6544bd"
   }
 }

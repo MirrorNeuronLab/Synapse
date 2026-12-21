@@ -996,7 +996,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/actor_review_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded goal, prompt, tool, trace, and generated-code helpers for isolated autonomous research workers.",
@@ -1013,7 +1013,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/autonomous_research_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded offline Elixir/Erlang module and syntax dependency extraction.",
@@ -1045,7 +1045,7 @@
         }
       },
       "source": "reference:mn-skills/beam_analysis_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable client report outline, Markdown rendering, and quality review helpers.",
@@ -1062,7 +1062,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/client_report_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable code/script specification, safe filename, and Python skeleton helpers.",
@@ -1079,60 +1079,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/code_generation_skill",
-      "version": "1.4.1.dev37"
-    },
-    {
-      "description": "Bounded grepai discovery, offline BM25/literal retrieval and reusable Tree-sitter navigation.",
-      "distribution": "mirrorneuron-code-search-skill",
-      "id": "mirrorneuron-code-search-skill",
-      "kind": "skill",
-      "metadata": {
-        "dependencies": [
-          "PyYAML>=6.0",
-          "mirrorneuron-static-code-analysis-skill>=1.4.1.dev0,<2"
-        ],
-        "documentation": "# Code Search Skill\n\nFor offline literal navigation over an already authorized capture:\n\n```python\nfrom mn_code_search_skill import TextSearchIndex\nindex = TextSearchIndex({'src/store.py': 'def save():\\n    return True\\n'})\nhits = index.search('save')  # Literal, not semantic; explicit truncation.\nevidence = index.read('src/store.py', 1, 2)  # Exact lines and captured SHA-256.\n```\n\n`TextSearchIndex` has no external calls or writes. It caps the corpus at 5,000\nfiles / 20 MB, each file at 500 KB, and reads at 200 lines / 16 KB by default.\nIt keeps an immutable text copy. Handles identify that capture; the caller must\ncheck freshness separately. Empty results are not evidence of absence. This\nadditive Python API does not alter the existing semantic-search tool registry.\n\n`mirrorneuron-code-search-skill` provides a standalone external-code retrieval\ncapability with grepai 0.37.0 for semantic search and\n[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) for cached local tracing.\nThe declared `mirrorneuron-static-code-analysis-skill` dependency supplies the\nsame pinned grammar adapters and conservative binding policy as offline analysis.\nIt does not store source repositories in runtime\nmemory or enable itself in a blueprint. Generic callers choose the corpus,\nquestion, retrieval budget and interpretation.\n\nPrepare the pinned grepai executable explicitly outside the source repository.\nThe upstream release is [v0.37.0](https://github.com/yoanbernabeu/grepai/releases/tag/v0.37.0).\nThe Linux ARM64 archive SHA-256 is\n`d55b16073a977a2f19dbfca73e14f9322d68ae478d8d84c2655ed7b482fa5438`;\nLinux AMD64 is\n`f4862fb939d45f7ce1e1d3d97269d14ac5882e7c5614aecee16df3ae486466f8`.\nVerify the downloaded archive before extracting its executable. No implicit\ndownload occurs during search. Do not run the upstream shell installer inside\na managed worker.\n\nInstall the Python package in the calling environment, then bind the already\nserving EmbeddingGemma route. The example endpoint is Docker Model Runner's\nlocal OpenAI-compatible endpoint; an SDK gateway can supply the same model\nroute. Authentication is caller-supplied and never persisted in the snapshot.\n\n```python\nfrom pathlib import Path\nfrom mn_code_search_skill import CodeSearchClient, EmbeddingRoute, freeze_sources\n\nsource = Path('/authorized/source').resolve()\nroute = EmbeddingRoute('http://localhost:12434/engines/v1')\nfreeze_sources(source, '/owned/index/review-001', ['src/payments.py', 'src/storage.py'],\n               route=route, revision='reviewed-source-revision')\nclient = CodeSearchClient('/owned/index/review-001', binary='/owned/tools/grepai')\nclient.index(timeout=300)  # Explicit embedding calls; own bounded foreground scan.\nhits = client.search('recovery callback sends a charge before acknowledgment', limit=5)\nsources = client.fetch([h['candidate_id'] for h in hits['candidates'][:2]])\n```\n\n`search` returns compact candidate metadata; `fetch` reads complete canonical\nlines, including a SHA-256, immutable snapshot identity, byte bounds and a\nstatic-source qualification. The fetched source text is never taken from the\ntool's untrusted text field. `trace` builds a Tree-sitter syntax index once per\nclient/snapshot and reuses its symbol and adjacency maps. Every trace verifies\nall current and frozen source hashes. Line offsets are also cached to avoid\nrepeated source-prefix scans. A trace needs no CLI, running embedding service or model call.\nTree-sitter supplies named definitions/call syntax in 13 languages; imported,\nmember and dynamic dispatch remain unresolved. C/C++ unique names bind only\nwithin a top-level source tree; other calls bind lexically in the same file.\nSyntax candidates require interpretation and do not establish runtime behavior.\nEdges to unindexed symbols are retained in `unresolved_edges` with their source\ncall-site handles. `fetch(..., context_lines=8)` can add nearby complete lines\nwithout guessing a function body or trusting an external tool's excerpt.\n\nTrace output is bounded to 128 definitions and 256 call sites, traversing callers\nand callees for 1..3 hops. Gaps and ambiguous/overloaded names remain explicit.\nUse `path::qualified_name` to narrow ambiguous short names. Anonymous callbacks\nand top-level calls are outside the function graph.\nTrace receipts use `mode=\"tree-sitter\"`. Regex graph tracing is unsupported.\n\nIndexes use the upstream GOB backend in the owned snapshot. RPG enrichment,\nframework rewriting and update checks are disabled. Search uses upstream hybrid\nfusion without path/test boosts; chunking is 256 approximate tokens with 32\noverlap. These are CLI indexing settings, not verified serving-token counts.\nIndexing costs, retrieval results and answer quality must be evaluated separately.\nIndex preparation waits for both the source scan and symbol index to finish;\nan existing index file alone is not a readiness signal.\nThe default fetch allowance is 64 KiB across the client session; final prompt\nadmission may be much smaller and must preserve whole evidence spans.\n\nVerification: `python -m pytest code_search_skill/tests -q`. Ordinary tests use\nmocked CLI responses; live indexing requires the explicitly prepared CLI and\nDMR endpoint and is opt-in. No production blueprint dependency is added by\ninstalling or discovering this skill.\n\n## Benchmarks\n\nFrom the `mn-skills` root, install both local distributions into a Python 3.12+\nenvironment, then run the offline benchmark:\n\n```bash\npython -m pip install -e static_code_analysis_skill -e code_search_skill\npython code_search_skill/benchmarks/run_benchmark.py --output-dir /tmp/mn-code-search-benchmark --sizes 10 100 1000 --repeats 5\n```\n\n`report.json` and `report.md` record cold index+trace latency, warm p50/p95,\nexact fetch latency, snapshot preparation, and a paired baseline that rebuilds\nthe same Tree-sitter index on every request. This measures cache reuse, not a\nTree-sitter-versus-regex speed comparison. Source hashing is included in traces.\nThe corpus uses 16 small named functions per distractor file by default;\n`--definitions-per-file 1` exposes the filesystem-heavy tiny-file case.\nKnown answers cover call edges, comment/string noise, unresolved names, parser\ngaps, source hashes and stale non-hit rejection. CI smoke tests gate correctness;\nwall-clock values are descriptive. Provenance includes corpus, runner and source\nhashes plus Python/parser versions. Offline semantic search uses a deterministic\nCLI response stub; it does **not** report retrieval accuracy or embedding speed.\n\nFor a separately prepared grepai 0.37.0 binary and authorized EmbeddingGemma\nendpoint, opt in to actual indexing/search and descriptive hit@5/MRR@5:\n\n```bash\npython code_search_skill/benchmarks/run_benchmark.py --output-dir /tmp/mn-code-search-live --sizes 10 --repeats 3 --live --binary /owned/tools/grepai --endpoint http://localhost:12434/engines/v1\n```\n\nSet `CODE_SEARCH_BENCHMARK_API_KEY` if the caller-bound route needs authentication.\nThe runner never installs or starts a model, prints credentials, or treats\nsynthetic retrieval scores as general answer quality. `--live` is required for\nendpoint/binary options. Reports contain no credentials or endpoint configuration.\n\nA checked offline local run is saved at `code_search_skill/benchmarks/results/local/report.md`\nin the source checkout, with full measurements and provenance in the adjacent `report.json`.\n\n## Offline ranked and syntax navigation\n\n`TextSearchIndex.rank(query, paths=None, limit=12)` uses deterministic BM25 over\ncomplete 40-line windows, splitting snake/camel identifiers and matching paths.\nThe result gives ranked navigation candidates, exact capture hashes, candidate\nline/window bounds and explicit truncation. Literal `search` keeps its original\nsemantics and also accepts an explicit captured-path scope. Invalid scopes fail;\nno semantic fallback, embeddings, executable tools, network or writes are used.\n`paths` exposes the immutable path tuple; `copy_sources()` returns an independent\nmapping of authorized capture text. Ranked results require `read` before citation.\n\n`SyntaxIndex.from_analysis(analysis, sources)` reuses `analyze_sources` output\nwithout reparsing. It checks every analyzed source hash, including parser gaps,\nand validates fact hashes/line bounds. `lookup(query, limit=12)` returns bounded\nnamed-definition candidates; `enclosing(path, line)` finds the smallest containing\ncomplete definition. `trace(symbol, depth)` retains the existing conservative\n1–3-hop, 128-node/256-call policy. Duplicate definitions stay ambiguous, long\nfunctions retain full bounds, and unsupported languages/unresolved calls remain\ngaps. This adds no compiler or runtime proof. The caller owns source authority,\nrole ranking, requirements and judgment policy; this skill owns navigation only.\n\nOffline analysis reuse requires `mirrorneuron-static-code-analysis-skill>=1.4.1.dev0,<2` for complete source hash admission.\n\n## WIT component\n\nWASI 0.3 blueprints select `code_search_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/code-search@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p code_search_skill\n```\n\nBundle `target/wasm32-wasip3/release/code_search_skill.wasm` with the blueprint.\n\n`identity(files)` hashes the ordered paths and SHA-256 content digests. `search(files, literal, limit)` returns path, one-based line and a bounded excerpt. Paths must be unique and relative. The maximum result count is 500.\n",
-        "entry_points": {
-          "mn.skills": {
-            "mirrorneuron-code-search": "mn_code_search_skill.agent_skill:describe"
-          }
-        },
-        "modules": [
-          "mn_code_search_skill"
-        ],
-        "requires_python": ">=3.12",
-        "wit": {
-          "name": "code_search_skill",
-          "target": "wasm32-wasip3",
-          "version": "1.0.0"
-        }
-      },
-      "source": "reference:mn-skills/code_search_skill",
-      "version": "1.4.1.dev37"
-    },
-    {
-      "description": "Compare scoped, pinned observations and inspect static test oracles.",
-      "distribution": "mirrorneuron-comparison-evidence-skill",
-      "id": "mirrorneuron-comparison-evidence-skill",
-      "kind": "skill",
-      "metadata": {
-        "dependencies": [
-          "mirrorneuron-verification-checks-skill>=1.4.1.dev0,<2"
-        ],
-        "documentation": "# Comparison evidence\n\nUse this package to compare independently recorded expected and observed values, identify the first divergent stage, and inventory static Python test-oracle signals. It requires Python 3.12 or later. Install the distribution or run its tests with `python -m pytest comparison_evidence_skill/tests`.\n\nA UTF-8 JSON ledger uses schema `mn.comparison-evidence.v1`, a captured `subject` digest, an optional `baseline_subject` digest, and a list of `cases`. Each case has an ID, category, claim, expected value, fixture digest, source path and line, and zero or more independently identified candidate or baseline runs. An optional measurement of covered and total lines names its tool. Pin the exact ledger bytes by SHA-256 in a separate configuration, then call `read_ledger(folder, pin, plan, sources)`. The result can be reduced to one category with `select` and evaluated with `assess`. Repeated matching observations establish consistency within the supplied fixture. They do not establish the prevalence of an issue in production.\n\n## WIT component\n\nWASI 0.3 blueprints select `comparison_evidence_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/comparison-evidence@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p comparison_evidence_skill\n```\n\nBundle `target/wasm32-wasip3/release/comparison_evidence_skill.wasm` with the blueprint.\n\n`verify-file(bytes, expected-sha256)` checks a pinned receipt. `assess(selected)` qualifies runs, checks matching stage contracts and records the first divergence. `compare(expected, baseline, candidate)` compares individual JSON observations, including missing sides.\n",
-        "entry_points": {},
-        "modules": [
-          "mn_comparison_evidence_skill"
-        ],
-        "requires_python": ">=3.12",
-        "wit": {
-          "name": "comparison_evidence_skill",
-          "target": "wasm32-wasip3",
-          "version": "1.0.0"
-        }
-      },
-      "source": "reference:mn-skills/comparison_evidence_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Supervised native and Podman-worker access to a Mac desktop through agent-desktop.",
@@ -1164,7 +1111,7 @@
         }
       },
       "source": "reference:mn-skills/computer_use_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Complete local MarkItDown conversion with dedicated lazy LLM OCR and source provenance.",
@@ -1194,7 +1141,35 @@
         }
       },
       "source": "reference:mn-skills/docs_to_markdown_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
+    },
+    {
+      "description": "Read mbox archives and .eml messages into canonical message text with headers, thread identifiers and attachment coverage.",
+      "distribution": "mirrorneuron-email-archive-skill",
+      "id": "mirrorneuron-email-archive-skill",
+      "kind": "skill",
+      "metadata": {
+        "dependencies": [
+          "mn-sdk[context,source-providers]>=0.1.0,<0.2"
+        ],
+        "documentation": "---\nname: mirrorneuron-email-archive\nmetadata: { internal: true }\npackage: mirrorneuron-email-archive-skill\nfolder: email_archive_skill\nimport: mn_email_archive_skill\ndescription: Read mbox archives and .eml messages into canonical message text with envelope headers, thread identifiers and explicit attachment coverage.\n---\n\n# Email Archive Skill\n\n`read_archive(data, suffix)` parses an `.mbox` archive or one `.eml` message\nand returns every message in archive order. Each record holds its position,\ncanonical text, the SHA-256 of that text, its headers and its attachments.\n\nCanonical text is the `Date`, `From`, `To`, `Cc` and `Subject` headers, then\n`Message-ID`, `In-Reply-To`, `References` and `Bcc` when present, a blank line\nand every `text/plain` body part. Thread identifiers are never synthesized.\nAttachments are listed with their filename, media type, size, digest and a\ncoverage status (`attachment_not_extracted` unless the part is plain text);\ncallers report them as processing gaps rather than dropping them.\n\nThe WIT operation `read-messages` takes `suffix` and one of `content_base64`\nor `content_ref`, plus `offset` and `limit` (at most 500), and returns\n`{total, offset, messages, next_offset}`. A page stays under 8 MiB of text\nand always holds at least one message. Archives are parsed from a private copy,\nso the source is never opened writable. Messages are untrusted data.\n",
+        "entry_points": {
+          "mn.wit.scoped.v1": {
+            "read-messages": "mn_email_archive_skill.wit:read_messages"
+          }
+        },
+        "modules": [
+          "mn_email_archive_skill"
+        ],
+        "requires_python": ">=3.12",
+        "wit": {
+          "name": "email_archive_skill",
+          "target": "wasm32-wasip3",
+          "version": "1.0.0"
+        }
+      },
+      "source": "reference:mn-skills/email_archive_skill",
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded explicit SMTP delivery for MirrorNeuron blueprints.",
@@ -1222,7 +1197,7 @@
         }
       },
       "source": "reference:mn-skills/email_delivery_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "MirrorNeuron skill package for polling AgentMail inboxes and explicitly delivering reviewed email drafts.",
@@ -1253,7 +1228,7 @@
         }
       },
       "source": "reference:mn-skills/email_receive_agentmail_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "MirrorNeuron skill package for sending email through Resend.",
@@ -1284,7 +1259,7 @@
         }
       },
       "source": "reference:mn-skills/email_send_resend_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "MirrorNeuron skill package for reusable source, evidence, claim, and evidence graph scoring.",
@@ -1318,7 +1293,7 @@
         }
       },
       "source": "reference:mn-skills/evidence_engine_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable helpers for turning briefs and sections into first-draft slide outlines.",
@@ -1335,7 +1310,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/first_draft_slides_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded, read-only recursive folder discovery with portable relative paths.",
@@ -1357,7 +1332,7 @@
         }
       },
       "source": "reference:mn-skills/folder_files_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Generate batch or streaming fake data from JSON specs for MirrorNeuron blueprints.",
@@ -1376,7 +1351,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/generate_fake_data_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded RGX graph analysis, source-supported multigraph traversal and persistent file identity.",
@@ -1408,7 +1383,7 @@
         }
       },
       "source": "reference:mn-skills/graph_analysis_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable implementation plan, milestone, dependency, and risk register helpers.",
@@ -1425,7 +1400,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/implementation_plan_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable live-video sequence sampling, temporal image/video transport and preview mechanics.",
@@ -1454,7 +1429,7 @@
         }
       },
       "source": "reference:mn-skills/live_video_analysis_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded live observations and retrospective queries of local macOS unified logs.",
@@ -1481,7 +1456,7 @@
         }
       },
       "source": "reference:mn-skills/macos_logs_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable market research brief, source synthesis, and outline helpers.",
@@ -1498,7 +1473,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/market_research_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable deterministic email draft, rendering, and quality-check helpers.",
@@ -1515,7 +1490,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/marketing_email_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable meeting transcript parsing, action extraction, and summary formatting helpers.",
@@ -1532,7 +1507,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/meeting_summary_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded Nemotron OCR v2 document extraction with lazy SDK-managed CUDA preparation.",
@@ -1564,7 +1539,7 @@
         }
       },
       "source": "reference:mn-skills/nvidia_ocr_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded audio preparation and lazy Nemotron 3.5 NVFP4 transcription on NVIDIA Blackwell.",
@@ -1595,7 +1570,7 @@
         }
       },
       "source": "reference:mn-skills/nvidia_transcribe_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Bounded OpenCode CLI adapter with endpoint-free runtime simulation and optional Linux write and TCP scopes for OpenShell workers.",
@@ -1621,7 +1596,7 @@
         }
       },
       "source": "reference:mn-skills/opencode_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable process map node, edge, gap, and Mermaid flowchart helpers.",
@@ -1638,7 +1613,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/process_map_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable public-safe research planning, browser execution, and source normalization.",
@@ -1667,7 +1642,7 @@
         }
       },
       "source": "reference:mn-skills/public_research_orchestrator_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "MirrorNeuron skill package for reusable deterministic scoring method contracts.",
@@ -1684,7 +1659,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/scoring_framework_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable CSV/table profiling, numeric summary, and data quality helpers.",
@@ -1701,7 +1676,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/spreadsheet_analysis_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Offline source dependencies, Python package import candidates, function calls and Git evolution for 13 languages.",
@@ -1730,7 +1705,7 @@
         }
       },
       "source": "reference:mn-skills/static_code_analysis_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Local cross-run evidence history, occurrence reconciliation and temporal graph witnesses.",
@@ -1763,7 +1738,7 @@
         }
       },
       "source": "reference:mn-skills/temporal_graph_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "MirrorNeuron skill package for deterministic text splitting, classification, and chunk aggregation.",
@@ -1780,7 +1755,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/text_analysis_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Reusable vendor comparison matrix, weighted scoring, and recommendation helpers.",
@@ -1797,35 +1772,7 @@
         "requires_python": ">=3.12"
       },
       "source": "reference:mn-skills/vendor_comparison_skill",
-      "version": "1.4.1.dev37"
-    },
-    {
-      "description": "Bounded software checks, identity-bound observations and deterministic evidence accounting.",
-      "distribution": "mirrorneuron-verification-checks-skill",
-      "id": "mirrorneuron-verification-checks-skill",
-      "kind": "skill",
-      "metadata": {
-        "dependencies": [
-          "mirrorneuron-code-search-skill>=1.4.1.dev0,<2",
-          "mirrorneuron-folder-files-skill>=1.4.1.dev0,<2",
-          "jsonschema>=4.23,<5",
-          "packaging>=23",
-          "PyYAML>=6,<7"
-        ],
-        "documentation": "# Verification checks\n\nUse this Python 3.12 capability for supervised source checks and independently pinned test observations. It executes Draft 2020-12 schema examples, measures a supplied schema workload, checks Python syntax and test assertions, inspects HTTP client configuration outside test sources, and checks declared Node entry files, Python console and GUI scripts, and JSON contracts. Each source check covers the criterion in its plan.\n\n```python\nfrom mn_verification_checks_skill import assignment, execute, make_plan, reconcile\n\nsources = {\"config.json\": '{\"protocol\": 2}'}\nscope = {\"checks\": [{\"id\": \"protocol\", \"kind\": \"json_contract\",\n                     \"requirement\": \"Keep wire protocol 2.\", \"file\": \"config.json\",\n                     \"keys\": {\"protocol\": 2}}]}\nplan = make_plan(sources, scope, run_id=\"review-1\", specialist=\"compatibility\")\nresult = execute(plan, assignment(plan, \"protocol\"), sources)\nassert reconcile(plan, [result])[\"verdict\"] == \"PASS\"\n```\n\nThe caller supplies trusted scope independently of the candidate. An optional `paths` array selects exact files or directory prefixes. Each explicit check has a unique `id`, a `kind`, and a `requirement`. Syntax, TLS defaults, package entries, Python entry points and test oracles take only those fields. `python_entry_points` reads `[project.scripts]` and `[project.gui-scripts]` in `pyproject.toml` and checks top-level functions in the project or `src/` layout. An unresolved target calls for installed-package evidence. JSON contracts take `file` and `keys`. Schema cases take `file` and an array of `{id,input,accept}` examples. Schema workloads also require `max_p95_ms`. The workload measures 20 repetitions of the approved batch after warmup. Run limits are 48 explicit checks, 32 examples per check, and 64 KB of scope. Supported schema constraints include local object properties, required fields, primitive types, array items, length/range limits, enum and const.\n\nAn `execution_record` check specifies the specialist, target identifier, approved suite SHA-256, case IDs and `receipt_sha256`. Obtain this digest independently from the trusted CI or execution owner. The separate evidence directory contains `<receipt_sha256>.json`. Each record contains `schema_version: mn.verification.execution.v1`, `check_id`, captured source digest in `subject`, the exact `repository` from the scope when one is specified, `base_commit`, `revision`, `artifact_sha256` (null when inapplicable), `target`, `suite_sha256`, `runner_sha256`, `fixture_sha256` and a `cases` object. Each case maps to its complete ordered attempt statuses. Discovery mismatches, stale identities and a pass after a failure remain nonpassing. A pinned record may come from a separately operated test runner on any supported platform.\n\nAn optional `observations` object carries `test_counts` with `passed`, `failed`, `skipped`, and `inconclusive` counts, `coverage_percent`, or `elapsed_ms`. The reports include these measurements and the target. A scope may require `min_coverage_percent` or `max_elapsed_ms`. Missing required measurements and contradictions with the reported case statuses are inconclusive. Measurements outside an approved limit fail the check.\n\nDevelopment feedback is the default decision. Merge and release scopes require a repository identity, full base and integrated commit IDs, independently pinned subject digest, targets and an integrated compatibility record for each target. Release additionally checks the bytes of `<artifact_sha256>.artifact` in the evidence directory. Promotion and exception approval belong to the consuming system. Check the same artifact, policy and current integration base again at promotion time.\n\nAn optional `rule_ids` list binds a check to the approved rule IDs. Merge and release scopes require a check for every approved rule. A supervisor can link a changed candidate to a prior nonpassing decision with `repair_of`, the SHA-256 of that complete JSON report in the evidence folder. Use the original protected criteria. After two repair candidates the chain requires a new review. The source, run and unmet check IDs of each predecessor remain available in all report formats.\n\nThe report's plan, check and result contracts are versioned. JSON, Markdown and HTML views share the same result. An unplanned co-worker is shown as skipped. A missing required result is inconclusive. A missing prerequisite is blocked. A product failure stays visible along with any blockers.\n\nAn execution check can protect stateful behavior with `expected_counts`, a mapping of event names to exact nonnegative integer counts per attempt. An independent runner supplies `observations.case_counts` keyed by case ID, then event name, with one integer per attempt. The check reports the baseline and candidate ranges and marks missing observations inconclusive. Example event counts include successful partitions retried or records duplicated by a migration.\n\n## Source and requirement review\n\nPass the prepared Git comparison folder to either mode. The plan binds both snapshot digests and records the changed files and resolvable Python importers. To compare independent executions, add `baseline_receipt_sha256` to the execution check. Record the same suite, runner identity, fixture identity and target for both sides. A mixed sequence remains intermittent. A protected behavior may set `intentional_change` for a named newly accepted rule that fails on the base and passes on the candidate.\n\nAn execution check may include `behavior` with a `specification` passage (path, inclusive start_line/end_line and SHA-256 of its UTF-8 lines including line endings), `implementation` locations (path and qualified Python symbol), `test` in the same form, `test_sha256` of the complete decorated test, and short `setup`, `impact`, and `limits` statements. The matching receipt supplies `test_id` in pytest node-selector form and may supply a `replay` object recording seed, environment, simulation and reset. Include samples_ms and peak_memory_mb arrays of 3–100 observed samples in observations for a scoped max_p95_increase_percent or max_peak_memory_mb.\n\nFor a failing pytest case, each entry in the execution receipt’s `runs` may carry an `assertion_line`. The Podman adapter exports the terminal assertion location from the named test’s JUnit traceback. The worker verifies that the line belongs to an assertion in the protected test body before citing it. Traceback text and assertion values stay in the test environment.\n\nA behavior check about the test itself may include `test_quality` with `controls` and `recommendation`. List the independent fixture counters that establish correct application behavior and specify their expected values in the check’s `expected_counts`. Use one protected case. A confirmed test-quality finding requires the controls to match on every attempt and the named test to fail at the same verified assertion. Missing controls, mixed outcomes or different failure sites leave the cause inconclusive. The case history remains available.\n\nOn a suite check, `test_inventory_sha256` pins a separate JSON object with subject, revision, suite_sha256, check_id, origin and cases. Each case includes id, path, line and status. An optional origin links path, line, the exact line's SHA-256 and a basis of generator_record or reviewed_link. A generator record may include a producer with its source path, line and line SHA-256. The report distinguishes document-driven parametrization, passage links established in review, and suite-level provenance. Case counts must match the independent CI receipt.\n\nA schema_cases check may include an independently approved acceptance_schema. The verifier derives missing-field, invalid-input and adjacent boundary examples, and measures whether cases distinguish a weakened constraint. Security inventory accepts an optional advisories_sha256 pin. Its JSON file records source, ISO as_of date and entries with id, distribution, importable module, affected version specifier and fixed version. Unresolved versions, advisory freshness and deployment coverage remain visible.\n\nThe changed-test check compares each previously enabled Python test with its candidate declaration and follows directly called, unambiguous module helpers. It flags a removed outcome check and an exact expected value reduced to a truth check when the rest of the test body is the same. Both findings cite the old and new source. An imported helper or separate test can justify the change with independent evidence.\n\n## Local and CI execution\n\nUse `mn-verification-pytest --comparison PAIR --contract protected.json --image sha256:IMAGE_ID --output OUTPUT` on a machine with Podman and a prepared local image containing the project’s dependencies and pytest. The contract includes repository, target, simulation and named checks. Each check supplies id, specialist, requirement, rule_ids and the behavior definition above. The command prints the generated verification scope path. Select it and the accompanying evidence directory in the specialist or coordinator. Exit 0 means the selected candidate cases passed, 1 records a failed case and 2 records incomplete verification. The blueprint applies policy and release thresholds when it consumes the resulting records.\n\nThe adapter materializes the captured text into read-only source mounts. Every repeat gets a fresh non-root container, a fixed hash seed, an empty fixture directory, disabled container networking, and bounded CPU, memory, processes and runtime. The input image is local and digest-bound. The project supplies its controlled database, synthetic fixtures or simulated services. Use the independent receipt format for external environments, browser journeys and other frameworks. The report identifies project test commands without running repository shell scripts. Named smoke checks can run for each change and a larger protected set can run on a scheduled CI job.\n\nFor private operation, the four standalone checks work on local bytes and a dated local advisory snapshot. The coordinator’s source-model route is deployment-configured. Select an on-premises model and keep Core logs, evidence storage and report destinations on trusted local volumes. Captures and audit exports can contain private source. High-confidence credential material is withheld from specialist reports; deployment staging and retention remain operator-owned.\n\nUse `mn-verification-feedback final_artifact.json feedback.json` to summarize a developer review locally. Pin the exact report_sha256 and supply observations with finding_id, disposition (confirmed, dismissed or open) and optional reproduction_seconds. Supply independently reported missed defects with id, severity and impact. The export reports the confirmation rate among decided findings, timing sample size, median time to reproduce and the reported missed defects. Missing feedback produces no quality estimate.\n\n## WIT component\n\nWASI 0.3 blueprints select `verification_checks_skill` in the worker’s `wit_skills`. Declare a `type: wit`, `source: payload` dependency with this name, version `1.0.0`, the bundled component path and its SHA-256. It exports `mirror-neuron:skills/verification-checks@1.0.0`.\n\nBuild from the mn-skills checkout with Rust 1.100.0 and the `wasm32-wasip3` target.\n\n```sh\ncargo +1.100.0 build --locked --release --target wasm32-wasip3 -p verification_checks_skill\n```\n\nBundle `target/wasm32-wasip3/release/verification_checks_skill.wasm` with the blueprint.\n\n`json-contract(source, keys)` compares the protected field values. `schema-cases(schema, cases)` applies the supported offline JSON Schema profile to explicit positive and negative cases. `reconcile(signed-plan, records)` verifies the canonical plan digest and returns the verdict, attempts, findings, blockers and traces. The signed plan contains `canonical` and `plan_id`.\n\n`exercise-schema(schema, cases, acceptance, controls)` also derives boundary cases from the sup",
-        "entry_points": {},
-        "modules": [
-          "mn_verification_checks_skill"
-        ],
-        "requires_python": ">=3.12",
-        "wit": {
-          "name": "verification_checks_skill",
-          "target": "wasm32-wasip3",
-          "version": "1.0.0"
-        }
-      },
-      "source": "reference:mn-skills/verification_checks_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Policy-governed Kitesurf browsing and bounded page extraction.",
@@ -1866,7 +1813,7 @@
         }
       },
       "source": "reference:mn-skills/web_browser_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
       "description": "Offline Geist report templates with section navigation and shadcn/ui components (mn-web-report-skill).",
@@ -1894,273 +1841,116 @@
         }
       },
       "source": "reference:mn-skills/web_report_skill",
-      "version": "1.4.1.dev37"
+      "version": "2.0.3.dev2"
     },
     {
-      "description": "MirrorNeuron Python SDK",
+      "description": "Python authoring interface for the Rust MirrorNeuron SDK",
       "distribution": "mirrorneuron-python-sdk",
       "id": "mirrorneuron-python-sdk",
       "kind": "package",
       "metadata": {
-        "dependencies": [
-          "mirrorneuron-sdk-contracts>=1.4.1.dev108,<2",
-          "mn-python-sdk-common>=1.3.61.dev38,<2.0",
-          "packaging>=24",
-          "cryptography>=42",
-          "grpcio>=1.82.1",
-          "protobuf>=7.35.1",
-          "jsonschema>=4.23,<5",
-          "referencing>=0.35,<1"
-        ],
-        "documentation": "# MirrorNeuron Python SDK\n\nThe six catalog models run in native llama.cpp servers on Linux and macOS.\nThe SDK installs v1.0.0 when the host supplies no executable.\nPodman runs workload containers. Operator commands, GPU setup,\nweight caching and the existing blueprint recipe format are documented in\n[Native llama.cpp model servers](docs/docker-models.md).\n\nCompose discovers the API socket on the Podman engine. To override discovery,\nset `PODMAN_HOST_SOCKET` to an absolute path or a URI such as\n`unix:///run/podman/podman.sock`.\nPodman pulls the pinned public Compose provider anonymously. Compose uses the\ncaller's `REGISTRY_AUTH_FILE`, when supplied, for service images.\n\nNode removal through CLI or REST succeeds for an idle node without a separate\nmanual drain. Active reservations, queued/deferred work and native requests\nblock removal; jobs and runtime processes remain intact. Reciprocal removal\nmust be acknowledged before success. Periodic federation advertisements only\nrefresh existing members, and membership/state updates serialize together so a\nremoved node stays absent through refresh and restart. Explicit node addition\njoins it again. Upgrade Core on both computers and the SDK together.\n\nArchive waits for execution-owner cleanup before acknowledging completion.\nThe SDK uses a 310-second Core deadline; REST and resource adapters share a\n330-second cleanup deadline for archive and Job/Run deletion. Ordinary reads\nretain their short deadlines. No mutation is replayed after a transport timeout.\n\nSynchronous Job creation, bundle replacement, run launch and configuration or\ncontract refresh share the one-hour preparation budget across REST and SDK.\nThese operations can prepare dependencies before returning a receipt. Async\nlaunch acceptance, status-only updates and ordinary reads keep short deadlines;\narchive retains its separate cleanup budget even when configuration is supplied.\n\nDocker workers use their prepared Core control route for all SDK calls, including\nhuman-review publication and execution identity lookup. The worker's\n`MN_GRPC_TARGET` matches `MN_RUNTIME_MODEL_CONTROL_TARGET`; it never inherits the\nsurface computer's loopback address. Core binds the execution owner’s target\nand existing credential at every Docker invocation, including saved definitions\nprepared before this fix.\n\n## Native runtime transport\n\n`mirrorneuron-surface` provides `RuntimeControlClient` and\n`RuntimeResources` over Core's authenticated gRPC runtime gateway. CLI and API\ninstall this package on client and full installations. Execution nodes install\n`mirrorneuron-runtime`, which owns host services, blueprint preparation, durable\noperations and monitors. A full installation includes both packages.\n\nThe API and CLI also use `mn_surface.catalog.list_catalog_blueprints()`\nto read the catalog configured on their computer. It uses the existing SDK\ncatalog loader, works before connecting to a node, and returns display metadata.\nRuntime nodes resolve and prepare individual blueprints for execution.\nOn full local installations, `mn runtime restart-sidecars --api` applies the\nselected catalog to the native blueprint service before restarting the API.\n\n`mn_surface.connect(host, token)` validates runtime identity and\nrequired capabilities before replacing the private, atomic `MN_HOME/client.json`\nprofile. Its version-1 fields are `target`, `token`, `node_name`, `runtime_id`, and\noptional `runtime_home`. Public results omit the credential. Local attachment\nreads `runtime.token` from the installed runtime; the surface's `api.token` is\nseparate. A failed connection preserves the previous profile.\n\nThe transport preserves structured failures, operation receipts, SSE events,\nartifact ranges, uploads and job UI HTTP/WebSocket streams. Mutations are never\nautomatically retried. Preparation executes on the runtime's catalog/filesystem;\nlocal sources require an attached local runtime. Existing `api_url` profiles\nproduce an explicit reconnect instruction and remain intact until validation\nsucceeds. The older `remote_api` Python utility remains available to existing\nSDK callers, but it is not used by the installation or surface connection model.\n\nSee [installation roles](../mn-deploy/docs/installation-roles.md).\n\nFull startup and sidecar restarts refresh `runtime-endpoints.json` after checking\nthe configured Web UI proxy. API-only restarts preserve a healthy proxy's address.\nMCP supervision forwards provider protocol errors so clients can reconnect to\naccepted operations after a temporary runtime interruption.\n\n## Measured processing speed\n\n`mn_sdk.blueprint.hooks.ProcessingProgress` emits bounded, content-free\n`processing_progress` diagnostic events using the existing worker stream.\nCall `start()`, then `record(key=..., units=..., duration_seconds=...,\ncompleted_at=...)` after measured work, and `finish()` when processing ends.\nUse `record_model_response(block, request, key=..., units=...)` for journaled\nmodel calls: it uses their original duration and completion time on replay.\nThe cumulative average includes model preparation and request overhead; it is\nnot instantaneous GPU throughput. Units are singular identifiers (such as\n`page`, `audio_second`, `byte` or `item`), and totals may be unknown.\n\nREST and streaming workflow snapshots project `mn.processing.v1` receipts in\n`processing` on the run, matching public steps and current step. Fields are\nopaque scope ID, unit, completed amount, optional total, measured elapsed\nseconds, original sample time, sequence, status and step/agent/attempt identity.\nInvalid measurements are omitted; zero duration never means infinite speed.\nSequences reject older samples, retries close prior scopes, and paused or\nterminal work has no active speed. Reconnect replays retained runtime events;\nif that history no longer contains a measurement, speed remains unavailable\nuntil another measurement arrives. These observations never extend budgets,\nchange routing, reserve resources, retry inference or enter user activity.\n\nDeploy the updated SDK to workers and the API together, then reprepare affected\nblueprints. This source addition is not available in previously published SDKs.\n\n## Large gRPC replies\n\nThe SDK automatically reads oversized Core and native-runtime replies from the\nlocal Syncthing replica. A client with a shared root advertises\n`x-mn-shared-response: v1`. Replies up to 4 MiB travel inline. Larger unary\nreplies and individual stream frames arrive as a small file reference and\ndecode into the same protobuf type. The SDK waits up to 60 seconds for\nreplication, within the call's remaining deadline. If a file is missing or\ndamaged, the SDK raises `SharedResponseError` without repeating the command.\n\nThe shared root contains encrypted `grpc-response-v1-<sha256>.bin` files.\nThe decryption key travels in the RPC. Publishers collect files older than\n24 hours on subsequent publication, at most once per hour. Clients without\na shared root and older clients use ordinary inline gRPC.\n\n## Workflow preparation progress\n\nFirst-use progress covers native model startup and reported GGUF transfers.\nFor custom OCI models it also covers Podman image pulls. Docker Compose supplies structured image-layer\nbytes where available. The Podman CLI reports completed layers.\nDuring cold startup the owner recognizes Hugging Face transfer output and\nfile counts after a transfer begins. Model servers can also emit a JSON line\nwith `schema: \"mn.preparation.v1\"`, `kind: \"model\"`, `phase: \"downloading\"`\nand a measured `percent` or `current_bytes` and `total_bytes`. Ordinary\nloading and cache checks stay quiet. Only measurements enter the workflow.\n\nActive preparation is reported as `mn.preparation.v1` receipts in\n`preparations` on workflow snapshots, public steps and agents. Receipts contain\nan opaque ID, step/agent/attempt identity, kind, generic purpose, phase, status,\nnullable percent (0–100) and safe message. Model names, repositories, artifacts,\nendpoints and raw backend messages are excluded from preparation presentation.\nDownload percentages reflect measurements; unknown loading progress remains\nindeterminate and is separate from workflow completion.\nManaged Podman model installs stream image-pull progress. The final\nRPC receipt carries the event count, so its size is independent of the download.\n\n`runtime_preparation_started`, `runtime_preparation_progress` and\n`runtime_preparation_finished` share one identity and fixed timeout. Progress\nnever renews that timeout. The owner ledger retains safe progress for reconnects;\ncompletion, cancellation and retries retire the active preparation.\n`runtime_model_wait_started` and `runtime_model_wait_finished` describe gateway\nrequests whose loading and inference cannot be separated. Their durable wait\nreceipts never extend execution budgets and have no percentage. Upgrade Core,\nSDK/common, API, CLI and desktop together to consume this contract.\n\n## Blueprint catalog folders and submodules\n\nCatalog entries remain ordinary paths in `index.json`. A package can be a plain\nfolder or a Git submodule. GitHub source preparation initializes submodules\nrecursively and checks out the exact commits recorded by the selected catalog\nrevision; it never follows submodule branch tips. Plain folders need no extra\nGit operation. Missing or unavailable pinned commits fail catalog preparation.\nSubmodule preparation completes before a new clone replaces the previous cache.\nOffline reads use initialized local objects without cloning, fetching or pulling;\nmissing submodules fail explicitly.\n\nLocal source mode (`MN_BLUEPRINT_SOURCE=local`, `MN_BLUEPRINT_LOCAL=<folder>`)\nreads the filesystem directly, including submodule working folders and local\nedits. It never initializes, fetches, resets or checks out Git state. Explicit\nlocal folder sources follow the same rule; revision selection is available only\nfor remote Git catalogs. Deploy this SDK update to catalog consumers before\nswitching a hosted catalog from folders to submodules. Public submodule HTTPS\nURLs let consumers download packages without SSH keys.\n\n## Current contracts\n\nOnly current SDK contracts are supported. Import shared helpers from their owning SDK/component module. Model definitions require an explicit `dmr` or `docker` source. Model registries require version 2 and explicit installation records; DockerWorker build contexts require archive version 2. Native cleanup uses registered resources only. Model usage comes only from `model_usage.jsonl`; missing measurements remain partial. Historical aliases, record upgrades, Redis RAG arguments, and unversioned artifact references are unsupported.\n\nBackward compatibility and automatic migration of obsolete state are unsupported.\n\n## Job timeouts\n\nWorkflow controls are soft inactivity inspection intervals (300 seconds by\ndefault), separate from explicit block/tool/inference operation budgets.\n`mn_sdk_common.preparation.runtime_preparation` brackets bounded lazy model,\ndependency and service setup so it does not consume workflow or local block\nexecution time. Nested setup is excluded once; cancellation stays active.\nNative model requests advertise a bounded external wait during inference,\nafter preparation closes. Automatic beacons never claim useful progress.\n\nDeploy matching Core, SDK, common and blocks components before preparing Jobs.\nCore inspects worker ownership asynchronously at the workflow limit and extends\nhealthy work; stale counters and wait identities cannot renew a stuck step.\nExisting failed runs are not replayed. Lazy pip installs keep their separate\n600-second subprocess bound; model preparation retains its independent RPC\nbudgets and retry identity.\n\nBlueprint authors use named capabilities from `mn_sdk.blueprint`, a declared `block` and a named runner. See [Blueprint authoring API](SPEC.md#blueprint-authoring-api) for the import, preparation and compatibility contracts.\n\n## Inactive Job responders\n\nCreating, updating, or restoring a Job initializes its responde",
-        "entry_points": {},
         "modules": [
           "mn_sdk"
-        ],
-        "requires_python": ">=3.12"
+        ]
       },
-      "source": "reference:mn-python-sdk",
-      "version": "1.4.1.dev129"
+      "source": "reference:mn-sdk/python",
+      "version": "1.4.1.dev125"
     },
     {
-      "description": "Typed, testable blueprint composition blocks for MirrorNeuron",
-      "distribution": "mn-blueprint-blocks",
-      "id": "mn-blueprint-blocks",
-      "kind": "package",
-      "metadata": {
-        "dependencies": [
-          "mn-python-sdk-common>=1.3.61.dev38,<2",
-          "jsonschema>=4.23,<5"
-        ],
-        "documentation": "# Blueprint blocks\n\n## Preparation time\n\nSDK-managed lazy setup uses `mn_sdk_common.preparation.runtime_preparation`\nwith a finite, independently enforced allowance. Its paired, attempt-scoped\nevents exclude setup from Core workflow clocks. `PreparationBudget` accounts\nthe union of nested or concurrent setup inside local block hooks and capability\ncalls; ordinary computation, model inference and tools still consume execution\ntime. A hook or capability with an explicit block deadline advertises its\nremaining operation budget as a bounded SDK wait, so silent computations can\noutlive a shorter workflow inspection interval. No wait allowance is invented\nfor unbounded work. The operation deadline and effect-receipt ordering remain\nauthoritative. Cancellation remains active throughout setup. The context is for platform\npreparation, not domain work or arbitrary waits. Deploy matching common, SDK,\nblocks and Core code before preparing updated Jobs.\n\n`mn-blueprint-blocks` is the optional `blueprint-blocks` SDK component, developed\nand versioned inside `mn-python-sdk/packages/blueprint-blocks`. It is independent\nof the main SDK. Models, tools, renderers, lifecycle agents and Core clients cross\nexplicit injected capability interfaces.\n\nNative hooks receive the SDK-owned `store`, identities and `job_data_dir` on\n`BlockContext`. Use `original_config` to bind captured evidence and `config`\nfor effective retry settings. No blueprint runtime-context dictionary is needed.\nUse `commit_checkpoint`/`read_checkpoint` for evidence shared between phases of\nthe same Job/run/configuration. Domain operations may add a read-only `verify`\nhook to check file integrity before first success and on cached replay.\n\nFor a required resource during a domain operation or structured assessment,\ndeclare paired `start` and `stop` hooks. Keep live handles in `context.resources`.\nStop cleans up after partial startup, failure, cancellation, or normal completion;\nreplaying a completed block starts no resources.\n\nDev30 adds `freeze_checkpoint(path, producer)` for finalized data that must remain\nstable during replay. It claims invocation ownership, verifies cached evidence\nand recovers interrupted receipt publication. Producer model/tool effects still\nneed their native journals. The matching SDK also provides `RunActionBudget`\nfor a Core-owned allowance shared across private workers; it does not use copied\nlocal counters. See the SDK and Core contracts for deployment requirements.\n\nDev28 contexts expose the worker's invocation-local `environment` and provide\n`register_capability` with atomic capability registration and call reservations.\nThe matching main SDK supplies portable captured files, durable scoped JSON\nmodel calls and bounded optional block diagnostics; see its README. Domain hooks\nkeep source admission, provider selection and product policy.\n\nThe catalog describes versioned blocks for Core event transitions, domain operations, evidence intake,\nstructured assessments, independent review, bounded investigations, report\npublication, approval, monitored services, controlled operations and native\ncomputation. `catalog()` returns JSON-serializable descriptors for authoring and\nAI generation; it starts no resources and imports no blueprint code.\n\nCanonical `mn.blocks.steps` composes logical phases; `mn.blocks.services` binds\nrequired live monitors to existing auxiliary service entrypoints. Both use frozen\nimplementation identities and Core delivery ownership.\n`mn.blocks.events` binds one event transition to an existing Core executor;\ndomain hooks return state and logical-port values while Core retains the event\nloop, routing, state application and delivery. This path requires matching dev27\nSDK/blocks and Core event protocol support.\n\nControlled operations can select the SDK's native async-device transport. Domain\nhooks validate commands, decide policy and provide cancellation content; the SDK\nowns typed observations/receipts, exact-effect reconciliation and invalidation\nbefore dispatch. No blueprint capability adapters are needed. This selection\nrequires matching SDK/blocks dev27; see [AUTHORING.md](AUTHORING.md).\n\n```python\nfrom mn_blueprint_blocks import catalog, validate_instance\nfrom mn_blueprint_blocks.testing import BlockHarness\n\ninstance = validate_instance({\n    \"uses\": \"mn.blocks.domain_operation@1\",\n    \"hooks\": {\"operation\": \"domain.analysis:analyze\"},\n})\nharness = BlockHarness(temporary_directory)\nreference = harness.run(instance, {\"count\": 3},\n    hooks={\"operation\": lambda context, inputs: {\"count\": inputs[\"count\"] * 2}})\nassert harness.value(reference) == {\"count\": 6}\n```\n\nHooks are synchronous typed domain functions `(context, value) -> JSON`. They\nmust use `context.invoke` for external effects and `context.observe` for current,\nread-only state. An interrupted non-idempotent effect requires reconciliation;\nit is never silently dispatched again. Returned results are committed artifact\nreferences rather than full reports in coordination messages.\n\nNative computation freezes its prepared request and supports a `project` hook\nafter result validation. The SDK default selects a declared Docker `http_json`\nmodel, materializes bounded binary-artifact payloads only for dispatch, and\nrecovers durable responses without repeating an uncertain request. CT Reader\nuses this path with product-only request, validation and report hooks.\nOptional native `config.response_schema` declares a JSON Schema object for the\nresponse. The SDK validates live and retained values and uses it for structural\nsamples in explicit fake mode, without adding schema fields to the HTTP body.\n\nSee [SPEC.md](SPEC.md) for ownership and persistence guarantees. The test harness\nuses real validation and persistence with explicitly injected synthetic adapters;\nit does not certify a live provider, service, model, or device.\n\nRun the component tests with `python -m pytest packages/blueprint-blocks/tests -q`\nfrom the SDK root, after installing the SDK development dependencies and this\ncomponent together with `packages/common`.\n\nThe SDK block CI gate also runs `tests/test_block_*.py`,\n`tests/test_blueprint_blocks.py`, `tests/test_run_budget.py` and\n`tests/test_workflow_budgets.py`. These cover cross-phase artifact handoff,\ndelivery retries without additional model calls, checkpointed prior usage,\nshared workflow allowances, and model input, token and deadline limits. The\nhandoff tests use separate private stores and explicitly staged input indexes;\nCore receipt transfer and live providers remain separate qualification gates.\n\nThe [authoring guide](AUTHORING.md) covers canonical extension data, default\ncapability declarations, phase contracts, limits and domain hooks. Installed\npackages expose a detached, zero-Python `reference_recipe()` file map alongside\n`catalog()` and `report_document_schema()` for authoring/generation tools.\nThe SDK compiles those declarations through the existing StepSpec/Core workflow.\n",
-        "entry_points": {
-          "mn_sdk.components": {
-            "blueprint-blocks": "mn_blueprint_blocks.provider:get_provider"
-          }
-        },
-        "modules": [
-          "mn_blueprint_blocks"
-        ],
-        "requires_python": ">=3.12"
-      },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks",
-      "version": "1.4.1.dev129"
-    },
-    {
-      "description": "MirrorNeuron SDK collaboration capability",
-      "distribution": "mn-python-sdk-collaboration",
-      "id": "mn-python-sdk-collaboration",
-      "kind": "package",
-      "metadata": {
-        "dependencies": [
-          "mn-python-sdk-common>=1.2,<2.0",
-          "mn-python-sdk-mcp>=1.2,<2.0"
-        ],
-        "documentation": "# Goal work packets\n\n`mn-python-sdk-collaboration` is an independently versioned Python distribution in the\nSDK repository. Deterministic work packets, persistence, and publication through the MCP component.\n\nIt imports no `mn_sdk` modules and can be installed and tested independently.\nThe main SDK supplies runtime-specific adapters from `mn_sdk.integrations`.\n\n```sh\npython -m pip install mn-python-sdk-collaboration==1.3.47\n```\n\nFor editable development, install this project and its sibling component\ndependencies together in one pip command. See the SDK repository README for\nthe complete development command and install-mode verification.\n\nThe package registers `collaboration` in the `mn_sdk.components` entry-point group.\nRegistration creates no services, connections, subprocesses, or model downloads.\nProvider services: `build_work_packet`, `publish_work_packet`.\n\nWith the main SDK installed, integrate through its registry:\n\n```python\nfrom mn_sdk.components import ComponentRegistry\n\nregistry = ComponentRegistry.from_manifest({\"components\": [\"collaboration\"]})\nprovider = registry.get(\"collaboration\")\n```\n\nDirect imports from `mn_sdk_collaboration` remain available to applications that use this\npackage without the main SDK. A blueprint declares components in its dependency\ndocument; installing a package does not enable it in other blueprints.\n\n## Verified communication groups\n\n`mn_sdk.blueprint_collaboration.catalog_collaboration` preserves explicit\n`mn.collaboration.group.v1` declarations with groupKey, peersKey, and maxMembers\n(2–16), alongside goalKey/commonGoalKey, protocol, goalId, accepts, and sameRuntime.\nPeers are structured `{jobId, blueprintId}` stable-Job identities. All members\nmust mutually accept one another. Pair declarations retain capacity two. An\noptional catalog-owned legacyPeerKey names an existing scalar peer field during\nan explicit blueprint upgrade; consumers preserve those pairs until reconfigured.\n\n`mn_sdk.integrations.job_peers.read_group_work_packets` composes the Core client\nwith the transport-neutral MCP reader. It reads multiple declared peers, checks\nexecution-to-stable-Job identity, expected blueprint role and exchange goal, then\nchecks every packet's group_id and exact sorted group_members before returning\nany packets or advanced cursors. Cursors are independent per peer and reset on\nthat peer's restart; consumers scope the cursor map to group identity. Missing\npeers preserve their cursor and return waiting_for_peers. Ambiguity, wrong groups,\nor changed membership fail closed. Calls are bounded, and only final work packets\nare consumed. No peer packet can grant human approval.\n\n`build_goal_work_packet` optionally accepts group_id and group_members. Membership\nmust contain the publisher, be distinct, and fit the sixteen-member bound. Group\nidentity participates in automatic packet IDs; existing pair packets are unchanged.\nThe real-MCP contract test runs three isolated members and verifies that each\nreceives the other two members' scoped work packets without launching work.\n",
-        "entry_points": {
-          "mn_sdk.components": {
-            "collaboration": "mn_sdk_collaboration.provider:get_provider"
-          }
-        },
-        "modules": [
-          "mn_sdk_collaboration"
-        ],
-        "requires_python": ">=3.12"
-      },
-      "source": "reference:mn-python-sdk/packages/collaboration",
-      "version": "1.4.1.dev129"
-    },
-    {
-      "description": "MirrorNeuron SDK common capability",
+      "description": "SDK common component (mn_sdk.common)",
       "distribution": "mn-python-sdk-common",
       "id": "mn-python-sdk-common",
       "kind": "package",
       "metadata": {
-        "dependencies": [
-          "jsonschema>=4.23,<5"
-        ],
-        "documentation": "# Small shared contracts\n\n## Preparation time\n\nSDK-managed lazy setup uses `mn_sdk_common.preparation.runtime_preparation`\nwith a finite, independently enforced allowance. Its paired, attempt-scoped\nevents exclude setup from Core workflow clocks. `PreparationBudget` accounts\nthe union of nested or concurrent setup inside local block hooks and capability\ncalls; ordinary computation, model inference and tools still consume execution\ntime. Cancellation remains active throughout setup. The context is for platform\npreparation, not domain work or arbitrary waits. Deploy matching common, SDK,\nblocks and Core code before preparing updated Jobs.\n\n`mn-python-sdk-common` is an independently versioned Python distribution in the\nSDK repository. Context sanitization, response declarations, event records, prompt fragments, rate limits, streams, and network-policy helpers.\n\nIt imports no `mn_sdk` modules and can be installed and tested independently.\nThe main SDK supplies runtime-specific adapters from `mn_sdk.integrations`.\n\n```sh\npython -m pip install mn-python-sdk-common==1.3.47\n```\n\nFor editable development, install this project and its sibling component\ndependencies together in one pip command. See the SDK repository README for\nthe complete development command and install-mode verification.\n\nThe package registers `common` in the `mn_sdk.components` entry-point group.\nRegistration creates no services, connections, subprocesses, or model downloads.\nProvider services: `safe_context_value`.\n\nWith the main SDK installed, integrate through its registry:\n\n```python\nfrom mn_sdk.components import ComponentRegistry\n\nregistry = ComponentRegistry.from_manifest({\"components\": [\"common\"]})\nprovider = registry.get(\"common\")\n```\n\nDirect imports from `mn_sdk_common` remain available to applications that use this\npackage without the main SDK. A blueprint declares components in its dependency\ndocument; installing a package does not enable it in other blueprints.\n\n`atomic_write_bytes` and `atomic_write_text` default to private mode `0600`. Callers publishing shared\nfiles can pass a keyword-only `mode`; it is applied before atomic replacement.\n`create_parents=True` explicitly creates missing parent directories.\n`atomic_write_json` creates parents, saves sorted indented JSON with private\npermissions, rejects non-finite numbers, and preserves the old file on failed\nserialization. All writers use unique temporary files and clean up failures.\n\n## Human supervision assistance\n\n`mn_sdk_common.assistance.evaluate_assistance` is a pure, read-only policy over\nruntime context, supported capabilities, and local setup readiness. It returns\n`mn.assistance.v1`, a revision, bounded safe context, and at most one typed\nopportunity with a supported action reference. No I/O, execution, permission\ngrants, blueprint-specific rules, or model calls occur. Blocking needs and failures\nprecede results review and optional improvements. Existing/paused schedules,\nstale context, sample mode, and durable caller dispositions constrain suggestions.\nExplicit requests can reopen dismissed help without authorizing its action.\n\n`supervision_context` preserves current failed-step evidence, schedule presence,\nexecution identity, freshness, and active assistance during prompt compaction.\n`conversation_assistance` and `CONVERSATION_POLICY` apply the same practical,\nconcise guidance to read-only Job answers and bounded agents. Reference material\nremains data, and operational effects still require their authoritative contracts.\n\nRate-limit calls can pass `rate_limit_deadline=<time.monotonic() deadline>`.\nLock acquisition and throttle sleeps stop rather than exceeding that deadline.\nCross-process locks use Unix `flock` or Windows byte-range locking, and stale\nmonotonic state after reboot is discarded. No network service is used.\n\nBounded response `operations` may reference any declared user tool, including\nreads. Read operations retain effect `read`; the same explicit UUID correlation,\ninternal poll allowlist and timeout bounds apply. Unknown tools remain invalid.\n\n## Committed artifacts, publications and report documents\n\n`committed_artifacts.CommittedJsonStore` owns immutable atomic JSON/byte files,\ncontained paths, bounded writes, hash-verified references and owner-local locks.\nExisting main SDK committed-artifact imports remain compatibility exports.\nJSON references keep `mn.committed_json/v1`; byte references use\n`mn.committed_bytes/v1`. Writes are capped at 64 MiB; optional modes are 0600 and 0644. `validate_embedded_references` verifies nested committed references.\n`LockDeadlineExceeded` distinguishes lock acquisition expiry from body failures.\n\n`publication.ArtifactWrite`, `publish_bundle` and `verify_publication` publish\nexplicit required/optional artifacts and a receipt. Required authoritative data\ncomes first. Optional rendering failures produce safe code/ID warnings. Retry\nmust use the same content revision/plan and verify saved references. The receipt\nis not a distributed filesystem transaction.\n\n`reports.ReportDocument` is data-only presentation grammar: paragraphs, warnings,\nqualified metrics, tables, cited findings and contained attachments. It rejects\nunknown/executable fields, non-finite JSON, unsafe paths and invalid table widths.\n`report_schema.report_document_schema()` returns a detached Draft 2020-12 grammar\nfor editors/generators. Runtime also checks unique section IDs, row widths and the\n4 MiB UTF-8 byte bound. Renderers live in skills, outside common.\n\n`runtime_preparation(\"model\", purpose=\"ocr\", timeout_seconds=1200)` yields a\nreporter. Call `reporter.update(\"downloading\", current_bytes=received,\ntotal_bytes=total)` or `reporter.update(\"loading\")` for safe workflow progress.\nUse measured bytes/percent only, and keep inference outside the context. An\noptional `event_sink` receives the same records for non-stdout adapters.\n",
-        "entry_points": {
-          "mn_sdk.components": {
-            "common": "mn_sdk_common.provider:get_provider"
-          }
-        },
-        "modules": [
-          "mn_sdk_common"
-        ],
-        "requires_python": ">=3.12"
+        "component": "common",
+        "module": "mn_sdk.common"
       },
-      "source": "reference:mn-python-sdk/packages/common",
-      "version": "1.4.1.dev129"
+      "source": "reference:mn-sdk/python/mn_sdk/contracts/components/catalog.py",
+      "version": "1.4.1.dev125"
     },
     {
-      "description": "Shared MirrorNeuron wire types, configuration, and read-only catalog contracts",
-      "distribution": "mirrorneuron-sdk-contracts",
-      "id": "mirrorneuron-sdk-contracts",
+      "description": "SDK blueprint-blocks component (mn_sdk.blocks)",
+      "distribution": "mn-blueprint-blocks",
+      "id": "mn-blueprint-blocks",
       "kind": "package",
       "metadata": {
-        "dependencies": [
-          "mn-python-sdk-common>=1.3.61.dev38,<2.0",
-          "grpcio>=1.82.1",
-          "protobuf>=7.35.1",
-          "cryptography>=42",
-          "packaging>=24",
-          "jsonschema>=4.23,<5",
-          "referencing>=0.35,<1"
-        ],
-        "documentation": "# MirrorNeuron SDK contracts\n\n`mirrorneuron-sdk-contracts` provides the `mn_sdk_shared` namespace used by\nSurface clients, execution nodes and Python workers. It owns the runtime-control\nprotobuf bindings, connection settings, blueprint schemas and catalog readers.\nThe `api` extra supplies Pydantic for the typed request and response models.\n\nFor application clients, install `mirrorneuron-surface`. For execution nodes,\ninstall `mirrorneuron-runtime`. Both distributions select the contracts they use.\n",
-        "entry_points": {},
-        "modules": [
-          "mn_sdk_shared"
-        ],
-        "requires_python": ">=3.12"
+        "component": "blueprint-blocks",
+        "module": "mn_sdk.blocks"
       },
-      "source": "reference:mn-python-sdk/packages/contracts",
-      "version": "1.4.1.dev129"
+      "source": "reference:mn-sdk/python/mn_sdk/contracts/components/catalog.py",
+      "version": "1.4.1.dev125"
     },
     {
-      "description": "MirrorNeuron SDK job-response capability",
-      "distribution": "mn-python-sdk-job-response",
-      "id": "mn-python-sdk-job-response",
-      "kind": "package",
-      "metadata": {
-        "dependencies": [
-          "mn-python-sdk-common>=1.3.61.dev12,<2.0"
-        ],
-        "documentation": "# Bounded job responses\n\n## Inactive preparation\n\n`warm()` initializes local response state without preparing models, ingesting\nknowledge, or opening source services. Idle Jobs can therefore become ready\nwithout competing with Run admission. The first text, planner, or streamed model\nrequest invokes `prepare_llm`, once per engine across concurrent requests.\nPreparation failures remain visible on that request and are not cached as ready.\nSource and curated knowledge prepare when retrieved. `llm_ready` and `rag_ready`\nreport actual preparation after use; service `ready` describes initialization.\nRuntime integrations may supply `request_scope` to carry the existing Job\nreservation through actual reply work, including durable and streamed requests.\n\n## Durable reply work\n\nThe Job response engine recognizes internal `_mn_response_work` commands with `start`, `read`, and `cancel` actions. It saves a request claim in owner-local `databases/job_response/work.sqlite3` before dispatch and returns `mn.mcp.job_reply_operation.v1` immediately. Snapshots bind Job, blueprint, request, operation and conversation identities, include bounded cumulative answer text, and retain the existing final answer/effects receipt. The question, original conversation ID and assistance intent must match across reconnects; live context changes do not create a second dispatch.\n\nTerminal responses survive owner restart. Read-only interrupted computation may resume under its existing request ID. An uncertain effectful dispatch is reported as interrupted and is never automatically replayed. Read-only cancellation is explicit and becomes terminal only when execution stops; stopping a client observer does not cancel effectful work. Claims retain at most 5,000 recent terminal receipts and permit at most 20 concurrent operations. Existing model/tool budgets remain owner-enforced; socket or desktop observation timeouts do not define completion. The existing read-only activity control exposes `reply_work_capability` without model or tool execution, allowing an API to reject unsupported owners before dispatch. Deploy this component with the matching API and restart native SDK services on Job owners.\n\nCurrent-findings questions such as `What did you find so far?` use live\noperational evidence and declared read tools without requiring unpublished\nMarkdown folders or another source-answer model call. Explicit report/history\nquestions retain their complete-source requirement. The same routing policy\nsupplies the planner's status intent contract.\n\nFailed bounded replies include an optional closed `failure` receipt with `stage`\n(`planner`, `answer`, `sources`) and `reason` (`model_busy`, `model_timeout`,\n`model_response_invalid`, `model_unavailable`, `context_unavailable`). Receipts\ncontain no exception text. Sources and model failures have no tool effect;\nclients must continue rejecting degraded answers and must not describe these\nfailures as lost tool connectivity. A model timeout does not prove saturation.\nUpdate this component and the SDK on the Job owner and restart its native SDK\nservice to activate changes; existing co-worker data needs no reset.\n\nDeclared string arguments accept empty strings when their schema permits them;\ntype, enum, and exact argument-name checks still apply to plans and memory bindings.\nDeclared read tools remain available for paused Runs when the live service and\nits exact tool registry can be verified. Effectful tools retain their existing\nRun-state gates. Neither change adds a model request or service lookup.\n\nThe host runtime may inject a job-scoped folder-context adapter. SDK-prepared\nJobs use it for input/output source questions through Membrane; the component\ndoes not import the main SDK or scan host folders itself. Curated capability\nquestions retain their RAG route. Clients such as OtterDesk consume the same\nanswer and citation contract.\n\nCurated RAG uses the injected document parser during ingestion. Queries retrieve\nthe indexed chunks with the injected embedder through RAG's query contract.\nPreparation, embedding, and retrieval apply the same RAG-owned embedding policy,\nso authored legacy embedding settings cannot change the query's index identity.\n\nQuestions such as `What can you help me review?` and\n`What can this co-worker help me review?` use capability knowledge even\nbefore input/output sources are published. Report and history questions keep\ntheir complete-source requirement.\n\nRead-only capability answers use the declared profile and basic lifecycle\nmetadata, without adding run findings or workflow events to the model prompt\nor citing them as capability evidence. This keeps role questions small even\nafter large runs. Report and history answers use complete prepared source evidence\nwith role, lifecycle and output locators, explicitly marking the omission of the\nduplicated expanded result. Original runtime context and saved artifacts are unchanged.\nAn explicit request to read or query reports/history takes the source route,\nincluding when the same question also asks about capabilities.\nExecution constraints such as `Do not start a run` do not request a memory edit.\nSource prohibitions such as `Do not read history` retain the capability or\nstatus plane. A positive source request in a separate or contrasting clause\nstill requires complete prepared source evidence.\n\n`mn-python-sdk-job-response` is an independently versioned Python distribution in the\nSDK repository. A response engine with injected LLM, embedding and MCP adapters; separate answer contracts, conversation persistence, and bounded tool-agent state.\n\nIt imports no `mn_sdk` modules and can be installed and tested independently.\nThe main SDK supplies runtime-specific adapters from `mn_sdk.integrations`.\n\n```sh\npython -m pip install mn-python-sdk-job-response==1.3.47\n```\n\nFor editable development, install this project and its sibling component\ndependencies together in one pip command. See the SDK repository README for\nthe complete development command and install-mode verification.\n\nThe package registers `job-response` in the `mn_sdk.components` entry-point group.\nRegistration creates no services, connections, subprocesses, or model downloads.\nProvider services: `create_engine`, `mcp_adapter`.\n\nWith the main SDK installed, integrate through its registry:\n\n```python\nfrom mn_sdk.components import ComponentRegistry\n\nregistry = ComponentRegistry.from_manifest({\"components\": [\"job-response\"]})\nprovider = registry.get(\"job-response\")\n```\n\nDirect imports from `mn_sdk_job_response` remain available to applications that use this\npackage without the main SDK. A blueprint declares components in its dependency\ndocument; installing a package does not enable it in other blueprints.\n\nThe `mcp` and `rag` extras install those integrations only when required.\nThe engine requires an explicit `llm_client`; the SDK integration factory\ncomposes the runtime model gateway and declared response-agent adapter.\n\nA bounded agent that declares `watch_operator_activity` also supports the\ninternal owner-node activity-watch request used by the Job MCP adapter. The\nagent resolves its Run-scoped MCP service, verifies the exact declared tool\nregistry, receives one `mn.mcp.job_activity.v1` envelope through MRTR, and\nreturns it without invoking the LLM planner or persisting a synthetic chat turn.\n\nImmediate bounded read replies preserve service-authored `summary` text up to\n8,000 characters, including timed observations and coverage qualifications.\nLonger summaries end with an explicit ellipsis. Other short status/message\nfields keep their 500-character display limit.\n\nWhen Job RAG is enabled, capability, status, and explanation questions retrieve\nrelevant references before planning; explicit memory mutations use the structured\nmemory path. Current observations come from live context or declared read tools.\nRetrieved documents are data, and synthetic examples never establish live findings.\n\nCapability and findings questions retrieve local Job knowledge. Prompt compaction prioritizes that grounding over bulky historical context, and citations remain attached to answers.\n\nRead-only answer prompts summarize workflow activity before reducing published\nresults. Oversized operational context bounds prose and list entries with an\nexplicit projection marker while retaining structured keys and scalar result\nfacts. A result that still cannot fit fails visibly instead of being silently\nremoved. Complete folder-source evidence keeps its existing all-or-error budget.\n\nJob answers and bounded planners share the common assistance policy: answer the\nhuman's question, explain uncertainty, and offer one supported next step. Brief\npractical help is permitted; extended plans require a request. The compact\nsupervision packet retains failure evidence, schedules, and accepted assistance\nwhen conversation history is reduced. These changes do not enable undeclared\ntools, execution, or a response service on a blueprint that disabled it.\n\nDeclared asynchronous read operations use the same correlated receipt and internal\npoll as effectful operations. Their effect remains `read`, and completion updates\nthe original turn rather than holding the MCP call open. Authored terminal summaries\nretain up to 8,000 characters and mark truncation explicitly.\n\nBounded agents select a declared tool before loading folder source text. A read\ntool performs its own retrieval. Direct document answers still retrieve complete\nsource evidence after planning, through a separate read-only model request.\nThis avoids duplicate retrieval and prevents growing outputs from filling the\ntool planner's prompt. Curated capability RAG remains available.\n\nRead-only replies, like bounded agents, return the existing closed failure receipt\nfor fatal source and model errors. Folder evidence may contain recoverable\nlimitations describing escaped bytes/control characters and unavailable documents;\nthese are reference evidence metadata, not fatal warnings. Answers must disclose\nincomplete coverage when relevant and must not claim unavailable sources were read.\n\nCurrent-work questions such as “what are you working on”, “what are you doing”\nand completion-time questions use the operational context plane. They do not\nrequire converted input/output documents. Explicit saved-source read requests\nretain precedence; unknown completion times are not invented.\n\nExpected source absence is a conversational outcome: missing prepared folders,\nunreadable requested sources, no matches, and incomplete/oversized evidence return\nan empty evidence packet with `retrieval_status` and `evidence_complete: false`.\nThey do not create model-outage or fatal source receipts. Actual service, ownership,\nprotocol and timeout failures remain errors. Explicit indexing-pending metadata\npermits explaining that records are still being processed; no matches alone does\nnot justify that claim. The reply model can explain what is unknown and suggest\none useful next step, without claiming unread or incomplete evidence was read.\n",
-        "entry_points": {
-          "mn_sdk.components": {
-            "job-response": "mn_sdk_job_response.provider:get_provider"
-          }
-        },
-        "modules": [
-          "mn_sdk_job_response"
-        ],
-        "requires_python": ">=3.12"
-      },
-      "source": "reference:mn-python-sdk/packages/job-response",
-      "version": "1.4.1.dev129"
-    },
-    {
-      "description": "Job MCP services, discovery, and verified peer update contracts.",
-      "distribution": "mn-python-sdk-mcp",
-      "id": "mn-python-sdk-mcp",
-      "kind": "package",
-      "metadata": {
-        "dependencies": [
-          "mn-python-sdk-common>=1.3.61.dev12,<2.0",
-          "mcp>=2.2,<3",
-          "jsonschema>=4.23,<5"
-        ],
-        "documentation": "# MCP client and job exchange server\n\n`mn-python-sdk-mcp` is an independently versioned Python distribution in the\nSDK repository. Bounded MCP transport operations, service discovery through an injected runtime client, and an idempotent SQLite job exchange store/server.\n\nThe server targets MCP protocol `2026-07-28`. Its `request_peer_input` tool\nuses Multi Round-Trip Requests (MRTR): the server returns `input_required`, the\ncalling AI co-worker or chat client supplies the requested form response, and\nthe client retries the original call with the opaque request state. Input is\nbounded and is not persisted by this package.\n`call_mcp_tool(..., elicitation_handler=...)` lets another AI co-worker or chat\nadapter answer those forms with a string, a response mapping, or an explicit\nMCP elicitation result. Returning `None` cancels the requested input.\n\n`timeout_seconds` bounds the complete client operation, including initialization\nand transport cleanup. HTTP reads, writes and pool waits use that same deadline;\nconnections remain bounded to ten seconds or the shorter requested deadline.\nLong-running model or Membrane queries do not inherit HTTP's five-second default.\n\n`job_activity_input_required(...)`, `job_activity_from_elicitation(...)`, and\n`resolve_job_activity_receipt(...)` provide the corresponding bounded MRTR\nenvelope for job-originated activity and let an MCP client relay it safely.\nThe client acknowledges transport receipt automatically; that receipt never\napproves or acknowledges a product-level human notice.\n`create_mrtr_mcp_server(...)` creates a bare loopback server for blueprints\nthat must expose an exact domain tool registry.\n\nIt imports no `mn_sdk` modules and can be installed and tested independently.\nThe main SDK supplies runtime-specific adapters from `mn_sdk.integrations`.\n\n```sh\npython -m pip install mn-python-sdk-mcp==1.3.47\n```\n\nFor editable development, install this project and its sibling component\ndependencies together in one pip command. See the SDK repository README for\nthe complete development command and install-mode verification.\n\nThe package registers `mcp` in the `mn_sdk.components` entry-point group.\nRegistration creates no services, connections, subprocesses, or model downloads.\nProvider services: `call_tool`, `list_tools`, `create_server`, `http_config`.\n\nWith the main SDK installed, integrate through its registry:\n\n```python\nfrom mn_sdk.components import ComponentRegistry\n\nregistry = ComponentRegistry.from_manifest({\"components\": [\"mcp\"]})\nprovider = registry.get(\"mcp\")\n```\n\nDirect imports from `mn_sdk_mcp` remain available to applications that use this\npackage without the main SDK. A blueprint declares components in its dependency\ndocument; installing a package does not enable it in other blueprints.\n\nUse optional activity `details` for short supporting measurements such as confidence. Provide a list of `{label, value}` strings; clients may render these below the message. Do not include raw internal metadata or credentials.\n\nActivity may include one optional `image`: `{run_id, mime_type, data, title, alt,\ncaption}`. `data` is strict base64 for a JPEG of at most 75 KiB, and `mime_type`\nmust be `image/jpeg`. Required run identity and display text bind the preview to\nits event. Invalid media is omitted while the notice remains deliverable. Remote\nURLs, paths and executable image formats never cross this contract. The encoded\nMRTR envelope is bounded to 128 KiB. Clients should persist each event's preview\ninstead of resolving a mutable latest-frame URL. Optional `notice_id` lets a\nclient reconcile activity with the same run's runtime human notice; a transport\nreceipt is not product acknowledgement or approval.\n\n`JobExchangeStore.latest_record(kind, include_staged=True)` reads the newest\nrecord without the snapshot history limit. Use it for initial activity-watch\ncursors, then continue from the delivered record's revision with `updates`.\n\n## Verified peer work packets\n\n`resolve_stable_job_id(execution_id, runtime_client=...)` verifies the Core\nexecution record. `read_peer_work_packets` discovers the caller-selected peer,\nrejects ambiguous services and wrong Job/goal/role identities, and reads at most\n100 final result updates. A restarted execution resets its revision cursor; an\nabsent peer preserves the cursor and returns `waiting_for_peer`. The caller owns\npeer selection, role policy and packet interpretation. These helpers accept an\ninjected runtime client and import no main-SDK modules.\n\n## Verified communication groups\n\n`mn_sdk.blueprint_collaboration.catalog_collaboration` preserves explicit\n`mn.collaboration.group.v1` declarations with groupKey, peersKey, and maxMembers\n(2–16), alongside goalKey/commonGoalKey, protocol, goalId, accepts, and sameRuntime.\nPeers are structured `{jobId, blueprintId}` stable-Job identities. All members\nmust mutually accept one another. Pair declarations retain capacity two. An\noptional catalog-owned legacyPeerKey names an existing scalar peer field during\nan explicit blueprint upgrade; consumers preserve those pairs until reconfigured.\n\n`mn_sdk.integrations.job_peers.read_group_work_packets` composes the Core client\nwith the transport-neutral MCP reader. It reads multiple declared peers, checks\nexecution-to-stable-Job identity, expected blueprint role and exchange goal, then\nchecks every packet's group_id and exact sorted group_members before returning\nany packets or advanced cursors. Cursors are independent per peer and reset on\nthat peer's restart; consumers scope the cursor map to group identity. Missing\npeers preserve their cursor and return waiting_for_peers. Ambiguity, wrong groups,\nor changed membership fail closed. Calls are bounded, and only final work packets\nare consumed. No peer packet can grant human approval.\n\n`build_goal_work_packet` optionally accepts group_id and group_members. Membership\nmust contain the publisher, be distinct, and fit the sixteen-member bound. Group\nidentity participates in automatic packet IDs; existing pair packets are unchanged.\nThe real-MCP contract test runs three isolated members and verifies that each\nreceives the other two members' scoped work packets without launching work.\n\n## Standard Job MCP supervision\n\nEvery blueprint declares the required `mn.mcp` extension independently of\n`mn.response`. The versioned profile is `mn.mcp.supervision.v1`; the public\nendpoint is `/api/v1/jobs/{job_id}/mcp`. The prepared Job stores the installed\nmanual from `knowledge/user_manual.md`, its SHA-256, and its declared tool\nschemas. Discovery works before a run and while a domain service is offline.\n\nThe SDK MCP component owns these common tools: `get_user_manual`,\n`get_capabilities`, `get_job_profile`, `get_job_context`, `get_run_status`,\n`get_run_results`, `start_run`, `pause_run`, `resume_run`, `stop_run`,\n`watch_job_activity`, and `get_operation_status`. `ask_job` and `get_job_turn`\nare optional conversation tools. Asking never starts or resumes work. Reads\nwithout a run ID select the latest run and return an explicit empty run when\nwork has never started. Pause preserves resumability; stop cancels execution.\nRun controls accept only runtime-issued execution IDs belonging to the bound\nJob. Output IDs remain distinct from Job and execution IDs.\n\nDomain tools use unprefixed verb-resource `lower_snake_case` names, descriptions,\nnative JSON argument types, input/output schemas, and effect annotations.\nShared names are reserved. Readiness, service selection, activity, and async\ncompletion bindings belong in the declaration. The SDK stages the manual and\nregisters, validates, and wraps declared tools; blueprints implement domain\nbehavior. Domain polling uses the same `get_operation_status` public surface.\n\nEvery ordinary result uses `mn.mcp.tool_result.v1` in `structuredContent`, with\n`tool`, `request_id`, `job_id`, `blueprint_id`, `run_id`, `status`,\n`operation_id`, typed `data`, and structured `error`. Operation states are\n`accepted`, `running`, `completed`, `failed`, `cancelled`, `superseded`, and\n`timed_out`; actual workflow state stays in `data`. Acceptance is not observed\ncompletion. Mutations require caller-generated request IDs; durable Job-scoped\nclaims deduplicate identical retries and reject conflicting reuse. Operation\npolling stays bound to its original Job and run. MCP input-required responses\ncontinue to use the existing MRTR protocol.\n\nLaunch credentials travel only in authenticated, main-process-supplied\n`_meta[\"mn.launch\"]` request metadata, validated through the existing launch\ncontract. They are excluded from advertised arguments, tool results, logs,\nconversation history, and durable operation records. REST and MCP transitions\nuse the same SDK integration helper; Core owns actual execution state. The API\nowns authentication, endpoint identity, and owner routing.\n\nThis is a coordinated replacement with no public compatibility aliases.\n`get_latest_run` is replaced by `get_run_status`; `free_play` is renamed\n`start_free_play`. Configuration, scheduling, approvals, retries, and destructive\ndata management retain their existing APIs. GTM peer collaboration retains its\nseparate read-only capability and gains no lifecycle authority.\n\n## MCP Skills\n\nThe supervision server implements the stable\n[`io.modelcontextprotocol/skills` extension](https://skills.extensions.modelcontextprotocol.io/specification/stable/skills)\non MCP 2026-07-28 and later. `server/discover` advertises the extension and\nresources support. `skills/list` and `skills/get` return a complete, private\ncacheable manifest; `resources/read` serves exactly its declared files. Optional\n`resources/directory/read` supports bounded directory exploration. Unknown skill\nURIs, cursors, and resource paths return `-32602`.\n\nThe SDK generates one `skill://<blueprint-name>/SKILL.md`, the installed\n`references/user_manual.md`, and `references/tools.json`. Each manifest entry\nincludes its exact UTF-8 byte size and SHA-256 digest. The prepared Job's blueprint\nrevision and manual remain authoritative even when the catalog changes or a\nworker is offline. Loading a skill grants no action permission. Live readiness\nstill comes from `get_capabilities`; runtime receipts establish completion.\n\nPublic request IDs are opaque strings. For declared `request_id_argument` bindings, the SDK preserves UUID request IDs and deterministically derives a Job-scoped UUID for other IDs before forwarding to a private worker. Public operation IDs remain independent; clients poll the accepted operation ID or recover a lost acceptance by its original request ID. A worker rejection produces a failed operation with a structured error.\n\n## Durable run-control confirmation\n\n`get_operation_status` accepts exactly one of `operation_id` or `request_id`.\nBoth resolve the original Job-scoped journal record and validate its saved Job\ngeneration. Request lookup recovers a lost acceptance without repeating an\neffect. Runtime restart retains the original launch/transition binding; a\nmissing or inaccessible journal is a typed unresolved result, never permission\nto submit another launch.\n\nFor lifecycle calls, a protocol error can include `data.dispatched: false`\nwhen a pre-dispatch check fails. The API also supplies this field when the\nowner rejects the invocation at its routing check. Clients can retry a\ntransient rejection with the same request ID and inputs. An interrupted\ninvocation with unknown dispatch status requires receipt lookup.\n\nStart, pause, resume and stop have no observation-only deadline. Individual\nnetwork deadlines and actual execution/domain budgets remain bounded. Only\nauthoritative operation receipts establish terminal outcomes; routing and\nconnection interruptions (including identity and capability reads) are typed\nMCP protocol errors. Read-only routing compares Job, owner and data generation;\nordinary Job revision remains a mutation precondition, not a read precondition.\nOwner changes require a fresh route. Legacy run-control records marked time",
-        "entry_points": {
-          "mn_sdk.components": {
-            "mcp": "mn_sdk_mcp.provider:get_provider"
-          }
-        },
-        "modules": [
-          "mn_sdk_mcp"
-        ],
-        "requires_python": ">=3.12"
-      },
-      "source": "reference:mn-python-sdk/packages/mcp",
-      "version": "1.4.1.dev129"
-    },
-    {
-      "description": "MirrorNeuron SDK models capability",
-      "distribution": "mn-python-sdk-models",
-      "id": "mn-python-sdk-models",
-      "kind": "package",
-      "metadata": {
-        "dependencies": [
-          "mn-python-sdk-common>=1.2,<2.0"
-        ],
-        "documentation": "# Generic model contracts and inference\n\n`mn-python-sdk-models` is an independently versioned Python distribution in the\nSDK repository. Model references, immutable prepared bindings, input validation, and bounded JSON inference. Runtime preparation is injected through ModelPreparer/RuntimeModelAccess protocols.\n\nIt imports no `mn_sdk` modules and can be installed and tested independently.\nThe main SDK supplies runtime-specific adapters from `mn_sdk.integrations`.\n\n```sh\npython -m pip install mn-python-sdk-models==1.3.47\n```\n\nFor editable development, install this project and its sibling component\ndependencies together in one pip command. See the SDK repository README for\nthe complete development command and install-mode verification.\n\nThe package registers `models` in the `mn_sdk.components` entry-point group.\nRegistration creates no services, connections, subprocesses, or model downloads.\nProvider services: `prepare_model`, `create_response`, `request_json`.\n\nWith the main SDK installed, integrate through its registry:\n\n```python\nfrom mn_sdk.components import ComponentRegistry\n\nregistry = ComponentRegistry.from_manifest({\"components\": [\"models\"]})\nprovider = registry.get(\"models\")\n```\n\nDirect imports from `mn_sdk_models` remain available to applications that use this\npackage without the main SDK. A blueprint declares components in its dependency\ndocument; installing a package does not enable it in other blueprints.\n\n## Embeddings and resident model ownership\n\n`mn_sdk_models.embeddings.unit_vector` validates finite, nonzero vectors of at\nmost 4,096 dimensions and returns normalized values. `cosine` compares vectors\nin the same embedding space. Similarity is not calibrated confidence.\nBlueprints own encoders, checkpoints, preprocessing and backend packages; the\nSDK has no model-specific MobileCLIP dependency or preparation command.\n\n`LocalModelService` composes an injected handler on an OS-selected loopback port.\nIt accepts one active request, rejects concurrent work, bounds bodies and authenticates\nwith a private scope-bound binding. Callers own lifecycle, model choice and payload\npolicy. Credentials never enter response data or logs.\n",
-        "entry_points": {
-          "mn_sdk.components": {
-            "models": "mn_sdk_models.provider:get_provider"
-          }
-        },
-        "modules": [
-          "mn_sdk_models"
-        ],
-        "requires_python": ">=3.12"
-      },
-      "source": "reference:mn-python-sdk/packages/models",
-      "version": "1.4.1.dev129"
-    },
-    {
-      "description": "Knowledge retrieval, optional local context, and exact source citation contracts.",
-      "distribution": "mn-python-sdk-rag",
-      "id": "mn-python-sdk-rag",
-      "kind": "package",
-      "metadata": {
-        "dependencies": [
-          "mn-python-sdk-common>=1.2,<2.0",
-          "mn-python-sdk-models>=1.3.58.dev45,<2.0",
-          "duckdb>=1.5,<2"
-        ],
-        "documentation": "# Knowledge indexing and retrieval\n\n`mn-python-sdk-rag` is an independently versioned Python distribution in the\nSDK repository. Separate configuration, chunking, embedding, indexing, retrieval, persistence, and session modules. Embedding runtimes and stores can be injected for deterministic tests.\n\nIt imports no `mn_sdk` modules and can be installed and tested independently.\nThe main SDK supplies runtime-specific adapters from `mn_sdk.integrations`.\n\n```sh\npython -m pip install \"mn-python-sdk-rag>=1.3.58.dev0,<2\"\n```\n\nFor editable development, install this project and its sibling component\ndependencies together in one pip command. See the SDK repository README for\nthe complete development command and install-mode verification.\n\nThis source contract requires the matching SDK/RAG and document/OCR skill family\nfrom 1.3.58 onward. Publish/install matching wheels before binary rollout.\n\nThe package registers `rag` in the `mn_sdk.components` entry-point group.\nRegistration creates no services, connections, subprocesses, or model downloads.\nProvider services: `build_embedder`, `index_knowledge_dir`, `retrieve_knowledge`, `memory_store`, `prepare_knowledge`.\n\nWith the main SDK installed, integrate through its registry:\n\n```python\nfrom mn_sdk.components import ComponentRegistry\n\nregistry = ComponentRegistry.from_manifest({\"components\": [\"rag\"]})\nprovider = registry.get(\"rag\")\n```\n\nDirect imports from `mn_sdk_rag` remain available to applications that use this\npackage without the main SDK. A blueprint declares components in its dependency\ndocument; installing a package does not enable it in other blueprints.\n\nFor small caller-owned corpora, `DocumentIndex` supplies content-addressed\nin-memory indexing and exact `EvidenceSpan` results. `SingleTextEmbedder`\nadapts the component's batch embedder to its query/document interface; use\n`HashingEmbedder` only for deterministic offline behavior.\n\n## Canonical external knowledge and DuckDB\n\nThe sole persistent backend is `duckdb`; `duckdb>=1.5,<2` is installed with the\nRAG distribution. `DuckDBRagStore` performs exact cosine search with\n`array_cosine_similarity()` over dimension-specific `FLOAT[d]` tables. Trusted\nscope and path/section filters precede ranking; score ties use chunk IDs.\nThere is no VSS/HNSW extension or running vector server.\n\nParsed knowledge is authoritative on disk. A `mn.rag_corpus.v1` manifest selects\nimmutable `documents/<source-id>/<markdown-sha256>.md` revisions, records original\nsource hashes, parser identity, extraction method, available location provenance,\nand visible unsupported/failed statuses. Raw originals remain in their knowledge\ndirectory. Generated canonical directories are excluded from raw discovery.\nUnchanged source/parser identities reuse their revisions. Removed sources leave\nthe active manifest; previous revision files remain, with no automatic cleanup.\n\nJob paths:\n\n- Markdown: `$MN_JOB_DATA_DIR/knowledge/canonical/<scope-id>/`.\n- Vector index: `$MN_JOB_DATA_DIR/databases/rag/knowledge.duckdb`.\n\nStandalone paths:\n\n- Markdown: `$MN_HOME/rag/<namespace>/<blueprint_id>/knowledge/<scope-id>/`.\n- Vector index: `$MN_HOME/rag/<namespace>/<blueprint_id>.duckdb`.\n\nScope includes namespace, job, blueprint and logical index. Neither corpus nor\nindex uses Membrane runtime memory. A RAG application identifier and schema\nversion reject unrelated databases. Only explicitly supplied external knowledge\nenters this corpus; startup input intake and runtime observations remain separate.\n\n`ParsedKnowledgeDocument` is the injected parser contract: complete Markdown,\nsource identity, parser identity, extraction method, completeness and provenance.\nThe core component reads UTF-8 Markdown/text/JSON/YAML directly; the main SDK\nlazily composes the existing document-reading skill for HTML/CSV/office inputs and\nthe OCR skill for PDFs/images. Install these skills in workers that ingest such\nformats. OCR starts only when embedded text is insufficient. Conversion failures,\nmissing dependencies and explicitly incomplete/preview-only output fail visibly;\npreviews and summaries never become canonical documents. Formats and extraction\nquality remain bounded by the installed parsers; original files remain available.\n\nDuckDB contains vectors, document/chunk locators, headings, byte boundaries,\nhashes, embedding identity and bounded control metadata. It stores no document\nor chunk bodies, including state JSON. Exact UTF-8 span chunking preserves\nwhitespace, headings, tables and overlap; the embedder receives these exact spans.\nPhysical embedding limits bound overlap when it cannot fit, and oversized single\nwords advance through contiguous UTF-8 spans. Duplicate locators are indexed once.\nRetrieval verifies authorized Markdown paths, hashes and UTF-8 byte boundaries,\nthen hydrates chunk text and original-source citations with canonical locators.\nMissing/changed Markdown produces a stale-index error.\n\nPublication writes immutable files before atomically replacing the manifest,\nthen commits vectors, locators and index state in one DuckDB transaction. Queries\nrequire the indexed manifest hash to match the active manifest. A failed update\npreserves canonical files and leaves an unavailable/stale index for repair.\nRun workers and the native response service share one job-scoped Unix-socket owner,\nwith single-flight preparation and explicit shutdown before database cleanup.\n\n`delete_blueprint_index()` deletes only the vector index. `reindex_knowledge()`\nrebuilds it from canonical Markdown without reading/reparsing originals; embeddings\nstill require the configured embedder. With the SDK installed, the equivalent CLI\nis `mn-rag reindex --blueprint-id <blueprint-id>` (set job environment when rebuilding\na job). `export_knowledge_corpus(config, bundle_root)` creates `mn.rag_export.v2`\nMarkdown/manifest snapshots. Bundle restoration rebinds them to the destination\nscope and rebuilds vectors on preparation. Old database-only exports are rejected.\nMilvus dependencies, aliases, storage classes and migration commands are removed;\nold indexes receive no migration work.\n\nStop active jobs and drain response requests before activating matching SDK, RAG,\nparser-skill and worker packages together. The first preparation builds the fresh\ncorpus/index. Source edits do not replace already running worker environments.\n\n## Offline reference retrieval\n\n`LexicalKnowledgeIndex(records)` supplies bounded SQLite FTS5 lexical retrieval of\ncurated records without an embedding service. Each record includes id, title, text,\nsource_url, reviewed_at and jurisdiction. `retrieve(query, top_k=4, max_chars=6000)`\nreturns whole attributed records, record hashes and the index fingerprint; no matches\nreturns no citations. This is lexical RAG, not semantic retrieval or an authority\nvalidator. The caller owns knowledge selection, applicability, and failure policy.\nCall `close()` after use. The component registry exposes `lexical_index`.\n\n## EmbeddingGemma 2 managed embeddings\n\nThe sole managed RAG embedding model is\n`hf.co/MirrorNeuronLab/embeddinggemma-2-GGUF:Q4_K_M` (Docker's canonical identity:\n`huggingface.co/mirrorneuronlab/embeddinggemma-2-gguf:Q4_K_M`). Its Q4_K_M text\nbackbone and automatically downloaded Q8_0 vision/audio companion embed text,\nimages and audio into a shared, normalized 768-dimensional space. Generation\nuses its existing model selection. `rag-embedding` and `embeddinggemma-2`\nselect this model; the old EmbeddingGemma names are removed. Rebuild indexes\ncreated with another model, even when their vector dimensions match.\n\nThe catalog prepares a separate native Docker Model Runner with checksum-pinned\nupstream llama.cpp b12032 (`dde879bc4`), including Gemma4 vision/audio support.\nIts explicit backend arguments replace the runner's obsolete Mac `--no-mmap`\ndefault; existing model runners retain their own configuration. Preparation\nverifies a 2,048-token context, embedding mode, and\n`--batch-size 2048 --ubatch-size 2048 --pooling mean` against the exact model,\nbackend and operation mode. A matching context without these flags is\nreconfigured; unconfirmed settings fail closed. Embeddings load on first\ninference. Embedding context does not grow automatically.\n\nQueries use `task: search result | query: ` and documents use\n`title: none | text: `. Text inputs include prefix overhead and eight reserved\nspecial tokens in a conservative UTF-8 byte bound. Chunking preserves complete\ntext while fitting the configured 2,048-token microbatch. Images and audio use\ncontent objects in the embeddings API's `input` array, without text prefixes:\n\n```json\n{\n  \"input\": [\n    {\n      \"content\": [\n        {\n          \"type\": \"image_url\",\n          \"image_url\": { \"url\": \"data:image/png;base64,...\" }\n        }\n      ]\n    },\n    {\n      \"content\": [\n        {\n          \"type\": \"input_audio\",\n          \"input_audio\": { \"data\": \"<base64 WAV>\", \"format\": \"wav\" }\n        }\n      ]\n    }\n  ],\n  \"encoding_format\": \"float\"\n}\n```\n\nThe opt-in SDK smoke checks separate text, image and audio inputs, mixed batches,\nfinite normalized vectors, text relevance, repeated inference and a token-dense\ninput larger than the old 512-token microbatch:\n\n```bash\nMN_TEST_EMBEDDINGGEMMA2_API_BASE=http://localhost:<runner-port>/engines/llama.cpp/v1 \\\n  python -m pytest tests/test_embeddinggemma2_live.py -q\n```\n\nIndex metadata records the embedding model, prefixes, chunking settings and actual\nvector dimension. A query identity/dimension mismatch requires an explicit rebuild\nand never alters existing vectors. Changed corpora cannot serve their old index.\n\nResponse-service inference uses internal request-scoped residency. Preparation\ncreates no permanent synthetic-run reference; owner-side request leases retain\nthe model until inference ends. Owner requests without run metadata receive a\ntemporary reference too, since an OpenAI-compatible embedding hop may strip it.\nThe last reference unloads it only when no other\nrequest or running job needs it. Failed unload records remain retryable; lost\nleases after a native-service restart are treated as ambiguous rather than forcing\nan unload. Upgrade native SDK, gateway callbacks and response-service components\ntogether after draining requests. Source changes do not replace installed binaries.\n\n## Replacement validation (2026-10-03)\n\nThe offline SDK/RAG/response-service suite passed 1,594 tests; parser-skill tests\npassed 54 with two opt-in live OCR tests skipped. The installer component contract\npassed seven tests. Fresh editable and wheel environments verified foundation\nisolation and all seven registered components, including DuckDB installation and\nabsence of removed migration modules. Tests cover exact spans, deterministic\ncosine ranks/ties, scope filters, parser failures/reuse, transactional rollback,\nmanifest publication failure, corpus-only restoration, database deletion/rebuild,\nseparate runtime-memory bytes, and two-worker single-flight owner restart/shutdown.\n\nA local deterministic fixture with 1,002 three-dimensional vectors measured\n1.3 ms median exact query plus verified Markdown hydration (top five), about\n0.43 seconds to build, and a 2.1 MB DuckDB file. This is a small fixture measurement,\nnot a production embedding benchmark or a latency guarantee.\n\nThe broader API suite reached 86.1% coverage with 366 passes and two legacy\ncontext-engine assertions failing outside RAG. The wider blueprint suite includes\nhistorical `mn-blueprints` paths, missing companion fixtures and unrelated failures;\ncurrent catalog RAG contracts and affected drug-discovery/CCTV tests are checked\nseparately. No live model/OCR service, Docker worker-image build, published release,\nor runtime rollout was exercised by these checks.\n\nThe public documentation-site counterpart remains pending because its checkout\nis unavailable in this workspace. Runtime activation is a separate rollout step;\nonly test and isolated verification environments were updated here.\n\n## Shared local context and exact",
-        "entry_points": {
-          "mn_sdk.components": {
-            "rag": "mn_sdk_rag.provider:get_provider"
-          }
-        },
-        "modules": [
-          "mn_sdk_rag"
-        ],
-        "requires_python": ">=3.12"
-      },
-      "source": "reference:mn-python-sdk/packages/rag",
-      "version": "1.4.1.dev129"
-    },
-    {
-      "description": "MirrorNeuron runtime node lifecycle and execution preparation services",
-      "distribution": "mirrorneuron-runtime",
-      "id": "mirrorneuron-runtime",
-      "kind": "package",
-      "metadata": {
-        "dependencies": [
-          "mirrorneuron-sdk-contracts[api]>=1.4.1.dev108,<2",
-          "mirrorneuron-python-sdk[runtime,local-source]>=1.4.1.dev108,<2",
-          "httpx>=0.27,<1",
-          "pydantic>=2.10,<3",
-          "websockets>=14,<17",
-          "typer>=0.9",
-          "rich>=13"
-        ],
-        "documentation": "# MirrorNeuron runtime node\n\n`mirrorneuron-runtime` owns host lifecycle, native service hosting, preparation,\nand runtime monitors. Full and `--runtime-only` binary installations install this\npackage and its `mirrorneuron-python-sdk` worker dependency. Application clients\ninstall the sibling `mirrorneuron-surface` package. Both roles use the wire\nprotocol from `mirrorneuron-sdk-contracts`.\n\n`mn-runtime start`, `status`, and `stop` manage the selected installation.\nCleanup receipts include `dry_run`. When image cache cleanup is requested,\nthe `cache` object reports the selected images and their reclaimed bytes.\nApplication surfaces connect to Core's authenticated RuntimeControlService.\nThe private native service is not an application REST API.\n\nCore publishes separate ranges for Blueprint Web UIs and loopback service\nports. Startup checks both ranges on the host. If Docker reports a conflict\nwithin an automatic range, startup tries another available block and saves the\nsuccessful mapping for future starts. Set `MN_BLUEPRINT_WEB_UI_PORT_START`\nand `MN_BLUEPRINT_WEB_UI_PORT_END`, or `MN_AUTO_PORT_START` and `MN_AUTO_PORT_END`,\nto pin a range for the installation.\n\nFull installations finish startup only after the browser proxy passes its health\ncheck and its URL is published in `runtime-endpoints.json`. Proxy readiness has a\nbounded 120-second wait to allow cold package installation or source builds.\nAn unavailable proxy produces `MN_SURFACE_START_FAILED`, leaves execution running,\nand omits the endpoint; inspect its logs and retry `mn runtime restart-sidecars\n--web-ui`. A successful command never leaves desktop consumers with a missing\nproxy endpoint. Runtime-only installations do not start or require a surface.\n\nEach native SDK startup waits for Core ownership queries, then performs one\nunused-model cleanup pass. It unloads idle runtime-owned models and stops unused\nshared GPU model services, including services whose original Job disappeared.\nActive Jobs borrowing a service retain it. Active or paused runs, surviving\nrequest leases, current preparation and uncertain ownership preserve residency.\nDownloaded weights, images, volumes and configuration are retained. The pass is\nindependent of periodic native-resource cleanup and cannot race model acquisition\nor Compose attachment.\n\n## Run-control observation\n\nThe native supervision adapter keeps read-only routing independent of ordinary\nJob revisions while retaining Job identity, owner and generation checks. Deploy\nwith the matching common/MCP component and API for request-ID operation lookup.\nConnection loss never authorizes another run; execution budgets and mutation\npreconditions remain enforced.\n",
-        "entry_points": {},
-        "modules": [
-          "mn_runtime"
-        ],
-        "requires_python": ">=3.12"
-      },
-      "source": "reference:mn-python-sdk/packages/runtime",
-      "version": "1.4.1.dev129"
-    },
-    {
-      "description": "MirrorNeuron SDK web-ui capability",
+      "description": "SDK web-ui component (mn_sdk.web_ui)",
       "distribution": "mn-python-sdk-web-ui",
       "id": "mn-python-sdk-web-ui",
       "kind": "package",
       "metadata": {
-        "dependencies": [
-          "mn-python-sdk-common>=1.3.61.dev25,<2.0"
-        ],
-        "documentation": "# Job Web UI and static reports\n\n`mn-python-sdk-web-ui` is an independently versioned Python distribution in the\nSDK repository. Job-owned Web UI bindings and bounded static run reports. UI ownership fields are validated before files are written.\n\nIt imports no `mn_sdk` modules and can be installed and tested independently.\nThe main SDK supplies runtime-specific adapters from `mn_sdk.integrations`.\n\n```sh\npython -m pip install mn-python-sdk-web-ui==1.3.47\n```\n\nFor editable development, install this project and its sibling component\ndependencies together in one pip command. See the SDK repository README for\nthe complete development command and install-mode verification.\n\nThe package registers `web-ui` in the `mn_sdk.components` entry-point group.\nRegistration creates no services, connections, subprocesses, or model downloads.\nProvider services: `claim_web_ui`, `resolve_web_ui_binding`, `write_static_run_report`, `static_run_report_handle`.\n\nWith the main SDK installed, integrate through its registry:\n\n```python\nfrom mn_sdk.components import ComponentRegistry\n\nregistry = ComponentRegistry.from_manifest({\"components\": [\"web-ui\"]})\nprovider = registry.get(\"web-ui\")\n```\n\nDirect imports from `mn_sdk_web_ui` remain available to applications that use this\npackage without the main SDK. A blueprint declares components in its dependency\ndocument; installing a package does not enable it in other blueprints.\n\nUI discovery handles (`ui.json` and `web_ui.json`) are atomically published\nwith mode `0644`, including status updates and shared-storage copies. This lets\nthe host API and storage replicator read handles created by root Docker workers.\n\nClaim a running UI only after its page and required media are available.\nThe shared `probe_web_ui(url)` checks the exact page and its same-origin scripts\nand stylesheets within three seconds. A listening port or `/health` response\ndoes not establish readiness. Running claims and status refreshes attach a safe\n`metadata.readiness` receipt and emit an openable run result only when the probe\npasses. API consumers recheck from the proxy host so a worker-local success does\nnot hide an unreachable cross-node address. Live video and event streams remain\nopen; the blueprint owns their readiness and they are not buffered by the probe.\n\nThe desktop displays the verified document at `dom-ready` by default, allowing\nlive video to keep loading. For a finite page that needs full document loading,\nuse `claim_web_ui(..., load_event=\"did-finish-load\")`. The SDK records the\nvalidated policy in `metadata.load_event` and preserves it on status updates.\nBoth policies still require successful runtime page and asset checks before a\nready result is published. A service registered directly with Core may declare\nthe same policy in `meta.load_event`; the API also preserves a claimed policy\nwhen that claim describes the current registry page.\n\nRun-result events retain `MN_RUN_ID` as their execution identity. Their file\nbelongs in explicit `MN_RUN_DIR`, or in `MN_RUNS_ROOT/MN_WORKFLOW_RUN_ID` when\nCore supplies a separate physical workflow identity. Without that separate\nidentity, the run-store directory uses `MN_RUN_ID`.\n\n`static_run_report_handle(run_dir, relative_path, title=..., optional=True)`\nreturns the established `kind: output`, `adapter: static_html` handle for an\nexisting contained HTML artifact. It verifies a real UTF-8 HTML file up to 32 MiB,\nrejects unsafe paths/symlinks, and records SHA-256/size. It writes nothing and\nstarts no server, proxy or browser. A publisher writes the handle only after its\nHTML is committed. Handle integrity does not establish live UI readiness.\n",
-        "entry_points": {
-          "mn_sdk.components": {
-            "web-ui": "mn_sdk_web_ui.provider:get_provider"
-          }
-        },
-        "modules": [
-          "mn_sdk_web_ui"
-        ],
-        "requires_python": ">=3.12"
+        "component": "web-ui",
+        "module": "mn_sdk.web_ui"
       },
-      "source": "reference:mn-python-sdk/packages/web-ui",
-      "version": "1.4.1.dev129"
+      "source": "reference:mn-sdk/python/mn_sdk/contracts/components/catalog.py",
+      "version": "1.4.1.dev125"
+    },
+    {
+      "description": "SDK models component (mn_sdk.generic_models)",
+      "distribution": "mn-python-sdk-models",
+      "id": "mn-python-sdk-models",
+      "kind": "package",
+      "metadata": {
+        "component": "models",
+        "module": "mn_sdk.generic_models"
+      },
+      "source": "reference:mn-sdk/python/mn_sdk/contracts/components/catalog.py",
+      "version": "1.4.1.dev125"
+    },
+    {
+      "description": "SDK mcp component (mn_sdk.mcp)",
+      "distribution": "mn-python-sdk-mcp",
+      "id": "mn-python-sdk-mcp",
+      "kind": "package",
+      "metadata": {
+        "component": "mcp",
+        "module": "mn_sdk.mcp"
+      },
+      "source": "reference:mn-sdk/python/mn_sdk/contracts/components/catalog.py",
+      "version": "1.4.1.dev125"
+    },
+    {
+      "description": "SDK collaboration component (mn_sdk.collaboration)",
+      "distribution": "mn-python-sdk-collaboration",
+      "id": "mn-python-sdk-collaboration",
+      "kind": "package",
+      "metadata": {
+        "component": "collaboration",
+        "module": "mn_sdk.collaboration"
+      },
+      "source": "reference:mn-sdk/python/mn_sdk/contracts/components/catalog.py",
+      "version": "1.4.1.dev125"
+    },
+    {
+      "description": "SDK rag component (mn_sdk.rag)",
+      "distribution": "mn-python-sdk-rag",
+      "id": "mn-python-sdk-rag",
+      "kind": "package",
+      "metadata": {
+        "component": "rag",
+        "module": "mn_sdk.rag"
+      },
+      "source": "reference:mn-sdk/python/mn_sdk/contracts/components/catalog.py",
+      "version": "1.4.1.dev125"
+    },
+    {
+      "description": "SDK job-response component (mn_sdk.job_response)",
+      "distribution": "mn-python-sdk-job-response",
+      "id": "mn-python-sdk-job-response",
+      "kind": "package",
+      "metadata": {
+        "component": "job-response",
+        "module": "mn_sdk.job_response"
+      },
+      "source": "reference:mn-sdk/python/mn_sdk/contracts/components/catalog.py",
+      "version": "1.4.1.dev125"
     },
     {
       "description": "Process one durable event transition without owning routing or the event loop.",
@@ -2208,7 +1998,7 @@
         ],
         "summary": "Process one durable event transition without owning routing or the event loop."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2237,7 +2027,7 @@
         ],
         "summary": "Invoke one typed domain operation."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2279,7 +2069,7 @@
         "required_hooks": [],
         "summary": "Capture bounded evidence with original provenance."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2384,7 +2174,7 @@
         "required_hooks": [],
         "summary": "Produce one durable schema-validated model assessment."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2411,7 +2201,7 @@
         ],
         "summary": "Assess and independently review a result."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2455,7 +2245,7 @@
         ],
         "summary": "Delegate bounded investigation rounds to Core child workflows."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2531,7 +2321,7 @@
         "required_hooks": [],
         "summary": "Publish domain results and bounded report projections."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2571,7 +2361,7 @@
         ],
         "summary": "Request Core-authoritative approval for an exact revision."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2637,7 +2427,7 @@
         ],
         "summary": "Run monitored cycles using the owning agent lifecycle."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2682,7 +2472,7 @@
         ],
         "summary": "Apply domain policy and dispatch one observed device operation."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     },
     {
@@ -2726,7 +2516,7 @@
         ],
         "summary": "Invoke a declared native computation through a prepared worker."
       },
-      "source": "reference:mn-python-sdk/packages/blueprint-blocks/src/mn_blueprint_blocks/catalog.py",
+      "source": "reference:mn-sdk/python/mn_sdk/blocks/catalog.py",
       "version": ""
     }
   ]

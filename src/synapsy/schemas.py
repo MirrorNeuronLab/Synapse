@@ -16,9 +16,8 @@ SCHEMA_ROOT = "https://mirrorneuron.io/schemas/blueprint/v1/"
 
 
 def sdk_contracts_root(sdk_root: Path) -> Path:
-    """Locate data-only contracts in a current or previously released checkout."""
-    shared = sdk_root / "packages/contracts/src/mn_sdk_shared"
-    return shared if (shared / "__init__.py").is_file() else sdk_root / "mn_sdk"
+    """Data-only contracts inside the unified ``mn-sdk`` Python project."""
+    return sdk_root / "mn_sdk/contracts"
 
 
 def authoring_contract(sdk_root: Path) -> dict:

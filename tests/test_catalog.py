@@ -123,3 +123,55 @@ def test_duplicate_catalog_id_fails(tmp_path):
     write(tmp_path / "catalog.json", {"blocks": ["blocks.json"]})
     with pytest.raises(SynapsyError, match="Duplicate catalog"):
         load_catalog(tmp_path, tmp_path / "catalog.json")
+
+
+def fake_sdk(workspace: Path) -> Path:
+    """A minimal unified mn-sdk checkout exposing only its data-only catalogs."""
+    root = workspace / "mn-sdk" / "python"
+    (root / "pyproject.toml").parent.mkdir(parents=True)
+    (root / "pyproject.toml").write_text(
+        '[project]\nname="mn-sdk"\nversion="0.9.0"\ndescription="Unified SDK"\n'
+    )
+    modules = {
+        "mn_sdk/__init__.py": "",
+        "mn_sdk/blocks/__init__.py": "",
+        "mn_sdk/blocks/catalog.py": (
+            "def catalog():\n"
+            "    return [{'id': 'mn.blocks.future@1', 'summary': 'Future',"
+            " 'config_schema': {'type': 'object'}}]\n"
+        ),
+        "mn_sdk/contracts/__init__.py": "",
+        "mn_sdk/contracts/components/__init__.py": "",
+        "mn_sdk/contracts/components/catalog.py": (
+            "from types import SimpleNamespace as S\n"
+            "SDK_COMPONENT_VERSION = '2.0.0'\n"
+            "CATALOG = {'blueprint-blocks': S(distribution='mn-blueprint-blocks',"
+            " module='mn_sdk.blocks', version='2.0.0')}\n"
+        ),
+    }
+    for relative, text in modules.items():
+        (root / relative).parent.mkdir(parents=True, exist_ok=True)
+        (root / relative).write_text(text)
+    return root
+
+
+def test_unified_sdk_checkout_is_discovered(tmp_path):
+    root = fake_sdk(tmp_path)
+    catalog = load_catalog(tmp_path)
+    assert catalog.sdk_root == root
+    assert not any("SDK/blocks" in note for note in catalog.notes)
+    sdk = catalog.find("package", "mirrorneuron-python-sdk")
+    assert (sdk.version, sdk.metadata["modules"]) == ("2.0.0", ["mn_sdk"])
+    assert catalog.find("package", "mn-blueprint-blocks").metadata["component"] == (
+        "blueprint-blocks"
+    )
+    assert catalog.find("block", "mn.blocks.future@1")
+    # A configured SDK may name the repository or its python/ project.
+    write(tmp_path / "catalog.json", {"sdk": "mn-sdk"})
+    assert load_catalog(tmp_path, tmp_path / "catalog.json").sdk_root == root
+
+
+def test_non_sdk_folder_is_rejected(tmp_path):
+    (tmp_path / "mn-sdk").mkdir()
+    with pytest.raises(SynapsyError, match="mn-sdk checkout"):
+        load_catalog(tmp_path)

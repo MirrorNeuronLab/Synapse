@@ -1,5 +1,13 @@
 {
   "exports": {
+    "actor_review": [
+      "ActorReviewResult",
+      "ActorReviewSpec",
+      "create_agent",
+      "get_actor_llm_client",
+      "resolve_actor_specs",
+      "wrap_agent"
+    ],
     "approvals": [
       "InteractionError",
       "await_human_decision",
@@ -84,6 +92,16 @@
       "EvidenceClient",
       "NeedsPartition",
       "RuntimeEmbeddings",
+      "RuntimeRecord",
+      "EvidenceGroup",
+      "admit_groups",
+      "ContextRequirements",
+      "assess_context",
+      "TextDocumentAdapter",
+      "SourceSection",
+      "validate_sections",
+      "bind_support_groups",
+      "compose_context",
       "context_memory_section_enabled",
       "context_requirements",
       "digest",
@@ -96,6 +114,7 @@
       "LLMClient",
       "LLMError",
       "ModelAccessError",
+      "ResendableJsonModel",
       "RuntimeModelError",
       "configured_llm_environment_scope",
       "ensure_runtime_model",
@@ -105,6 +124,20 @@
       "resolve_model_entry",
       "runtime_model_json_request",
       "skill_service_model"
+    ],
+    "motifs": [
+      "run_entity_queue",
+      "process_stream_item",
+      "stream_items",
+      "stream_messages",
+      "run_checkpointed_step",
+      "scatter_items",
+      "gather_item",
+      "run_bounded_tool_loop",
+      "run_actor_review",
+      "publish_artifact_bundle",
+      "run_supervised_service",
+      "run_status_service"
     ],
     "outputs": [
       "HANDOFF_VERSION",
@@ -153,12 +186,26 @@
       "CommittedArtifactError",
       "CommittedArtifactRef",
       "CommittedJsonStore",
+      "checkpointed_attempt",
       "file_sha256",
       "file_transaction",
       "publish_input",
       "resolve_committed",
       "resolve_input",
       "store_root"
+    ],
+    "tool_loop": [
+      "ToolAction",
+      "ToolLoopResult",
+      "ToolLoopSpec",
+      "ToolObservation",
+      "ToolPlan",
+      "create_agent",
+      "CheckpointLoop",
+      "PhaseCycle",
+      "SkillRuntime",
+      "atomic_json",
+      "fingerprint"
     ],
     "usage": [
       "merge_model_measurements",

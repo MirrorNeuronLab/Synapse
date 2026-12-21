@@ -19,7 +19,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from synapsy.catalog import discover_agents, discover_blocks, discover_projects  # noqa: E402
+from synapsy.catalog import (  # noqa: E402
+    SDK_PROJECT,
+    discover_agents,
+    discover_projects,
+    discover_sdk,
+    sdk_project,
+)
 from synapsy.io import json_text, read_json  # noqa: E402
 from synapsy.schemas import authoring_contract, sdk_contracts_root  # noqa: E402
 
@@ -34,7 +40,7 @@ def main():
     parser.add_argument("--keep-sdk", action="store_true")
     args = parser.parse_args()
     workspace = args.workspace.resolve()
-    sdk = workspace / "mn-python-sdk"
+    sdk = sdk_project(workspace / SDK_PROJECT)
     target = ROOT / "src/synapsy/data"
     target.mkdir(parents=True, exist_ok=True)
     entries = discover_agents(workspace / "mn-motifs") + discover_projects(
@@ -43,12 +49,18 @@ def main():
     if args.keep_sdk:
         bundled = read_json(target / "catalog.json")["entries"]
         sdk_records = [item for item in bundled if item["kind"] in {"package", "block"}]
-        sdk_revision = read_json(target / "provenance.json")["sources"]["mn-python-sdk"]
+        sdk_revision = read_json(target / "provenance.json")["sources"][SDK_PROJECT]
     else:
         source = sdk_contracts_root(sdk) / "blueprints/schemas"
-        shutil.copytree(source, target / "schemas", dirs_exist_ok=True)
+        # Only schema documents are reference data; Synapsy owns its package modules.
+        shutil.copytree(
+            source,
+            target / "schemas",
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns("*.py", "__pycache__"),
+        )
         (target / "authoring.json").write_text(json_text(authoring_contract(sdk)))
-        entries += discover_projects(sdk, "package") + discover_blocks(sdk)
+        entries += discover_sdk(sdk)
         sdk_records = []
         sdk_revision = git_revision(sdk)
     serialized = []
@@ -66,7 +78,7 @@ def main():
     revisions = {
         "mn-motifs": "sha256:"
         + hashlib.sha256((workspace / "mn-motifs/index.json").read_bytes()).hexdigest(),
-        "mn-python-sdk": sdk_revision,
+        SDK_PROJECT: sdk_revision,
         "mn-skills": git_revision(workspace / "mn-skills"),
     }
     (target / "provenance.json").write_text(

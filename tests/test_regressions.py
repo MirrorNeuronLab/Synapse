@@ -289,3 +289,16 @@ def test_worker_agents_resolve_from_the_mn_motifs_catalog(blueprint, catalog, sc
     )
     report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas)
     assert "agent.unknown" in codes(report)
+
+
+def test_unstructured_sdk_errors_are_shown_redacted(blueprint, catalog, schemas, monkeypatch):
+    def run(*args, **kwargs):
+        message = "Install the mn-sdk binary; token=never-display"
+        body = {"ok": False, "type": "SdkError", "message": message, "issues": []}
+        return subprocess.CompletedProcess(args, 1, json.dumps(body), "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas, compile_sdk=True)
+    [finding] = [item for item in report.findings if item.code == "sdk.compile"]
+    assert "Install the mn-sdk binary" in finding.message
+    assert "never-display" not in json.dumps(report.to_dict())

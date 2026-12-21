@@ -331,7 +331,7 @@ try:
  print(json.dumps({"ok":True,"fingerprint":compiled.fingerprint}))
 except Exception as exc:
  issues=getattr(exc,"issues",())
- print(json.dumps({"ok":False,"type":type(exc).__name__,"issues":[{"code":i.code,"path":i.file,"pointer":i.pointer,"message":i.message} for i in issues]}))
+ print(json.dumps({"ok":False,"type":type(exc).__name__,"message":str(exc)[:2000],"issues":[{"code":i.code,"path":i.file,"pointer":i.pointer,"message":i.message} for i in issues]}))
  sys.exit(1)
 """
     try:
@@ -351,8 +351,14 @@ except Exception as exc:
                 "error",
                 "sdk.compile",
                 "compilation",
-                f"SDK compilation failed ({value.get('type', 'process error')}); provider output and payload locals are not displayed",
-                fix="Use --python with the matching SDK, blocks, agents, and skills installed; inspect SDK diagnostics in that environment",
+                f"SDK compilation failed ({value.get('type', 'process error')})"
+                + (
+                    ": " + _safe_diagnostic(value["message"])
+                    if not value.get("issues") and value.get("message")
+                    else ""
+                )
+                + "; provider output and payload locals are not displayed",
+                fix="Use --python with the matching SDK, blocks, agents, and skills installed, and MN_SDK_BIN for the native mn-sdk binary when it is not beside that Python",
             )
             for issue in value.get("issues", []):
                 report.add(

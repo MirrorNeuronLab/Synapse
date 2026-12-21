@@ -41,15 +41,19 @@ There is no scheduler or MCP server in this package.
 An explicit workspace/config takes precedence over nearest-ancestor discovery.
 Config paths resolve relative to the config file. Agent templates are the
 `kind: "agent"` entries of the `mn-motifs.index.v1` index, each pinned by `sha256`
-and named `mn-motifs.<name>@<version>`; they are not packages. Skills and SDK components use pyproject metadata and static or
-setuptools-scm distribution versions, separate from agent/block API majors.
+and named `mn-motifs.<name>@<version>`; they are not packages. Skills use pyproject
+metadata and static or setuptools-scm distribution versions, separate from agent/block
+API majors. The SDK is the unified `mn-sdk` Python project (`mn-sdk/python`, or a
+configured `sdk` naming the checkout or that folder). Its package entries come from
+the SDK's data-only component catalog: `mirrorneuron-python-sdk` plus each component
+distribution, at the SDK component version.
 For a skill with a `wasm/Cargo.toml`, the same entry includes the WIT name,
 component version and target under `metadata.wit`. Lookups accept its WIT name
 and its Python distribution name. Reference inventories use canonical manifests
 and authoritative indexes.
 
-Blocks come from the SDK public data-only catalog API in a bounded isolated
-subprocess with bytecode writes disabled. Additional JSON block definitions can
+Blocks (`mn_sdk.blocks.catalog`) and components come from the SDK's public
+data-only catalogs in one bounded isolated subprocess with bytecode writes disabled. Additional JSON block definitions can
 extend authoring support without editing the planner. This does not install the
 corresponding implementation or extend the SDK's runtime extension support.
 
@@ -171,7 +175,9 @@ excluded. Uninspectable text produces a warning, failing strict verification.
 
 `--compile` calls the selected Python's public SDK reader, configuration resolver
 and compiler in a subprocess with a deadline and disabled bytecode writes.
-StepSpec code can execute, so this is explicit and requires trusted code. It does
+StepSpec code can execute, so this is explicit and requires trusted code. The SDK
+invokes its native `mn-sdk` binary (beside the Python, on `PATH`, or `MN_SDK_BIN`).
+SDK errors without located issues are reported with a redacted message. It does
 not submit or prepare runtime jobs. Static errors block compilation. A successful
 compiled fingerprint is recorded. Live service, model, hardware and domain-quality
 qualification remain explicitly unperformed.
