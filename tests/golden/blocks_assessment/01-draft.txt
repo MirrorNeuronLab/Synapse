@@ -1,0 +1,75 @@
+```json
+{
+  "draft_version": "synapsy.draft.v1",
+  "brief": "Assess supplied incident evidence and publish structured findings This workflow assesses operator-supplied case data and publishes a schema-validated JSON result with findings and limitations.",
+  "id": null,
+  "name": null,
+  "tagline": null,
+  "problem": {
+    "summary": "Assess supplied incident evidence and publish structured findings This workflow assesses operator-supplied case data and publishes a schema-validated JSON result with findings and limitations.",
+    "inputs": [
+      "case"
+    ],
+    "outputs": [
+      "result"
+    ],
+    "constraints": [],
+    "side_effects": [],
+    "needs_model": true,
+    "needs_code": false
+  },
+  "selections": [
+    {
+      "kind": "block",
+      "id": "mn.blocks.structured_assessment@1",
+      "version": "",
+      "reason": "Stock block"
+    },
+    {
+      "kind": "block",
+      "id": "mn.blocks.report_publication@1",
+      "version": "",
+      "reason": "Stock block"
+    },
+    {
+      "kind": "package",
+      "id": "mirrorneuron-python-sdk",
+      "version": "1.4.1.dev125",
+      "reason": "SDK distribution"
+    },
+    {
+      "kind": "package",
+      "id": "mn-blueprint-blocks",
+      "version": "1.4.1.dev125",
+      "reason": "SDK distribution"
+    },
+    {
+      "kind": "agent",
+      "id": "mn-motifs.worker_python_docker",
+      "version": "1",
+      "reason": "Worker template"
+    }
+  ],
+  "topology": {
+    "steps": [
+      {
+        "id": "assess",
+        "needs": [],
+        "purpose": "Run assess",
+        "implementation": "block",
+        "uses": "mn.blocks.structured_assessment@1"
+      },
+      {
+        "id": "publish",
+        "needs": [
+          "assess"
+        ],
+        "purpose": "Run publish",
+        "implementation": "block",
+        "uses": "mn.blocks.report_publication@1"
+      }
+    ],
+    "motifs": []
+  }
+}
+```

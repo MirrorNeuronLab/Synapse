@@ -44,6 +44,9 @@ class Catalog:
     entries: list[Entry]
     sdk_root: Path | None = None
     notes: list[str] = field(default_factory=list)
+    # Source roots, when a single local checkout supplied the kind (for SDK subprocesses).
+    motifs_root: Path | None = None
+    skills_root: Path | None = None
 
     def of_kind(self, kind: str) -> list[Entry]:
         return [item for item in self.entries if item.kind == kind]
@@ -513,6 +516,7 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
     snapshot = read_json(Path(str(files("synapsy").joinpath("data/catalog.json"))))
     entries = []
     notes = []
+    roots: dict[str, Path] = {}
     for key, kind, folder, discover in (
         ("agents", {"agent", "motif"}, "mn-motifs", discover_motifs),
         ("skills", {"skill"}, "mn-skills", lambda path: discover_projects(path, "skill")),
@@ -520,6 +524,8 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
     ):
         defaults = [root / folder] if root and (root / folder).is_dir() else []
         paths = configured(key, defaults)
+        if len(paths) == 1:
+            roots[key] = paths[0]
         if paths:
             for path in paths:
                 entries.extend(discover(path))
@@ -543,4 +549,10 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
         if key in seen:
             raise SynapsyError(f"Duplicate catalog identity: {entry.kind} {entry.id}")
         seen.add(key)
-    return Catalog(sorted(entries, key=lambda entry: (entry.kind, entry.id)), sdk_root, notes)
+    return Catalog(
+        sorted(entries, key=lambda entry: (entry.kind, entry.id)),
+        sdk_root,
+        notes,
+        roots.get("agents"),
+        roots.get("skills"),
+    )

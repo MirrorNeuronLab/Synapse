@@ -1,0 +1,70 @@
+{
+  "checks": {
+    "blocks": "not applicable",
+    "dependencies": "completed against selected catalogs",
+    "execution": "completed against frozen SDK defaults and selected agent templates",
+    "live_runtime": "not run: models, services, devices and domain correctness require live qualification",
+    "payload_execution": "not run: static inspection never imports or executes blueprint code",
+    "schemas": "completed: all readable role documents inspected",
+    "sdk_compile": "not requested",
+    "sdk_prepare": "not requested",
+    "source": "completed: AST, file references, and credential patterns",
+    "topology": "completed, including workflow motif bindings"
+  },
+  "files": {
+    "README.md": "f1dab353a048ab9d67b515f5ca87db3ba086c3a45a3f3a46f97b7b0d2a4d9df6",
+    "SPEC.md": "c639cecec299b665d0aa62016057eb611b487f59b439570eee3b9ba97158c37a",
+    "config/default.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "contracts.json": "1a696a89fffff030e3b63bfe7119d332a5c0bbc7d9fdf315d7c485bfb1f27710",
+    "dependencies.json": "607f3768b0971112f4645caaaf2198a0240ce1bce73d2c541df11c2496e31a25",
+    "execution.json": "230aa32f725de25af41450ee446fe7b9a83dffdda3d875852e65b636ac8ff647",
+    "manifest.json": "f2fceec12cd6dbd1c1a69eca9ab2d3d3de6ff178ac7e08c31cb9d207c9882227",
+    "payloads/review.py": "26e12c173cc6b9a68d19a9e7dba556378df7d885ab846f662c67442d420ba90e",
+    "tests/test_review.py": "abf5acd9446b9a19afd9f8b4c1ffe4c42be8237302f94d59c09dce11fd3483cb",
+    "workflow.json": "72bc508ef8b7e26f071685ce6f9f93a34a939221836006db69588c8b5d165043"
+  },
+  "metrics": {
+    "entry_steps": [
+      "plan"
+    ],
+    "files": 10,
+    "logical_steps": 3,
+    "motif_bound_steps": 3,
+    "terminal_steps": [
+      "join"
+    ]
+  },
+  "references": [
+    "mn-motifs.plan_fan_out_join@1",
+    "mn-motifs.worker_python_host@1"
+  ],
+  "stages": [
+    "synapsy_draft",
+    "synapsy_plan"
+  ],
+  "summary": {
+    "error": 0,
+    "info": 0,
+    "warning": 0
+  },
+  "topology": [
+    [
+      "plan",
+      "motif",
+      "mn-motifs.plan_fan_out_join@1",
+      []
+    ],
+    [
+      "work",
+      "motif",
+      "mn-motifs.plan_fan_out_join@1",
+      []
+    ],
+    [
+      "join",
+      "motif",
+      "mn-motifs.plan_fan_out_join@1",
+      []
+    ]
+  ]
+}

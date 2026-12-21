@@ -1,0 +1,154 @@
+```
+{
+  "plan_version": "synapsy.plan.v1",
+  "id": "motif_review",
+  "name": "Motif Review",
+  "tagline": "Plan, fan out to specialists, and reconcile",
+  "version": "1.0.0",
+  "payload_api": "mn.blueprint.v1",
+  "license": null,
+  "terms": null,
+  "document_paths": {},
+  "description": "Plan a review, run two specialists in parallel and reconcile their results.",
+  "rationale": "Recomposes mn-motifs.plan_fan_out_join@1 with domain handlers.",
+  "references": [
+    "mn-motifs.plan_fan_out_join@1",
+    "mn-motifs.entity_queue@1"
+  ],
+  "workflow": {
+    "steps": [
+      {
+        "id": "plan",
+        "run": {
+          "with": {
+            "outputs": {
+              "result": {
+                "$ref": "flow_output"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "work",
+        "run": {
+          "with": {
+            "outputs": {
+              "result": {
+                "$ref": "flow_output"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "join",
+        "run": {
+          "with": {
+            "outputs": {
+              "result": {
+                "$ref": "flow_output"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "motifs": [
+      {
+        "uses": "mn-motifs.plan_fan_out_join@1",
+        "sha256": "2622c3da7d84551bce9805499f788d48dbd5551db879bfa60211af8f84af1d88",
+        "bindings": {
+          "plan": {
+            "step": "plan",
+            "agents": [
+              "planner"
+            ]
+          },
+          "work": {
+            "step": "work",
+            "agents": [
+              "first",
+              "second"
+            ]
+          },
+          "join": {
+            "step": "join",
+            "agents": [
+              "reconciler"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "execution": {
+    "mode": "compiled",
+    "agents": {
+      "registry": {
+        "planner": {
+          "handler": "review:run"
+        },
+        "first": {
+          "handler": "review:run"
+        },
+        "second": {
+          "handler": "review:run"
+        },
+        "reconciler": {
+          "handler": "review:run"
+        }
+      }
+    },
+    "defaults": {
+      "worker": {
+        "uses": "mn-motifs.worker_python_host@1",
+        "with": {
+          "stereotype": [
+            "blueprint_host_worker"
+          ]
+        }
+      }
+    },
+    "workers": {
+      "by_step": {
+        "work": {
+          "with": {
+            "motifs": [
+              "mn-motifs.entity_queue@1"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "contracts": {
+    "outputs": {
+      "primary": {
+        "id": "result",
+        "path": "result.json",
+        "required": true,
+        "schema": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "config": {},
+  "dependencies": {
+    "motifs": [
+      {
+        "uses": "mn-motifs.entity_queue@1",
+        "sha256": "5c4d31db19757a7db8a6a3e4cf98cc2fc42e06af21e5f78f8af2a1660e702497"
+      }
+    ]
+  },
+  "extensions": {},
+  "files": {
+    "payloads/review.py": "def run(inputs, context=None):\n    return {'result': dict(inputs)}\n",
+    "tests/test_review.py": "def test_contract():\n    assert True\n"
+  },
+  "sandbox": "Handlers run in the selected host worker; they perform no shell or network actions.",
+  "acceptance": []
+}
+```

@@ -24,6 +24,7 @@ def verify_blueprint(
     catalog: Catalog | None = None,
     schemas: SchemaBundle | None = None,
     compile_sdk: bool = False,
+    prepare_sdk: bool = False,
     runtime_python: str | None = None,
     timeout: int = 60,
 ) -> VerificationReport:
@@ -38,6 +39,7 @@ def verify_blueprint(
         "dependencies": "not run",
         "source": "not run",
         "sdk_compile": "not requested",
+        "sdk_prepare": "not requested",
         "live_runtime": "not run: models, services, devices and domain correctness require live qualification",
     }
     if root.is_symlink() or not root.is_dir():
@@ -335,48 +337,95 @@ def verify_blueprint(
     report.checks["source"] = "completed: AST, file references, and credential patterns"
     report.metrics["catalog_fingerprint"] = catalog.fingerprint
     report.metrics["schema_fingerprint"] = schemas.fingerprint
-    if compile_sdk:
+    for step, requested in (("compile", compile_sdk), ("prepare", prepare_sdk)):
+        if not requested:
+            continue
         if report.valid:
-            _compile(root, report, runtime_python, timeout)
+            _sdk_step(step, root, report, catalog, runtime_python, timeout)
         else:
-            report.checks["sdk_compile"] = "blocked by static errors"
+            report.checks[_STEPS[step][2]] = "blocked by static errors"
     return report
 
 
-def _compile(
-    root: Path, report: VerificationReport, runtime_python: str | None, timeout: int
-) -> None:
-    import sys
-
-    script = """import json,sys
+_FAILURE = """except Exception as exc:
+ issues=getattr(exc,"issues",())
+ print(json.dumps({"ok":False,"type":type(exc).__name__,"message":str(exc)[:2000],"issues":[{"code":i.code,"path":i.file,"pointer":i.pointer,"message":i.message} for i in issues]}))
+ sys.exit(1)
+"""
+_COMPILE = (
+    """import json,sys
 try:
  from mn_sdk.blueprints import read_blueprint,resolve_config,compile_blueprint
  package=read_blueprint(sys.argv[1])
  compiled=compile_blueprint(package,resolve_config(package))
  print(json.dumps({"ok":True,"fingerprint":compiled.fingerprint}))
-except Exception as exc:
- issues=getattr(exc,"issues",())
- print(json.dumps({"ok":False,"type":type(exc).__name__,"message":str(exc)[:2000],"issues":[{"code":i.code,"path":i.file,"pointer":i.pointer,"message":i.message} for i in issues]}))
- sys.exit(1)
 """
+    + _FAILURE
+)
+# Preparation writes its bundle to a private temporary directory that is discarded.
+_PREPARE = (
+    """import json,sys,tempfile
+from pathlib import Path
+try:
+ from mn_sdk.blueprints import prepare_blueprint
+ with tempfile.TemporaryDirectory(prefix="synapsy-prepare-") as tmp:
+  skills=Path(sys.argv[2]) if sys.argv[2] else Path(tmp)/"skills"
+  skills.mkdir(exist_ok=True)
+  prepared=prepare_blueprint(sys.argv[1],Path(tmp)/"bundle",skills=skills)
+  manifest=prepared["manifest"]
+  agents=manifest.get("agents",{})
+  print(json.dumps({"ok":True,"fingerprint":prepared["fingerprint"],"nodes":len(agents.get("nodes",[])),"edges":len(agents.get("edges",[])),"packages":sorted(p["name"] for p in manifest.get("packages",[]))}))
+"""
+    + _FAILURE
+)
+_STEPS = {
+    "compile": ("compilation", "SDK compilation", "sdk_compile", "compile"),
+    "prepare": ("preparation", "SDK preparation", "sdk_prepare", "prepare"),
+}
+
+
+def _sdk_environment(catalog: Catalog) -> dict[str, str]:
+    environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    if catalog.motifs_root and "MN_MOTIFS_ROOT" not in environment:
+        # The SDK locates motifs from the blueprint's ancestors; a new package may be elsewhere.
+        environment["MN_MOTIFS_ROOT"] = str(catalog.motifs_root)
+    return environment
+
+
+def _sdk_step(
+    step: str,
+    root: Path,
+    report: VerificationReport,
+    catalog: Catalog,
+    runtime_python: str | None,
+    timeout: int,
+) -> None:
+    import sys
+
+    category, label, check, code = _STEPS[step]
+    if step == "compile":
+        command = ["-c", _COMPILE, str(root)]
+    else:
+        skills = str(catalog.skills_root) if catalog.skills_root else ""
+        command = ["-c", _PREPARE, str(root), skills]
     try:
         result = subprocess.run(
-            [runtime_python or sys.executable, "-I", "-B", "-c", script, str(root)],
+            [runtime_python or sys.executable, "-I", "-B", *command],
             cwd=root,
             capture_output=True,
             text=True,
             timeout=timeout,
             check=False,
-            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+            env=_sdk_environment(catalog),
         )
         # SDK workers can emit other output. Only the final structured result is read.
         value = parse_json(result.stdout.strip().splitlines()[-1]) if result.stdout.strip() else {}
         if result.returncode or not value.get("ok"):
             report.add(
                 "error",
-                "sdk.compile",
-                "compilation",
-                f"SDK compilation failed ({value.get('type', 'process error')})"
+                "sdk." + code,
+                category,
+                f"{label} failed ({value.get('type', 'process error')})"
                 + (
                     ": " + _safe_diagnostic(value["message"])
                     if not value.get("issues") and value.get("message")
@@ -389,29 +438,36 @@ except Exception as exc:
                 report.add(
                     "error",
                     "sdk." + issue["code"],
-                    "compilation",
+                    category,
                     _safe_diagnostic(issue.get("message", "SDK rejected this document location")),
                     issue["path"],
                     issue["pointer"],
                 )
-            report.checks["sdk_compile"] = "failed"
-        else:
+            report.checks[check] = "failed"
+        elif step == "compile":
             report.metrics["compiled_fingerprint"] = value["fingerprint"]
-            report.checks["sdk_compile"] = "passed; no runtime submission performed"
+            report.checks[check] = "passed; no runtime submission performed"
+        else:
+            report.metrics["prepared_fingerprint"] = value["fingerprint"]
+            report.metrics["prepared_nodes"] = value["nodes"]
+            report.metrics["prepared_edges"] = value["edges"]
+            report.metrics["prepared_packages"] = value["packages"]
+            report.checks[check] = (
+                "passed; bundle prepared in a temporary directory and discarded; "
+                "no runtime submission performed"
+            )
     except subprocess.TimeoutExpired:
-        report.add(
-            "error", "sdk.timeout", "compilation", f"SDK compilation exceeded {timeout} seconds"
-        )
-        report.checks["sdk_compile"] = "timed out"
+        report.add("error", "sdk.timeout", category, f"{label} exceeded {timeout} seconds")
+        report.checks[check] = "timed out"
     except (OSError, SynapsyError, TypeError, KeyError):
         report.add(
             "error",
             "sdk.process",
-            "compilation",
-            "Could not obtain an SDK compilation result",
+            category,
+            f"Could not obtain an {label} result",
             fix="Check --python and install the matching SDK components",
         )
-        report.checks["sdk_compile"] = "failed"
+        report.checks[check] = "failed"
 
 
 def _safe_diagnostic(message: str) -> str:

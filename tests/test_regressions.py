@@ -340,3 +340,49 @@ def test_block_dependency_rules_come_from_one_table(blueprint, catalog, schemas,
     with pytest.raises(SynapsyError):
         compose_draft("Publish a report", client, catalog, attempts=1)
     assert "mirrorneuron-docs-to-markdown-skill" in client.prompt
+
+
+def test_prepare_is_opt_in_isolated_and_reported(
+    tmp_path, blueprint, catalog, schemas, monkeypatch
+):
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append((args, kwargs))
+        body = {
+            "ok": True,
+            "fingerprint": "f" * 64,
+            "nodes": 3,
+            "edges": 2,
+            "packages": ["mirrorneuron-python-sdk"],
+        }
+        return subprocess.CompletedProcess(args, 0, "worker noise\n" + json.dumps(body), "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.delenv("MN_MOTIFS_ROOT", raising=False)
+    assert verify_blueprint(blueprint, catalog=catalog, schemas=schemas).checks["sdk_prepare"] == (
+        "not requested"
+    )
+    assert calls == []
+    catalog.motifs_root = tmp_path / "mn-motifs"
+    report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas, prepare_sdk=True)
+    [(args, kwargs)] = calls
+    assert "prepare_blueprint" in args[args.index("-c") + 1] and "submit" not in " ".join(args)
+    assert kwargs["env"]["MN_MOTIFS_ROOT"] == str(tmp_path / "mn-motifs")
+    assert report.checks["sdk_prepare"].startswith("passed")
+    assert (report.metrics["prepared_nodes"], report.metrics["prepared_edges"]) == (3, 2)
+
+
+def test_prepare_failures_and_static_errors(blueprint, catalog, schemas, monkeypatch):
+    def run(args, **kwargs):
+        body = {"ok": False, "type": "SdkError", "message": "token=never-display", "issues": []}
+        return subprocess.CompletedProcess(args, 1, json.dumps(body), "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas, prepare_sdk=True)
+    assert "sdk.prepare" in {finding.code for finding in report.findings}
+    assert report.checks["sdk_prepare"] == "failed"
+    assert "never-display" not in json.dumps(report.to_dict())
+    (blueprint / "manifest.json").write_text("{}")
+    report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas, prepare_sdk=True)
+    assert report.checks["sdk_prepare"] == "blocked by static errors"

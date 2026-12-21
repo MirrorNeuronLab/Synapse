@@ -128,18 +128,23 @@ It reports severity, rule code, file, JSON pointer or line, and an actionable fi
   patterns and sandbox documentation for shell-driving code.
 - Documentation/tests presence, file tree, code counts, and explicit check coverage.
 
-For the actual installed SDK compiler:
+For the actual installed SDK compiler, and its preparation step:
 
 ```sh
 synapsy verify ./incident_review --workspace .. \
-  --compile --python /path/to/runtime/venv/bin/python
+  --compile --prepare --python /path/to/runtime/venv/bin/python
 ```
+
+`--prepare` runs the SDK's `prepare_blueprint` into a temporary bundle that is
+discarded, and reports its fingerprint, node and edge counts. It stages motif and
+WIT components and can fetch declared remote WIT components. Synapsy passes its
+local `mn-motifs` path as `MN_MOTIFS_ROOT` unless you set it.
 
 Compilation is opt-in because StepSpec modules can execute code. Use trusted code
 and the intended SDK/components. The SDK compiles through its native `mn-sdk`
 binary: install it beside the selected Python or set `MN_SDK_BIN` to its path. The deadline defaults to 60 seconds (`--timeout`).
-Synapsy does not submit jobs, install dependencies or prepare services. The same
-compile gate is available on `create --compile --python ...` before publication.
+Synapsy does not submit jobs, install dependencies or start services. The same
+gates are available on `create --compile --prepare --python ...` before publication.
 
 Static success and SDK compilation do not establish domain correctness, model
 quality, external service availability or successful live execution. Run behavior
@@ -268,8 +273,11 @@ ruff check src tests scripts
 python -m build
 ```
 
-The default suite is offline. To additionally compile generated output and test
-real SDK block composition/replay with synthetic I/O, without launching a job:
+The default suite is offline, including golden replay cases in `tests/golden`
+(recorded model replies per stage through to a verified package; see its README to
+regenerate). To additionally compile and prepare generated output and the golden
+cases, and test real SDK block composition/replay with synthetic I/O, without
+launching a job (set `MN_SDK_BIN` if the native binary is not beside that Python):
 
 ```sh
 SYNAPSY_TEST_RUNTIME_PYTHON=/path/to/runtime/venv/bin/python python -m pytest

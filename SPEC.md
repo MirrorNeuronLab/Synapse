@@ -9,8 +9,8 @@ repositories and operator catalogs are read-only inputs.
 
 - `synapsy create [BRIEF] -o PATH`: choose exactly one of `--model-config`,
   `--offline`, `--plan`, or `--template` (or `--plan DRAFT` with `--model-config`). Identity options, `--brief-file`, bounded
-  `--attempts`, `--strict`, `--plan-only`, and opt-in `--compile` are supported.
-- `synapsy verify FOLDER`: static detailed reports; optional `--strict`, `--compile`,
+  `--attempts`, `--strict`, `--plan-only`, and opt-in `--compile` and `--prepare` are supported.
+- `synapsy verify FOLDER`: static detailed reports; optional `--strict`, `--compile`, `--prepare`,
   `--python`, `--timeout`, `--report`, and terminal `--no-layout`.
 - `synapsy catalog`: current entries, optional kind filter and relevance ranking
   (`--search` lists only matching entries, best first).
@@ -232,16 +232,31 @@ StepSpec code can execute, so this is explicit and requires trusted code. The SD
 invokes its native `mn-sdk` binary (beside the Python, on `PATH`, or `MN_SDK_BIN`).
 SDK errors without located issues are reported with a redacted message. It does
 not submit or prepare runtime jobs. Static errors block compilation. A successful
-compiled fingerprint is recorded. Live service, model, hardware and domain-quality
-qualification remain explicitly unperformed.
+compiled fingerprint is recorded.
+
+`--prepare` calls the SDK's `prepare_blueprint` the same way, writing the prepared
+bundle to a temporary directory that is discarded; the blueprint folder is not
+modified. Its check (`sdk_prepare`) records the prepared fingerprint, node and edge
+counts and declared packages. Preparation compiles, stages motif and WIT
+components and stages dependencies; it can fetch declared remote WIT components
+through the SDK's resolver, so like compilation it is explicit and needs trusted
+code. Skill sources come from the catalog's single local `mn-skills` checkout, if
+any, else an empty directory. Both steps receive `MN_MOTIFS_ROOT` from the catalog's
+single local `mn-motifs` checkout when the environment does not set it. Neither
+submits a job. Live service, model, hardware and domain-quality qualification
+remain explicitly unperformed.
 
 ## Tests and distribution
 
 Default tests are deterministic/offline: valid and malformed packages, catalog
 changes, model protocols, bounded repair, reference preservation, file safety,
-secret redaction and CLI outputs. `SYNAPSY_TEST_RUNTIME_PYTHON` enables an additional
-installed-SDK test that compiles output and exercises real reusable blocks with
-synthetic capabilities and durable replay. It launches no runtime job.
+secret redaction and CLI outputs. Golden replay cases (`tests/golden`) feed recorded
+replies for each composition stage, including repairs, through to a created,
+strictly verified package and compare it with a committed snapshot; the replies
+are synthetic, not captured from a provider. `SYNAPSY_TEST_RUNTIME_PYTHON` enables
+installed-SDK tests that compile output, exercise real reusable blocks with
+synthetic capabilities and durable replay, and compile and prepare every golden
+case. They launch no runtime job.
 
 The root pyproject builds wheel and sdist artifacts. Test the wheel in a clean
 environment using bundled data as well as configured catalogs. Package publication

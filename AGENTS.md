@@ -118,8 +118,9 @@ Favor deterministic tests that work offline.
 
 Run `python -m pytest`, `ruff check src tests scripts`,
 `ruff format --check src tests scripts`, and `python -m build`.
-Set `SYNAPSY_TEST_RUNTIME_PYTHON` only for optional local SDK compilation/block
-qualification. Default tests must not require live provider access.
+Set `SYNAPSY_TEST_RUNTIME_PYTHON` only for optional local SDK compilation,
+preparation and block qualification. After an intended change to plans or the
+bundled catalog, regenerate the golden replay cases (`tests/golden/README.md`). Default tests must not require live provider access.
 
 Maintain coverage for:
 

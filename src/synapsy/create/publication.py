@@ -43,6 +43,7 @@ def create_blueprint(
     schemas: SchemaBundle | None = None,
     strict: bool = False,
     compile_sdk: bool = False,
+    prepare_sdk: bool = False,
     runtime_python: str | None = None,
     draft: CompositionDraft | None = None,
 ) -> VerificationReport:
@@ -63,6 +64,7 @@ def create_blueprint(
             catalog=catalog,
             schemas=schemas,
             compile_sdk=compile_sdk,
+            prepare_sdk=prepare_sdk,
             runtime_python=runtime_python,
         )
         report.blueprint = str(output)

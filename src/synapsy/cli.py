@@ -137,6 +137,13 @@ def verify(
             help="Explicitly compile with the SDK. May execute trusted StepSpec code; does not submit a job.",
         ),
     ] = False,
+    prepare_sdk: Annotated[
+        bool,
+        typer.Option(
+            "--prepare",
+            help="Explicitly run SDK preparation into a discarded temporary bundle. May execute trusted code and fetch declared remote WIT components; does not submit a job.",
+        ),
+    ] = False,
     python: Annotated[
         str | None,
         typer.Option(
@@ -163,6 +170,7 @@ def verify(
             blueprint_folder,
             catalog=catalog,
             compile_sdk=compile_sdk,
+            prepare_sdk=prepare_sdk,
             runtime_python=python,
             timeout=timeout,
         )
@@ -242,9 +250,18 @@ def create(
             help="Compile trusted generated StepSpecs with the installed SDK before publication.",
         ),
     ] = False,
+    prepare_sdk: Annotated[
+        bool,
+        typer.Option(
+            "--prepare",
+            help="Run SDK preparation into a discarded temporary bundle before publication. May execute trusted code and fetch declared remote WIT components; does not submit a job.",
+        ),
+    ] = False,
     python: Annotated[
         str | None,
-        typer.Option("--python", help="Python with matching SDK/components for --compile."),
+        typer.Option(
+            "--python", help="Python with matching SDK/components for --compile and --prepare."
+        ),
     ] = None,
     format: Annotated[
         Format, typer.Option("--format", "-f", help="Result report format.")
@@ -274,8 +291,10 @@ def create(
             raise SynapsyError(
                 "--template preserves reference behavior; use --model-config to compose a new problem"
             )
-        if plan_only and compile_sdk:
-            raise SynapsyError("--compile applies to blueprint creation, not --plan-only")
+        if plan_only and (compile_sdk or prepare_sdk):
+            raise SynapsyError(
+                "--compile and --prepare apply to blueprint creation, not --plan-only"
+            )
         if output.exists() or output.is_symlink():
             raise SynapsyError("Output already exists; choose a new path")
         if not output.parent.is_dir():
@@ -357,6 +376,7 @@ def create(
                     schemas=schemas,
                     strict=strict,
                     compile_sdk=compile_sdk,
+                    prepare_sdk=prepare_sdk,
                     runtime_python=python,
                     draft=draft,
                 )

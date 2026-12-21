@@ -1,0 +1,73 @@
+{
+  "checks": {
+    "blocks": "completed against selected SDK catalog",
+    "dependencies": "completed against selected catalogs",
+    "execution": "completed against frozen SDK defaults and selected agent templates",
+    "live_runtime": "not run: models, services, devices and domain correctness require live qualification",
+    "payload_execution": "not run: static inspection never imports or executes blueprint code",
+    "schemas": "completed: all readable role documents inspected",
+    "sdk_compile": "not requested",
+    "sdk_prepare": "not requested",
+    "source": "completed: AST, file references, and credential patterns",
+    "topology": "completed"
+  },
+  "files": {
+    "README.md": "ec31807a737ece357aac7d0dafadb264ae71fe6b65470aefa6bec1cd992a90c8",
+    "SPEC.md": "ecb5667bd50f767b53b1e3d7332d7eba805a602ae64c2b45566a8d6b3f6e4db1",
+    "config/default.json": "0ad2dd6e20fb04dc81e095bbaccd24b3ee619893bb29fa49a8f38cc52f35f06a",
+    "contracts.json": "5e80be1153fbffe3c3b456cc29ff02ed2d64087d8333823e6cbd4c68f5616cf0",
+    "dependencies.json": "6a7c38e021ef58c380ffbdf5647f530ea1f78a339e30b5048b1b1a621c8db286",
+    "examples/expected_result.json": "d7ccda886f04bef257cdc86bf50ff704aeacc0639ff661e38aa014a604739c74",
+    "examples/input.json": "ff19940ed543c1a5152f92c1a750f3f619df83911fccba9564e3e8bee98e94f5",
+    "execution.json": "28e8cc0f3bd4b7ef8ca41945c9171dd62310b12fb87528744fd3fe8ff4d276c6",
+    "extensions/mn.blocks.json": "b844bd4b0e749a27e6ce18dbbab8b003853ea873269b505c0ca204e9833d4840",
+    "extensions/mn.llm.json": "935b2213a0c7cf2b16b956598e8facd45239e4590c6d88c9563f40aea60dfbee",
+    "manifest.json": "eac1f94310f4dc8d0b04e4420ac20b6f49c337bc224f7e795e37d8b082a9cc41",
+    "payloads/prompts/assess.md": "5592f839860eea0e553061fca0a34d81156e0e2f07f37b10ca19f329769942f4",
+    "tests/test_output_contract.py": "da74be59d074d47f7370e98837a4522186d1f7219eb4a1e3f38ac279a6164f22",
+    "workflow.json": "bd41534e205fb6330216a2a5fa239f594c5b5097a534e3a0821f68d9e1c0c63b"
+  },
+  "metrics": {
+    "entry_steps": [
+      "assess"
+    ],
+    "files": 14,
+    "logical_steps": 2,
+    "motif_bound_steps": null,
+    "terminal_steps": [
+      "publish"
+    ]
+  },
+  "references": [
+    "mn.blocks.structured_assessment@1",
+    "mn.blocks.report_publication@1",
+    "mirrorneuron-python-sdk@1.4.1.dev125",
+    "mn-blueprint-blocks@1.4.1.dev125",
+    "mn-motifs.worker_python_docker@1"
+  ],
+  "stages": [
+    "synapsy_draft",
+    "synapsy_plan"
+  ],
+  "summary": {
+    "error": 0,
+    "info": 0,
+    "warning": 0
+  },
+  "topology": [
+    [
+      "assess",
+      "block",
+      "mn.blocks.structured_assessment@1",
+      []
+    ],
+    [
+      "publish",
+      "block",
+      "mn.blocks.report_publication@1",
+      [
+        "assess"
+      ]
+    ]
+  ]
+}
