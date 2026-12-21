@@ -153,6 +153,12 @@ Discovery runs each command and reads:
   runtime-node templates its `kind: "agent"` entries pin by `sha256`. Workers reference
   them as `mn-motifs.<name>@<version>`, for example `mn-motifs.worker_python_docker@1`.
   Agent templates are not packages, so `dependencies.json` does not list them.
+- The same index's `kind: "workflow"` graphs and `kind: "handler"` WebAssembly
+  components, listed as catalog kind `motif` after their `sha256` pins are verified.
+  Workflow motifs (fork/join, linear, verification review, choice, fallback,
+  bounded child rounds) are reusable topologies: `workflow.motifs` binds each slot to
+  a step and its registered agents. Handler motifs are pinned in
+  `dependencies.motifs` and selected with a worker's `with.motifs`.
 - `mn-skills/*/pyproject.toml`, distribution versions and bounded README excerpts.
 - Skills with a `wasm/Cargo.toml` also list their WIT dependency name, component version and target on the same catalog entry.
 - The unified `mn-sdk/python` project: schemas, public authoring contracts, and the
@@ -163,6 +169,8 @@ Discovery runs each command and reads:
 - WIT-only skills (a `SKILL.md` and `wasm/` without `pyproject.toml`) are not yet
   discovered.
 - `mn-blueprints/index.json`, when available, or configured reference directories.
+  The standalone package bundles the reference blueprints' manifests and bounded
+  role documents, so similar blueprints inform composition without a checkout.
 
 This workspace's runtime consists of `MirrorNeuron`, `mn-sdk`, `mn-cli` and
 `mn-api`. Synapsy uses SDK-owned authoring contracts; no `mn-runtime` directory is

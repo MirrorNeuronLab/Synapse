@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from synapsy.catalog import discover_agents, discover_blueprints, load_catalog
+from synapsy.catalog import discover_blueprints, discover_motifs, load_catalog
 from synapsy.io import SynapsyError
 
 
@@ -30,9 +30,25 @@ def test_fresh_skill_discovery_without_a_hardcoded_list(tmp_path):
     assert first.fingerprint != second.fingerprint
 
 
-def motif_catalog(root: Path, definition: dict, *, digest: str | None = None) -> None:
+GRAPH = {
+    "steps": [
+        {"slot": "work", "flow": "agent", "after": []},
+        {"slot": "publish", "flow": "parallel", "after": ["work"]},
+    ]
+}
+
+
+def digest_of(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def motif_catalog(
+    root: Path, definition: dict, *, digest: str | None = None, graph: dict | None = None
+) -> None:
     write(root / "agents/future/agent.json", definition)
-    content = (root / "agents/future/agent.json").read_bytes()
+    write(root / "graphs/pair.json", graph or GRAPH)
+    (root / "components").mkdir(parents=True, exist_ok=True)
+    (root / "components/branch.wasm").write_bytes(b"\0asm\x0d\0\x01\0")
     write(
         root / "index.json",
         {
@@ -42,31 +58,68 @@ def motif_catalog(root: Path, definition: dict, *, digest: str | None = None) ->
                     "uses": "mn-motifs.future@2",
                     "kind": "agent",
                     "path": "agents/future/agent.json",
-                    "sha256": digest or hashlib.sha256(content).hexdigest(),
+                    "sha256": digest or digest_of(root / "agents/future/agent.json"),
                 },
-                {"uses": "mn-motifs.branch@1", "kind": "handler", "path": "x", "sha256": "0"},
+                {
+                    "uses": "mn-motifs.pair@1",
+                    "kind": "workflow",
+                    "path": "graphs/pair.json",
+                    "sha256": digest_of(root / "graphs/pair.json"),
+                },
+                {
+                    "uses": "mn-motifs.branch@1",
+                    "kind": "handler",
+                    "path": "components/branch.wasm",
+                    "sha256": digest_of(root / "components/branch.wasm"),
+                },
+                {"uses": "mn-motifs.later@1", "kind": "future_kind", "path": "x", "sha256": "0"},
             ],
         },
     )
 
 
-def test_agents_are_discovered_from_the_mn_motifs_index(tmp_path):
+def test_agents_and_motifs_are_discovered_from_the_mn_motifs_index(tmp_path):
     root = tmp_path / "mn-motifs"
     motif_catalog(root, {"agent_id": "mn-motifs.future", "version": 2, "description": "Novel"})
-    [entry] = discover_agents(root)
-    assert (entry.id, entry.version, entry.distribution) == ("mn-motifs.future", "2", "")
-    assert entry.metadata["version"] == 2
-    assert load_catalog(tmp_path).find("agent", "mn-motifs.future") == entry
+    entries = {entry.id: entry for entry in discover_motifs(root)}
+    assert set(entries) == {"mn-motifs.future", "mn-motifs.pair", "mn-motifs.branch"}
+    agent, pair, branch = (entries["mn-motifs." + name] for name in ("future", "pair", "branch"))
+    assert (agent.id, agent.version, agent.distribution) == ("mn-motifs.future", "2", "")
+    assert agent.metadata["version"] == 2
+    assert (pair.metadata["motif_kind"], pair.metadata["graph"]) == ("workflow", GRAPH)
+    assert "work (agent) -> publish (parallel)" in pair.description
+    assert (branch.metadata["motif_kind"], branch.metadata["uses"]) == (
+        "handler",
+        "mn-motifs.branch@1",
+    )
+    catalog = load_catalog(tmp_path)
+    assert catalog.find("agent", "mn-motifs.future") == agent
+    assert catalog.find("motif", "mn-motifs.pair") == pair
+
+
+@pytest.mark.parametrize(
+    "graph",
+    [
+        {"steps": []},
+        {"steps": [{"slot": "a", "flow": "teleport", "after": []}]},
+        {"steps": [{"slot": "a", "flow": "agent", "after": ["missing"]}]},
+        {"steps": [{"slot": "a", "flow": "agent", "after": []}], "explicit": "loop"},
+    ],
+)
+def test_malformed_workflow_motif_is_rejected(tmp_path, graph):
+    motif_catalog(tmp_path, {"agent_id": "mn-motifs.future", "version": 2}, graph=graph)
+    with pytest.raises(SynapsyError, match="motif"):
+        discover_motifs(tmp_path)
 
 
 def test_agent_template_must_match_its_index_pin(tmp_path):
     root = tmp_path / "mn-motifs"
     motif_catalog(root, {"agent_id": "mn-motifs.future", "version": 2}, digest="0" * 64)
     with pytest.raises(SynapsyError, match="digest"):
-        discover_agents(root)
+        discover_motifs(root)
     motif_catalog(root, {"agent_id": "mn-motifs.other", "version": 2})
     with pytest.raises(SynapsyError, match="identity"):
-        discover_agents(root)
+        discover_motifs(root)
 
 
 def test_wit_component_is_part_of_its_owning_skill(tmp_path):

@@ -4,6 +4,7 @@ from collections import deque
 from typing import Any
 
 from ..models import VerificationReport
+from .motifs import MotifExpansion
 
 
 def check_graph(
@@ -13,7 +14,9 @@ def check_graph(
     report: VerificationReport,
     workflow_path: str,
     execution_path: str,
+    motifs: MotifExpansion | None = None,
 ) -> dict[str, set[str]]:
+    motifs = motifs or MotifExpansion()
     steps = workflow.get("steps", [])
     ids = [step["id"] for step in steps]
     report.metrics["logical_steps"] = len(ids)
@@ -39,6 +42,8 @@ def check_graph(
     parents: dict[str, set[str]] = {identifier: set() for identifier in ids}
     edges = [(parent, step["id"]) for step in steps for parent in step.get("needs", [])]
     edges.extend((edge["from"], edge["to"]) for edge in workflow.get("edges", []))
+    # Motif bindings add dependencies at compilation; unknown steps are reported there.
+    edges.extend(edge for edge in motifs.edges if edge[0] in parents and edge[1] in parents)
     for source, target in edges:
         if source not in parents or target not in parents:
             report.add(
@@ -80,6 +85,8 @@ def check_graph(
         )
     if execution.get("mode") == "compiled":
         for index, step in enumerate(steps):
+            if step["id"] in motifs.steps:
+                continue  # The bound workflow motif supplies the implementation.
             implementation = any(
                 step.get(key) for key in ("run", "agent_id", "implementation", "control")
             )

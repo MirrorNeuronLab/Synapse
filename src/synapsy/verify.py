@@ -11,6 +11,7 @@ from .checks.blocks import check_blocks, check_outputs
 from .checks.dependencies import check_dependencies
 from .checks.execution import check_execution
 from .checks.graph import check_graph
+from .checks.motifs import check_handler_motifs, check_motifs
 from .checks.source import check_document_values, check_source
 from .io import SynapsyError, package_files, package_path, parse_json, pointer, read_json
 from .models import VerificationReport
@@ -226,6 +227,14 @@ def verify_blueprint(
     blocks = documents.get("mn.blocks", {}) if "mn.blocks" in valid_roles else {}
     ancestors = {}
     if core_valid:
+        expansion = check_motifs(
+            documents["workflow"],
+            documents["execution"],
+            blocks,
+            catalog,
+            report,
+            paths["workflow"],
+        )
         ancestors = check_graph(
             documents["workflow"],
             documents["execution"],
@@ -233,8 +242,13 @@ def verify_blueprint(
             report,
             paths["workflow"],
             paths["execution"],
+            expansion,
         )
-        report.checks["topology"] = "completed"
+        report.checks["topology"] = (
+            "completed, including workflow motif bindings"
+            if documents["workflow"].get("motifs")
+            else "completed"
+        )
         check_execution(
             documents["workflow"],
             documents["execution"],
@@ -255,6 +269,17 @@ def verify_blueprint(
             bundle_root=root,
         )
         report.checks["dependencies"] = "completed against selected catalogs"
+    if "execution" in valid_roles and (
+        "dependencies" in valid_roles or "dependencies" not in manifest
+    ):
+        check_handler_motifs(
+            documents.get("dependencies", {}),
+            documents["execution"],
+            catalog,
+            report,
+            paths.get("dependencies", "dependencies.json"),
+            paths["execution"],
+        )
     elif "dependencies" not in manifest:
         report.checks["dependencies"] = "no dependency document declared"
     if "contracts" in valid_roles:

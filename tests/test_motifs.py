@@ -1,0 +1,227 @@
+"""Workflow and handler motifs, checked statically with the SDK's expansion rules."""
+
+import json
+
+import pytest
+
+from synapsy.create import compose_with_model, create_blueprint, validate_plan
+from synapsy.models import BlueprintPlan
+
+QUEUE = "mn-motifs.entity_queue@1"
+FAN_OUT = "mn-motifs.plan_fan_out_join@1"
+
+
+def pin(catalog, reference):
+    identifier = reference.rpartition("@")[0]
+    entry = catalog.find("motif", identifier)
+    return {"uses": reference, "sha256": entry.metadata["sha256"]}
+
+
+def motif_plan(catalog) -> BlueprintPlan:
+    outputs = {"result": {"$ref": "flow_output"}}
+    return BlueprintPlan(
+        id="motif_review",
+        name="Motif Review",
+        tagline="Plan, fan out to specialists, and reconcile",
+        description="Plan a review, run two specialists in parallel and reconcile their results.",
+        rationale="Recomposes mn-motifs.plan_fan_out_join@1 with domain handlers.",
+        references=[FAN_OUT, QUEUE],
+        workflow={
+            "steps": [
+                {"id": step, "run": {"with": {"outputs": outputs}}}
+                for step in ("plan", "work", "join")
+            ],
+            "motifs": [
+                {
+                    **pin(catalog, FAN_OUT),
+                    "bindings": {
+                        "plan": {"step": "plan", "agents": ["planner"]},
+                        "work": {"step": "work", "agents": ["first", "second"]},
+                        "join": {"step": "join", "agents": ["reconciler"]},
+                    },
+                }
+            ],
+        },
+        execution={
+            "mode": "compiled",
+            "agents": {
+                "registry": {
+                    agent: {"handler": "review:run"}
+                    for agent in ("planner", "first", "second", "reconciler")
+                }
+            },
+            "defaults": {
+                "worker": {
+                    "uses": "mn-motifs.worker_python_host@1",
+                    "with": {"stereotype": ["blueprint_host_worker"]},
+                }
+            },
+            "workers": {"by_step": {"work": {"with": {"motifs": [QUEUE]}}}},
+        },
+        contracts={
+            "outputs": {
+                "primary": {
+                    "id": "result",
+                    "path": "result.json",
+                    "required": True,
+                    "schema": {"type": "object"},
+                }
+            }
+        },
+        dependencies={"motifs": [pin(catalog, QUEUE)]},
+        files={
+            "payloads/review.py": "def run(inputs, context=None):\n    return {'result': dict(inputs)}\n",
+            "tests/test_review.py": "def test_contract():\n    assert True\n",
+        },
+        sandbox="Handlers run in the selected host worker; they perform no shell or network actions.",
+    )
+
+
+def codes(report):
+    return {finding.code for finding in report.findings if finding.severity == "error"}
+
+
+def test_motif_blueprint_is_created_and_verified(tmp_path, catalog, schemas):
+    report = create_blueprint(
+        motif_plan(catalog), tmp_path / "out", catalog=catalog, schemas=schemas, strict=True
+    )
+    assert report.passes(strict=True)
+    assert report.metrics["motif_bound_steps"] == 3
+    assert (report.metrics["entry_steps"], report.metrics["terminal_steps"]) == (["plan"], ["join"])
+    workflow = json.loads((tmp_path / "out/workflow.json").read_text())
+    assert workflow["motifs"][0]["uses"] == FAN_OUT
+
+
+def bind(plan, slot, **changes):
+    plan.workflow["motifs"][0]["bindings"][slot].update(changes)
+
+
+@pytest.mark.parametrize(
+    "mutate, code",
+    [
+        (lambda p: p.workflow["motifs"][0].update(sha256="0" * 64), "motif.digest"),
+        (lambda p: p.workflow["motifs"][0].update(uses="mn-motifs.unknown@1"), "motif.unknown"),
+        (lambda p: p.workflow["motifs"][0].update(uses=QUEUE), "motif.unknown"),
+        (lambda p: p.workflow["motifs"][0]["bindings"].pop("join"), "motif.bindings"),
+        (lambda p: bind(p, "join", agents=["ghost"]), "motif.agent"),
+        (lambda p: bind(p, "plan", agents=["planner", "first"]), "motif.slot"),
+        (lambda p: bind(p, "work", options={"fan": 2}), "motif.slot"),
+        (lambda p: bind(p, "join", step="missing"), "motif.unknown_step"),
+        (lambda p: bind(p, "join", step="work"), "motif.duplicate_step"),
+        (
+            lambda p: p.workflow["steps"][0]["run"].update(handler="review:run"),
+            "motif.step_run",
+        ),
+        (lambda p: p.workflow["steps"][2]["run"]["with"].pop("outputs"), "motif.step_run"),
+        (lambda p: p.dependencies.update(motifs=[]), "motif.undeclared"),
+        (
+            lambda p: p.dependencies["motifs"].append(dict(p.dependencies["motifs"][0])),
+            "motif.duplicate",
+        ),
+        (
+            lambda p: p.dependencies["motifs"][0].update(uses=FAN_OUT),
+            "motif.unknown",
+        ),
+    ],
+)
+def test_invalid_motif_bindings_are_located(tmp_path, catalog, schemas, mutate, code):
+    plan = motif_plan(catalog)
+    mutate(plan)
+    report = validate_plan(plan, catalog, schemas, scratch=tmp_path)
+    assert code in codes(report)
+    finding = next(item for item in report.findings if item.code == code)
+    assert finding.path in {"workflow.json", "execution.json", "dependencies.json"}
+    assert finding.pointer
+
+
+def test_choice_and_child_round_options_follow_sdk_limits(tmp_path, catalog, schemas):
+    plan = motif_plan(catalog)
+    plan.workflow["steps"] = plan.workflow["steps"][:2]
+    plan.workflow["motifs"] = [
+        {
+            **pin(catalog, "mn-motifs.conditional_branch@1"),
+            "bindings": {
+                "branch": {
+                    "step": "plan",
+                    "agents": ["planner", "first"],
+                    "options": {"path": "payload.mode", "cases": ["low"]},
+                }
+            },
+        },
+        {
+            **pin(catalog, "mn-motifs.failure_fallback@1"),
+            "bindings": {"attempt": {"step": "work", "agents": ["second", "reconciler"]}},
+        },
+    ]
+    plan.execution["workers"] = {}
+    plan.dependencies = {}
+    assert validate_plan(plan, catalog, schemas, scratch=tmp_path).valid
+    choice = plan.workflow["motifs"][0]["bindings"]["branch"]
+    choice["options"]["cases"] = ["low", "low"]
+    assert "motif.slot" in codes(validate_plan(plan, catalog, schemas, scratch=tmp_path))
+    choice["options"] = {"path": "payload.mode", "cases": ["low"], "join": "work"}
+    assert "motif.slot" in codes(validate_plan(plan, catalog, schemas, scratch=tmp_path))
+    plan.workflow["motifs"] = [
+        {
+            **pin(catalog, "mn-motifs.bounded_child_rounds@1"),
+            "bindings": {
+                "rounds": {
+                    "step": "plan",
+                    "agents": ["first", "planner", "second"],
+                    "options": {"max_rounds": 21, "max_steps_per_round": 3},
+                },
+                "summarize": {"step": "work", "agents": ["reconciler"]},
+            },
+        }
+    ]
+    assert "motif.slot" in codes(validate_plan(plan, catalog, schemas, scratch=tmp_path))
+    plan.workflow["motifs"][0]["bindings"]["rounds"]["options"]["max_rounds"] = 2
+    assert validate_plan(plan, catalog, schemas, scratch=tmp_path).valid
+
+
+def test_motifs_cannot_double_as_block_steps(tmp_path, catalog, schemas, plan):
+    plan.workflow["steps"][0]["run"] = {"with": {"outputs": {"result": {"$ref": "flow_output"}}}}
+    plan.workflow["motifs"] = [
+        {
+            **pin(catalog, "mn-motifs.work_publish@1"),
+            "bindings": {
+                "work": {"step": "assess", "agents": ["worker"]},
+                "publish": {"step": "publish", "agents": ["worker"]},
+            },
+        }
+    ]
+    plan.execution["agents"]["registry"] = {"worker": {"handler": "review:run"}}
+    assert "motif.block_conflict" in codes(validate_plan(plan, catalog, schemas, scratch=tmp_path))
+
+
+class Responses:
+    def __init__(self, response):
+        self.response, self.calls = response, []
+
+    def complete(self, messages):
+        self.calls.append(messages)
+        return self.response
+
+
+def test_planner_sees_motif_graphs_and_reference_role_documents(tmp_path, catalog, schemas):
+    plan = motif_plan(catalog)
+    client = Responses(plan.model_dump_json())
+    brief = "Fork join demo that runs parallel workers and joins them"
+    assert (
+        compose_with_model(brief, client, catalog, schemas=schemas, attempts=1, scratch=tmp_path)
+        == plan
+    )
+    prompt = client.calls[0][0]["content"]
+    context = json.loads(prompt.split("\nCATALOG\n", 1)[1].split("\nCANONICAL ROLE SCHEMAS\n")[0])
+    motifs = {entry["id"]: entry for entry in context if entry["kind"] == "motif"}
+    assert len(motifs) >= 7
+    assert motifs["mn-motifs.plan_fan_out_join"]["metadata"]["graph"]["steps"][1]["flow"] == (
+        "parallel"
+    )
+    references = [
+        entry
+        for entry in context
+        if entry["kind"] == "blueprint" and entry["metadata"].get("role_documents")
+    ]
+    assert references, "the bundled reference blueprints carry their role documents"
+    assert "workflow.motifs" in prompt

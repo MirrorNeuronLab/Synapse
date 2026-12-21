@@ -41,7 +41,10 @@ There is no scheduler or MCP server in this package.
 An explicit workspace/config takes precedence over nearest-ancestor discovery.
 Config paths resolve relative to the config file. Agent templates are the
 `kind: "agent"` entries of the `mn-motifs.index.v1` index, each pinned by `sha256`
-and named `mn-motifs.<name>@<version>`; they are not packages. Skills use pyproject
+and named `mn-motifs.<name>@<version>`; they are not packages. The index's
+`workflow` graphs and `handler` components are catalog kind `motif`, verified
+against their pins; a workflow graph's slots, flows and parent slots are validated
+and kept as `metadata.graph`. Unknown future motif kinds are skipped. Skills use pyproject
 metadata and static or setuptools-scm distribution versions, separate from agent/block
 API majors. The SDK is the unified `mn-sdk` Python project (`mn-sdk/python`, or a
 configured `sdk` naming the checkout or that folder). Its package entries come from
@@ -50,7 +53,8 @@ distribution, at the SDK component version.
 For a skill with a `wasm/Cargo.toml`, the same entry includes the WIT name,
 component version and target under `metadata.wit`. Lookups accept its WIT name
 and its Python distribution name. Reference inventories use canonical manifests
-and authoritative indexes.
+and authoritative indexes. Bundled reference blueprints carry their manifest and
+role documents of at most 16,000 characters each (`metadata.role_documents`).
 
 Blocks (`mn_sdk.blocks.catalog`) and components come from the SDK's public
 data-only catalogs in one bounded isolated subprocess with bytecode writes disabled. Additional JSON block definitions can
@@ -149,7 +153,15 @@ Implemented checks cover:
 2. Names and taglines: the SDK has no name maximum (60 is advisory); tagline is
    optional but, when present, must be trimmed, single-line, 1–80 Unicode characters.
 3. Logical DAG references, cycles and duplicate IDs; conflicting needs/edges;
-   physical graph references; block/implementation conflicts.
+   physical graph references; block/implementation conflicts. Workflow motifs are
+   checked with the SDK's expansion rules: exact catalog reference and digest, one
+   binding per slot, known and singly-bound steps, registered agents, per-flow agent
+   counts and options (choice cases, fallback pairs, child-round limits), motif step
+   `run.with` mappings, explicit-mode roles and generated edges, and no step that is
+   also an `mn.blocks` instance. Motif edges (and the compiler's implicit step order
+   when no dependencies are authored) join the topology and ancestor checks.
+   Handler motifs in `dependencies.motifs` must match the catalog, and every
+   worker `with.motifs` selection must be pinned there.
 4. Workers against frozen SDK defaults, selected agents, inherited stereotypes,
    required inputs and registered runners.
 5. Dependencies against catalog distribution identities, version constraints and

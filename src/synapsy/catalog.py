@@ -141,8 +141,52 @@ def _project(path: Path) -> tuple[dict[str, Any], str]:
     return project, str(version)
 
 
-def discover_agents(root: Path) -> list[Entry]:
-    """Read the runtime-node agent templates listed in an mn-motifs catalog index."""
+MOTIF_REFERENCE = re.compile(r"mn-motifs\.[a-z][a-z0-9_]*@[1-9][0-9]*")
+SLOT_FLOWS = {"agent", "parallel", "choice", "fallback", "child_rounds"}
+EXPLICIT_FLOWS = {"choice", "fallback"}
+
+
+def motif_graph(data: Any, source: Path) -> dict[str, Any]:
+    """Validate a workflow motif graph with the SDK's template rules."""
+    if not isinstance(data, dict) or set(data) - {"steps", "explicit"}:
+        raise SynapsyError(f"Workflow motif has unknown fields: {source}")
+    steps = data.get("steps")
+    if not isinstance(steps, list) or not steps:
+        raise SynapsyError(f"Workflow motif requires steps: {source}")
+    slots = []
+    for step in steps:
+        if (
+            not isinstance(step, dict)
+            or set(step) != {"slot", "flow", "after"}
+            or not isinstance(step["slot"], str)
+            or step["flow"] not in SLOT_FLOWS
+            or not isinstance(step["after"], list)
+        ):
+            raise SynapsyError(f"Workflow motif steps require slot, flow and after: {source}")
+        slots.append(step["slot"])
+    if len(set(slots)) != len(slots) or any(
+        parent not in slots for step in steps for parent in step["after"]
+    ):
+        raise SynapsyError(
+            f"Workflow motif slots must be distinct and name known parent slots: {source}"
+        )
+    if "explicit" in data and data["explicit"] not in EXPLICIT_FLOWS:
+        raise SynapsyError(f"Unsupported explicit motif flow: {source}")
+    return data
+
+
+def _graph_description(graph: dict[str, Any]) -> str:
+    flow = " -> ".join(f"{step['slot']} ({step['flow']})" for step in graph["steps"])
+    mode = "compiled or explicit" if "explicit" in graph else "compiled"
+    return f"Workflow motif for {mode} execution: {flow}"
+
+
+def discover_motifs(root: Path) -> list[Entry]:
+    """Read agent templates, workflow graphs and handler components from an mn-motifs index.
+
+    Every resource is verified against its pinned SHA-256, as the SDK does.
+    Unknown future kinds are skipped rather than guessed at.
+    """
     index = root / "index.json"
     data = read_json(index)
     if data.get("schema_version") != "mn-motifs.index.v1" or not isinstance(
@@ -151,28 +195,54 @@ def discover_agents(root: Path) -> list[Entry]:
         raise SynapsyError(f"Expected an mn-motifs.index.v1 motifs array in {index}")
     result = []
     for item in data["motifs"]:
-        if not isinstance(item, dict) or item.get("kind") != "agent":
+        if not isinstance(item, dict) or item.get("kind") not in {"agent", "workflow", "handler"}:
             continue
+        kind = item["kind"]
         reference, path, digest = item.get("uses"), item.get("path"), item.get("sha256")
         if not all(isinstance(value, str) for value in (reference, path, digest)):
-            raise SynapsyError(f"Every agent motif requires uses, path and sha256: {index}")
+            raise SynapsyError(f"Every motif requires uses, path and sha256: {index}")
+        if not MOTIF_REFERENCE.fullmatch(reference):
+            raise SynapsyError(f"Motif reference must pin mn-motifs.<name>@<version>: {reference}")
         resource = package_path(root, path)
-        if hashlib.sha256(resource.read_bytes()).hexdigest() != digest:
-            raise SynapsyError(f"Agent template digest does not match the index: {resource}")
-        definition = read_json(resource)
+        try:
+            content = resource.read_bytes()
+        except OSError as exc:
+            raise SynapsyError(f"Motif {reference} resource is unreadable: {resource}") from exc
+        if hashlib.sha256(content).hexdigest() != digest:
+            raise SynapsyError(f"Motif {kind} digest does not match the index: {resource}")
         identifier, _, version = reference.rpartition("@")
-        if definition.get("agent_id") != identifier or str(definition.get("version")) != version:
-            raise SynapsyError(f"Agent template identity does not match {reference}: {resource}")
-        result.append(
-            Entry(
-                "agent",
-                identifier,
-                definition.get("description", ""),
-                str(resource),
-                version,
-                metadata=definition,
+        if kind == "agent":
+            definition = read_json(resource)
+            if (
+                definition.get("agent_id") != identifier
+                or str(definition.get("version")) != version
+            ):
+                raise SynapsyError(
+                    f"Agent template identity does not match {reference}: {resource}"
+                )
+            result.append(
+                Entry(
+                    "agent",
+                    identifier,
+                    definition.get("description", ""),
+                    str(resource),
+                    version,
+                    metadata=definition,
+                )
             )
-        )
+            continue
+        metadata: dict[str, Any] = {"motif_kind": kind, "uses": reference, "sha256": digest}
+        if kind == "workflow":
+            metadata["graph"] = motif_graph(parse_json(content.decode("utf-8")), resource)
+            description = _graph_description(metadata["graph"])
+        else:
+            if not content.startswith(b"\0asm"):
+                raise SynapsyError(f"Handler motif is not a WebAssembly component: {resource}")
+            description = (
+                "Handler motif: pinned WebAssembly callback library selected by a worker "
+                f"({identifier.removeprefix('mn-motifs.').replace('_', ' ')})"
+            )
+        result.append(Entry("motif", identifier, description, str(resource), version, "", metadata))
     return result
 
 
@@ -399,9 +469,9 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
     entries = []
     notes = []
     for key, kind, folder, discover in (
-        ("agents", "agent", "mn-motifs", discover_agents),
-        ("skills", "skill", "mn-skills", lambda path: discover_projects(path, "skill")),
-        ("blueprints", "blueprint", "mn-blueprints", discover_blueprints),
+        ("agents", {"agent", "motif"}, "mn-motifs", discover_motifs),
+        ("skills", {"skill"}, "mn-skills", lambda path: discover_projects(path, "skill")),
+        ("blueprints", {"blueprint"}, "mn-blueprints", discover_blueprints),
     ):
         defaults = [root / folder] if root and (root / folder).is_dir() else []
         paths = configured(key, defaults)
@@ -409,7 +479,7 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
             for path in paths:
                 entries.extend(discover(path))
         elif key not in config:
-            entries.extend(Entry(**item) for item in snapshot["entries"] if item["kind"] == kind)
+            entries.extend(Entry(**item) for item in snapshot["entries"] if item["kind"] in kind)
             notes.append(
                 f"{key}: using the bundled versioned reference catalog; configure paths to discover current packages"
             )

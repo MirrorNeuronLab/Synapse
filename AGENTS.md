@@ -11,9 +11,10 @@ Typer and Rich provide the command-line interface. There is no MCP server.
 
 Catalog discovery combines:
 
-- agent templates (`kind: "agent"` entries) from `../mn-motifs/index.json`
+- agent templates, workflow motifs and handler motifs from `../mn-motifs/index.json`
 - reusable skill packages from `../mn-skills`
-- reference workflow patterns from `../mn-blueprints`
+- reference blueprints from `../mn-blueprints` (or a configured path; bundled with
+  role documents for standalone use via `sync_contracts.py --blueprints`)
 - blocks, components, schemas, and authoring contracts from `../mn-sdk/python`
 
 Versioned references in `src/synapsy/data/` support standalone use. Refresh them
@@ -119,7 +120,8 @@ qualification. Default tests must not require live provider access.
 
 Maintain coverage for:
 
-- catalog discovery finds agents, skills, reference blueprints, and SDK blocks
+- catalog discovery finds agents, motifs, skills, reference blueprints, and SDK blocks
+- workflow motif bindings and handler pins follow the SDK's expansion rules
 - missing catalog paths produce clear validation errors
 - selected agents and skills must exist before validation passes
 - code-generation or shell-driving plans require an explicit sandbox note

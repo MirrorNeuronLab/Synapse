@@ -357,7 +357,7 @@ def catalog_command(
         Path | None, typer.Option(help="JSON catalog locations, resolved relative to this file.")
     ] = None,
     kind: Annotated[
-        str | None, typer.Option(help="Filter agent, skill, block, package or blueprint.")
+        str | None, typer.Option(help="Filter agent, motif, skill, block, package or blueprint.")
     ] = None,
     search: Annotated[
         str | None, typer.Option(help="Rank entries against a problem brief.")
@@ -366,7 +366,7 @@ def catalog_command(
 ):
     """Discover current building blocks and their versions without modifying the runtime."""
     try:
-        if kind and kind not in {"agent", "skill", "block", "package", "blueprint"}:
+        if kind and kind not in {"agent", "motif", "skill", "block", "package", "blueprint"}:
             raise SynapsyError("Unknown catalog kind")
         catalog = load_catalog(workspace, catalog_config)
         entries = catalog.of_kind(kind) if kind else catalog.entries
