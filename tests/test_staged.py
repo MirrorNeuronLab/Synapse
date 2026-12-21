@@ -24,7 +24,7 @@ class Responses:
     def __init__(self, *responses):
         self.responses, self.calls = iter(responses), []
 
-    def complete(self, messages):
+    def complete(self, messages, **kwargs):
         self.calls.append(list(messages))
         return next(self.responses)
 

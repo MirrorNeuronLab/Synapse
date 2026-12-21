@@ -14,6 +14,7 @@ from ..catalog import Catalog
 from ..io import SynapsyError, pointer, relative_path, walk_json
 from ..models import VerificationReport
 from ..schemas import schema_message
+from ..wiring import BLOCKS_COMPONENT, component_distribution, requirements_for
 
 
 def output_records(contracts: dict) -> dict[str, dict]:
@@ -260,7 +261,8 @@ def check_blocks(
     path: str,
 ) -> None:
     declared = {
-        item["name"] for field in ("packages", "skills") for item in dependencies.get(field, [])
+        field: {item["name"] for item in dependencies.get(field, [])}
+        for field in ("packages", "skills")
     }
     step_ids = {step["id"]: step for step in workflow.get("steps", [])}
     graph = execution.get("agents", {})
@@ -271,12 +273,13 @@ def check_blocks(
         report.add(
             "error", "block.empty", "blocks", "mn.blocks must declare at least one instance", path
         )
-    if "mn-blueprint-blocks" not in declared:
+    blocks_distribution = component_distribution(catalog, BLOCKS_COMPONENT)
+    if blocks_distribution not in declared["packages"]:
         report.add(
             "error",
             "block.component",
             "dependencies",
-            "mn.blocks requires mn-blueprint-blocks in dependencies.packages",
+            f"mn.blocks requires {blocks_distribution} in dependencies.packages",
             path,
         )
     count = 0
@@ -433,35 +436,18 @@ def check_blocks(
                     path,
                     location + "/adapters",
                 )
-            for requirement, needed in (
-                (
-                    "mirrorneuron-docs-to-markdown-skill",
-                    family == "evidence_intake" and "read_source" not in adapters,
-                ),
-                (
-                    "mirrorneuron-web-report-skill",
-                    family == "report_publication"
-                    and "publish" not in adapters
-                    and any(
-                        item["format"] in {"html", "markdown"}
-                        for item in config.get("artifacts", [])
-                    ),
-                ),
-                (
-                    "mn-python-sdk-web-ui",
-                    family == "report_publication"
-                    and "publish" not in adapters
-                    and any(item["format"] == "web_ui" for item in config.get("artifacts", [])),
-                ),
-            ):
-                if needed and requirement not in declared:
+            for requirement in requirements_for(instance["uses"], config, adapters):
+                name = requirement.name(catalog)
+                if name not in declared[requirement.field]:
                     report.add(
                         "error",
                         "block.dependency",
                         "dependencies",
-                        f"Default block capability requires {requirement}",
+                        f"Default {family} implementation requires {name} in "
+                        f"dependencies.{requirement.field}: {requirement.reason}",
                         path,
                         location,
+                        f"Declare {name}, or supply adapters.{requirement.unless_adapter}",
                     )
             if family == "controlled_operation":
                 if config.get("transport") == "async_device" and adapters:

@@ -182,3 +182,82 @@ def test_unsafe_config_is_not_accepted(tmp_path, mutation):
     path.write_text(json.dumps(value))
     with pytest.raises(SynapsyError):
         load_model_config(path)
+
+
+def structured_config(tmp_path, response_format):
+    path, value = config_file(tmp_path)
+    options = value["provider"]["openai-compatible"]["models"]["nvidia/test"]
+    if response_format is not None:
+        options["response_format"] = response_format
+    path.write_text(json.dumps(value))
+    return load_model_config(path)
+
+
+@pytest.mark.parametrize(
+    "setting, expected",
+    [
+        (None, None),
+        ("json_object", {"type": "json_object"}),
+        (
+            "json_schema",
+            {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "synapsy_plan",
+                    "schema": {"type": "object"},
+                    "strict": False,
+                },
+            },
+        ),
+    ],
+)
+def test_structured_output_is_opt_in(tmp_path, monkeypatch, setting, expected):
+    config = structured_config(tmp_path, setting)
+    monkeypatch.setenv("TEST_MODEL_KEY", "value")
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}]}
+        )
+
+    CompatibleClient(config, httpx.MockTransport(handler)).complete(
+        [], schema={"type": "object"}, name="synapsy_plan"
+    )
+    assert bodies[0].get("response_format") == expected
+
+
+def test_structured_output_setting_is_validated(tmp_path):
+    with pytest.raises(SynapsyError, match="response_format"):
+        structured_config(tmp_path, "yaml")
+    path, value = config_file(tmp_path)
+    model = value["provider"]["openai-compatible"]["models"]["nvidia/test"]
+    model["extra_body"] = {"response_format": {"type": "text"}}
+    path.write_text(json.dumps(value))
+    with pytest.raises(SynapsyError, match="output format"):
+        load_model_config(path)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        '{"a": 1}',
+        '```json\n{"a": 1}\n```',
+        'Here is the plan:\n\n```\n{"a": 1}\n```\nLet me know.',
+        'Sure. {"a": 1} Hope this helps.',
+    ],
+)
+def test_json_document_extraction(reply):
+    from synapsy.io import json_document, parse_json
+
+    assert parse_json(json_document(reply)) == {"a": 1}
+
+
+def test_json_document_rejects_ambiguous_or_duplicate_keys():
+    from synapsy.io import json_document, parse_json
+
+    with pytest.raises(SynapsyError, match="several fenced blocks"):
+        json_document('```json\n{"a": 1}\n```\n```json\n{"b": 2}\n```')
+    with pytest.raises(SynapsyError):
+        parse_json(json_document('Plan: {"a": 1, "a": 2}'))

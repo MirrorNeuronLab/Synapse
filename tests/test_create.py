@@ -19,7 +19,7 @@ class Responses:
         self.responses = iter(responses)
         self.calls = []
 
-    def complete(self, messages):
+    def complete(self, messages, **kwargs):
         self.calls.append(list(messages))
         return next(self.responses)
 

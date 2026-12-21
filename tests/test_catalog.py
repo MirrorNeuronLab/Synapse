@@ -228,3 +228,29 @@ def test_non_sdk_folder_is_rejected(tmp_path):
     (tmp_path / "mn-sdk").mkdir()
     with pytest.raises(SynapsyError, match="mn-sdk checkout"):
         load_catalog(tmp_path)
+
+
+def test_ranking_matches_meaning_without_padding(catalog):
+    from synapsy.catalog import terms
+
+    assert terms("Processing processed processes workers studies approval") == {
+        "process",
+        "worker",
+        "study",
+        "approv",
+    }
+    [best, *_] = catalog.rank("Convert uploaded PDF documents to Markdown", "skill")
+    assert best.id == "mirrorneuron-docs-to-markdown-skill"
+    assert catalog.rank("fork join with parallel specialists", "motif")[0].id == (
+        "mn-motifs.plan_fan_out_join"
+    )
+    assert catalog.rank("approve a risky change", "block")[0].id == "mn.blocks.approval_gate@1"
+    assert catalog.rank("qwertyuiop", "skill") == []
+    ranked = catalog.rank("report", "skill", limit=50)
+    assert ranked and all(
+        "report"
+        in " ".join(
+            [entry.id, entry.description, str(entry.metadata.get("documentation", ""))]
+        ).lower()
+        for entry in ranked
+    )

@@ -8,10 +8,10 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from ..catalog import Catalog
+from ..catalog import SDK_PACKAGE, Catalog
 from ..io import (
-    MAX_DOCUMENT,
     SynapsyError,
+    json_document,
     json_text,
     package_files,
     package_path,
@@ -20,6 +20,7 @@ from ..io import (
     read_text,
 )
 from ..models import BlueprintPlan, ExtensionPlan
+from ..wiring import BLOCKS_COMPONENT, component_distribution
 
 
 def slug(text: str) -> str:
@@ -34,15 +35,8 @@ def load_plan(path: Path) -> BlueprintPlan:
 
 
 def parse_plan(text: str) -> BlueprintPlan:
-    text = text.strip()
-    if text.startswith("```json\n") and text.endswith("```"):
-        text = text[8:-3].strip()
-    elif text.startswith("```\n") and text.endswith("```"):
-        text = text[4:-3].strip()
-    if len(text.encode()) > MAX_DOCUMENT:
-        raise SynapsyError("Composition plan exceeds 4 MiB")
     try:
-        return BlueprintPlan.model_validate(parse_json(text))
+        return BlueprintPlan.model_validate(parse_json(json_document(text)))
     except ValidationError as exc:
         # Pydantic's ordinary rendering includes input values (possibly secrets).
         locations = [
@@ -154,8 +148,8 @@ def offline_plan(
         config={"inputs": {"payload": {"case": {}}}},
         dependencies={
             "packages": [
-                dependency(catalog, "package", "mirrorneuron-python-sdk"),
-                dependency(catalog, "package", "mn-blueprint-blocks"),
+                dependency(catalog, "package", SDK_PACKAGE),
+                dependency(catalog, "package", component_distribution(catalog, BLOCKS_COMPONENT)),
             ],
         },
         extensions={

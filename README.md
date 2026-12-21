@@ -165,6 +165,9 @@ synapsy catalog --workspace .. --kind block --format json
 synapsy catalog --workspace .. --kind skill --search 'evidence document review'
 ```
 
+`--search` lists only entries that match, best first, matching word forms such as
+plurals and `-ing` endings against names, descriptions and documentation.
+
 Discovery runs each command and reads:
 
 - `mn-motifs/index.json` (`mn-motifs.index.v1`) and the `agents/<name>/agent.json`
@@ -250,7 +253,9 @@ See [compatible.json](examples/models/compatible.json) and
 Omit `apiKeyEnv` for an intentionally unauthenticated local endpoint; declared
 variables must be set. Select `--model provider/model-id` for multi-model files.
 Supported model options include `temperature`, `extra_body` and
-`hardware_safe_max_output_tokens`; the smaller output limit wins. Literal API keys
+`hardware_safe_max_output_tokens`; the smaller output limit wins. Set
+`"response_format": "json_object"` or `"json_schema"` when the endpoint supports
+structured output (default `none`); replies are validated the same way either way. Literal API keys
 and credential-bearing URLs are rejected. Explicit `adapter: "litellm"` enables
 native routing; it is the default when no baseURL is supplied.
 

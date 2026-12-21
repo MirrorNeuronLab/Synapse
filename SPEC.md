@@ -12,7 +12,8 @@ repositories and operator catalogs are read-only inputs.
   `--attempts`, `--strict`, `--plan-only`, and opt-in `--compile` are supported.
 - `synapsy verify FOLDER`: static detailed reports; optional `--strict`, `--compile`,
   `--python`, `--timeout`, `--report`, and terminal `--no-layout`.
-- `synapsy catalog`: current entries, optional kind filter and relevance ranking.
+- `synapsy catalog`: current entries, optional kind filter and relevance ranking
+  (`--search` lists only matching entries, best first).
 - Commands accept `--workspace`, `--catalog-config`, and `--format text|json|markdown`.
 
 Typer handles parsing/help/completion; Rich handles terminal presentation. JSON
@@ -28,6 +29,7 @@ warnings without misclassifying them as SDK schema violations.
 | `catalog.py` | Discovery, identities, versions and ranking |
 | `schemas.py` | Local schemas, frozen defaults and public authoring API |
 | `llm.py` | Provider config and transport adapters |
+| `wiring.py` | Block default-implementation dependency table, shared by checks and planner |
 | `create/` | Plan construction, model composition, file assembly and atomic publication |
 | `templates/` | Packaged test source included in generated blueprints |
 | `verify.py`, `checks/` | Deterministic checks and opt-in SDK compilation |
@@ -39,7 +41,10 @@ There is no scheduler or MCP server in this package.
 ## Catalog and schema contracts
 
 An explicit workspace/config takes precedence over nearest-ancestor discovery.
-Config paths resolve relative to the config file. Agent templates are the
+Config paths resolve relative to the config file. Ranking is deterministic: query
+terms (lowercased, stop words removed, lightly stemmed) score by the strongest
+field they appear in: identity and names (3), description, summary and motif slots
+(2), documentation, hooks and capabilities (1). Only matching entries are returned. Agent templates are the
 `kind: "agent"` entries of the `mn-motifs.index.v1` index, each pinned by `sha256`
 and named `mn-motifs.<name>@<version>`; they are not packages. The index's
 `workflow` graphs and `handler` components are catalog kind `motif`, verified
@@ -149,7 +154,14 @@ credentials, finite deadlines, bounded output, no global environment mutation an
 zero implicit retries. Redirects are disabled by the base HTTP adapter.
 
 The smaller max-output/hardware-safe limit wins. `extra_body` cannot override
-routing, prompts, output limits, streaming or credentials. Truncated responses
+routing, prompts, output limits, streaming, output format or credentials.
+Structured output is opt-in per model with `response_format`: `json_object`, or
+`json_schema`, which sends the stage's schema (`synapsy_draft` or `synapsy_plan`)
+in non-strict mode because plans contain open objects; the default `none` sends no
+`response_format`. Replies are validated the same way in every mode. From a reply,
+Synapsy takes a bare JSON object, the single fenced block, or the first JSON object
+after prose; several fenced blocks are an error, and the strict JSON rules
+(duplicate keys, finite numbers) still apply. Truncated responses
 are rejected. Provider failure remains explicit. Native provider support is
 qualified by the installed LiteLLM version and the operator's configuration.
 
@@ -189,7 +201,15 @@ Implemented checks cover:
    duplicate declarations; `mn-motifs` worker references against the agent catalog
    and its API versions. Agent templates must not be declared as dependencies.
 6. Block schemas, hook/adapter slots, graph bindings, ancestor references, deadlines,
-   publication projections, common capability dependencies and investigation limits.
+   publication projections, default-implementation dependencies and investigation
+   limits. Dependencies come from one table (`wiring.py`): the blocks component's
+   distribution in `dependencies.packages`, and per block family the skill or SDK
+   component its default implementation needs unless a capability adapter replaces
+   it, in the dependencies field the SDK reads. SDK components are resolved to their
+   distribution through the catalog. The SDK enforces these rules in code and does
+   not yet publish them as block catalog data; the table mirrors
+   `mn_sdk/blueprints/block_requirements.py`. The planner receives each block's
+   requirements from the same table.
 7. Output artifact IDs/paths, primary consistency, optionality and embedded schemas,
    including unresolved/nonlocal references.
 8. Python syntax without execution, referenced assets/hooks, hook definitions,

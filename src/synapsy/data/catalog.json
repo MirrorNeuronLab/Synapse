@@ -1201,7 +1201,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (entity queue)",
+      "description": "Handler motif: pinned WebAssembly callback library (entity queue)",
       "distribution": "",
       "id": "mn-motifs.entity_queue",
       "kind": "motif",
@@ -1214,7 +1214,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (stream processor)",
+      "description": "Handler motif: pinned WebAssembly callback library (stream processor)",
       "distribution": "",
       "id": "mn-motifs.stream_processor",
       "kind": "motif",
@@ -1227,7 +1227,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (supervised service)",
+      "description": "Handler motif: pinned WebAssembly callback library (supervised service)",
       "distribution": "",
       "id": "mn-motifs.supervised_service",
       "kind": "motif",
@@ -1240,7 +1240,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (checkpointed step)",
+      "description": "Handler motif: pinned WebAssembly callback library (checkpointed step)",
       "distribution": "",
       "id": "mn-motifs.checkpointed_step",
       "kind": "motif",
@@ -1253,7 +1253,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (scatter gather)",
+      "description": "Handler motif: pinned WebAssembly callback library (scatter gather)",
       "distribution": "",
       "id": "mn-motifs.scatter_gather",
       "kind": "motif",
@@ -1266,7 +1266,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (artifact bundle)",
+      "description": "Handler motif: pinned WebAssembly callback library (artifact bundle)",
       "distribution": "",
       "id": "mn-motifs.artifact_bundle",
       "kind": "motif",
@@ -1279,7 +1279,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (bounded tool loop)",
+      "description": "Handler motif: pinned WebAssembly callback library (bounded tool loop)",
       "distribution": "",
       "id": "mn-motifs.bounded_tool_loop",
       "kind": "motif",
@@ -1292,7 +1292,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (actor review)",
+      "description": "Handler motif: pinned WebAssembly callback library (actor review)",
       "distribution": "",
       "id": "mn-motifs.actor_review",
       "kind": "motif",
@@ -1305,7 +1305,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (workflow stage)",
+      "description": "Handler motif: pinned WebAssembly callback library (workflow stage)",
       "distribution": "",
       "id": "mn-motifs.workflow_stage",
       "kind": "motif",
@@ -1318,7 +1318,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (approval gate)",
+      "description": "Handler motif: pinned WebAssembly callback library (approval gate)",
       "distribution": "",
       "id": "mn-motifs.approval_gate",
       "kind": "motif",
@@ -1331,7 +1331,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (structured model)",
+      "description": "Handler motif: pinned WebAssembly callback library (structured model)",
       "distribution": "",
       "id": "mn-motifs.structured_model",
       "kind": "motif",
@@ -1344,7 +1344,7 @@
       "version": "1"
     },
     {
-      "description": "Handler motif: pinned WebAssembly callback library selected by a worker (verification admission)",
+      "description": "Handler motif: pinned WebAssembly callback library (verification admission)",
       "distribution": "",
       "id": "mn-motifs.verification_admission",
       "kind": "motif",

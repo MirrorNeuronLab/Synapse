@@ -27,6 +27,8 @@ class ModelConfig:
     max_output_tokens: int = 8192
     temperature: float | None = None
     extra_body: dict[str, Any] = field(default_factory=dict)
+    # Opt-in: "json_object" or "json_schema" where the endpoint supports response_format.
+    response_format: str = "none"
 
     def key(self) -> str | None:
         if self.api_key_env:
@@ -126,10 +128,14 @@ def load_model_config(path: Path, selection: str | None = None) -> ModelConfig:
         "api_key",
         "apiKey",
         "headers",
+        "response_format",
     }:
         raise SynapsyError(
-            "extra_body cannot override routing, prompts, token limits, streaming, or credentials"
+            "extra_body cannot override routing, prompts, token limits, streaming, output format, or credentials"
         )
+    response_format = options.get("response_format", "none")
+    if response_format not in RESPONSE_FORMATS:
+        raise SynapsyError("response_format must be none, json_object or json_schema")
     temperature = options.get("temperature")
     if temperature is not None and (
         type(temperature) not in {int, float} or not 0 <= temperature <= 2
@@ -145,11 +151,36 @@ def load_model_config(path: Path, selection: str | None = None) -> ModelConfig:
         min(budgets) if budgets else 8192,
         temperature,
         extra,
+        response_format,
     )
 
 
+RESPONSE_FORMATS = {"none", "json_object", "json_schema"}
+
+
 class ModelClient(Protocol):
-    def complete(self, messages: list[dict[str, str]]) -> str: ...
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        schema: dict[str, Any] | None = None,
+        name: str = "document",
+    ) -> str: ...
+
+
+def response_format(
+    config: ModelConfig, schema: dict[str, Any] | None, name: str
+) -> dict[str, Any] | None:
+    """The configured structured-output request; Synapsy still validates every reply."""
+    if config.response_format == "json_object":
+        return {"type": "json_object"}
+    if config.response_format == "json_schema" and schema is not None:
+        # Non-strict: plan documents hold open objects that strict mode cannot express.
+        return {
+            "type": "json_schema",
+            "json_schema": {"name": name, "schema": schema, "strict": False},
+        }
+    return None
 
 
 class CompatibleClient:
@@ -157,7 +188,13 @@ class CompatibleClient:
         self.config = config
         self.transport = transport
 
-    def complete(self, messages: list[dict[str, str]]) -> str:
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        schema: dict[str, Any] | None = None,
+        name: str = "document",
+    ) -> str:
         config = self.config
         key = config.key()
         headers = {"Authorization": f"Bearer {key}"} if key else {}
@@ -170,6 +207,9 @@ class CompatibleClient:
         }
         if config.temperature is not None:
             body["temperature"] = config.temperature
+        structured = response_format(config, schema, name)
+        if structured:
+            body["response_format"] = structured
         try:
             with httpx.Client(
                 timeout=config.timeout_seconds, transport=self.transport, follow_redirects=False
@@ -215,7 +255,13 @@ class LiteLLMClient:
     def __init__(self, config: ModelConfig):
         self.config = config
 
-    def complete(self, messages: list[dict[str, str]]) -> str:
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        schema: dict[str, Any] | None = None,
+        name: str = "document",
+    ) -> str:
         try:
             import litellm
         except ImportError as exc:
@@ -240,6 +286,9 @@ class LiteLLMClient:
             kwargs["temperature"] = config.temperature
         if config.extra_body:
             kwargs["extra_body"] = config.extra_body
+        structured = response_format(config, schema, name)
+        if structured:
+            kwargs["response_format"] = structured
         try:
             # Provider libraries sometimes print help or debug text. Keep the
             # CLI's machine-readable stdout independent of provider logging.

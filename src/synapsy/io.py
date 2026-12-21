@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -48,6 +49,36 @@ def parse_json(text: str) -> Any:
         raise SynapsyError(f"Malformed JSON at line {exc.lineno}, column {exc.colno}") from exc
     except RecursionError as exc:
         raise SynapsyError("JSON nesting exceeds the supported depth") from exc
+
+
+FENCED_JSON = re.compile(r"```(?:json)?[ \t]*\n(.*?)\n[ \t]*```", re.DOTALL)
+
+
+def json_document(text: str) -> str:
+    """The single JSON document in a model reply: bare, in one fenced block, or after prose.
+
+    Only the extracted span is returned; parse_json still applies its strict rules.
+    """
+    text = text.strip()
+    if len(text.encode()) > MAX_DOCUMENT:
+        raise SynapsyError("Composition document exceeds 4 MiB")
+    if text.startswith("{"):
+        return text
+    blocks = FENCED_JSON.findall(text)
+    if len(blocks) > 1:
+        raise SynapsyError(
+            "The reply contains several fenced blocks; return exactly one JSON object"
+        )
+    if blocks:
+        return blocks[0].strip()
+    start = text.find("{")
+    if start > 0:
+        try:
+            _, end = json.JSONDecoder().raw_decode(text, start)
+        except (json.JSONDecodeError, RecursionError):
+            return text
+        return text[start:end]
+    return text
 
 
 def read_text(path: Path, limit: int = MAX_DOCUMENT) -> str:

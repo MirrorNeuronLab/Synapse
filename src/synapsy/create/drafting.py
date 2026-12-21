@@ -8,19 +8,8 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from ..catalog import Catalog
-from ..io import MAX_DOCUMENT, SynapsyError, parse_json, read_text
+from ..io import SynapsyError, json_document, parse_json, read_text
 from ..models import BlueprintPlan, CompositionDraft
-
-
-def _unfence(text: str) -> str:
-    text = text.strip()
-    if text.startswith("```"):
-        first, _, rest = text.partition("\n")
-        if first.strip() in {"```", "```json"} and rest.rstrip().endswith("```"):
-            text = rest.rstrip()[:-3].strip()
-    if len(text.encode()) > MAX_DOCUMENT:
-        raise SynapsyError("Composition document exceeds 4 MiB")
-    return text
 
 
 def _locations(exc: ValidationError) -> str:
@@ -33,7 +22,7 @@ def _locations(exc: ValidationError) -> str:
 
 def parse_draft(text: str) -> CompositionDraft:
     try:
-        return CompositionDraft.model_validate(parse_json(_unfence(text)))
+        return CompositionDraft.model_validate(parse_json(json_document(text)))
     except ValidationError as exc:
         raise SynapsyError("Invalid composition draft: " + _locations(exc)) from exc
 
@@ -41,7 +30,7 @@ def parse_draft(text: str) -> CompositionDraft:
 def load_composition(path: Path) -> BlueprintPlan | CompositionDraft:
     """Read either a reviewed draft (synapsy.draft.v1) or a full plan (synapsy.plan.v1)."""
     text = read_text(path)
-    value = parse_json(_unfence(text))
+    value = parse_json(json_document(text))
     if isinstance(value, dict) and "draft_version" in value:
         return parse_draft(text)
     from .planning import parse_plan

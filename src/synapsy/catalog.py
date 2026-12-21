@@ -76,24 +76,69 @@ class Catalog:
         }
 
     def rank(self, brief: str, kind: str, limit: int = 10) -> list[Entry]:
-        words = set(re.findall(r"[a-z0-9]+", brief.lower())) - {
-            "a",
-            "the",
-            "and",
-            "to",
-            "for",
-            "of",
-            "with",
-            "in",
-            "build",
-            "create",
-        }
+        """Deterministic relevance: entries matching the brief, best first; never padding.
 
-        def score(entry: Entry) -> int:
-            tokens = set(re.findall(r"[a-z0-9]+", (entry.id + " " + entry.description).lower()))
-            return len(tokens & words)
+        A query term scores by the strongest field it appears in: identity and names
+        (3), description and summaries (2), documentation, hooks and capabilities (1).
+        """
+        query = terms(brief)
+        scored = []
+        for entry in self.of_kind(kind):
+            fields = _search_fields(entry)
+            score = sum(
+                max((weight for weight, words in fields if term in words), default=0)
+                for term in query
+            )
+            if score:
+                scored.append((-score, entry.id, entry))
+        return [entry for *_, entry in sorted(scored, key=lambda item: item[:2])[:limit]]
 
-        return sorted(self.of_kind(kind), key=lambda entry: (-score(entry), entry.id))[:limit]
+
+STOPWORDS = frozenset(
+    "a an and are as at be build by can create for from in into is it its of on or "
+    "that the then this to use using via with without workflow blueprint".split()
+)
+
+
+def stem(word: str) -> str:
+    """A small, predictable stemmer: plural, -ing, -ed and -al endings, then a final e."""
+    if len(word) > 4 and word.endswith("ies"):
+        word = word[:-3] + "y"
+    elif len(word) > 5 and word.endswith("ing"):
+        word = word[:-3]
+    elif len(word) > 4 and word.endswith("ed"):
+        word = word[:-2]
+    elif len(word) > 6 and word.endswith("al"):
+        word = word[:-2]
+    elif len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        word = word[:-1]
+    if len(word) > 4 and word.endswith("e"):
+        word = word[:-1]
+    return word
+
+
+def terms(text: str) -> set[str]:
+    return {
+        stem(token)
+        for token in re.findall(r"[a-z0-9]+", text.lower())
+        if token not in STOPWORDS and len(token) > 1
+    }
+
+
+def _search_fields(entry: Entry) -> list[tuple[int, set[str]]]:
+    metadata = entry.metadata
+    names = " ".join(
+        str(value)
+        for value in (entry.id, entry.distribution, metadata.get("name"), metadata.get("tagline"))
+        if value
+    )
+    summary = [entry.description, str(metadata.get("summary", ""))]
+    graph = metadata.get("graph", {})
+    summary += [str(step.get("slot", "")) for step in graph.get("steps", [])]
+    detail = [str(metadata.get("documentation", ""))[:4000]]
+    for key in ("required_hooks", "optional_hooks", "capabilities"):
+        detail += [str(item) for item in metadata.get(key, [])]
+    return [(3, terms(names)), (2, terms(" ".join(summary))), (1, terms(" ".join(detail)))]
 
 
 def discover_workspace(start: Path | None = None) -> Path | None:
@@ -239,7 +284,7 @@ def discover_motifs(root: Path) -> list[Entry]:
             if not content.startswith(b"\0asm"):
                 raise SynapsyError(f"Handler motif is not a WebAssembly component: {resource}")
             description = (
-                "Handler motif: pinned WebAssembly callback library selected by a worker "
+                "Handler motif: pinned WebAssembly callback library "
                 f"({identifier.removeprefix('mn-motifs.').replace('_', ' ')})"
             )
         result.append(Entry("motif", identifier, description, str(resource), version, "", metadata))

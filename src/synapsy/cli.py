@@ -416,7 +416,7 @@ def catalog_command(
         str | None, typer.Option(help="Filter agent, motif, skill, block, package or blueprint.")
     ] = None,
     search: Annotated[
-        str | None, typer.Option(help="Rank entries against a problem brief.")
+        str | None, typer.Option(help="List only entries matching a problem brief, best first.")
     ] = None,
     format: Annotated[Format, typer.Option("--format", "-f")] = Format.text,
 ):

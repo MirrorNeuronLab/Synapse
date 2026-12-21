@@ -302,3 +302,41 @@ def test_unstructured_sdk_errors_are_shown_redacted(blueprint, catalog, schemas,
     [finding] = [item for item in report.findings if item.code == "sdk.compile"]
     assert "Install the mn-sdk binary" in finding.message
     assert "never-display" not in json.dumps(report.to_dict())
+
+
+def test_block_dependency_rules_come_from_one_table(blueprint, catalog, schemas, plan):
+    from synapsy.create import compose_draft
+    from synapsy.io import SynapsyError
+    from synapsy.wiring import REQUIREMENTS, describe
+
+    # A Markdown primary output selects the default Markdown publisher.
+    edit_json(
+        blueprint,
+        "contracts.json",
+        lambda doc: doc["outputs"]["primary"].update(path="result.md", mime_type="text/markdown"),
+    )
+    findings = [
+        finding
+        for finding in verify_blueprint(blueprint, catalog=catalog, schemas=schemas).findings
+        if finding.code == "block.dependency"
+    ]
+    assert findings and "mirrorneuron-web-report-skill" in findings[0].message
+    assert "dependencies.skills" in findings[0].message
+    # The same table tells the planner, with the SDK component resolved to its distribution.
+    rules = describe("mn.blocks.report_publication@1", catalog)
+    assert rules[0]["name"] == "mn-blueprint-blocks"
+    assert {rule["name"] for rule in rules} >= {
+        "mirrorneuron-web-report-skill",
+        "mn-python-sdk-web-ui",
+    }
+    assert {item.family for item in REQUIREMENTS} == {"evidence_intake", "report_publication"}
+
+    class Capture:
+        def complete(self, messages, **kwargs):
+            self.prompt = messages[0]["content"]
+            raise SynapsyError("stop after capturing the prompt")
+
+    client = Capture()
+    with pytest.raises(SynapsyError):
+        compose_draft("Publish a report", client, catalog, attempts=1)
+    assert "mirrorneuron-docs-to-markdown-skill" in client.prompt

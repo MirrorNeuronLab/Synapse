@@ -85,6 +85,7 @@ Synapse/
     create/
     templates/
     llm.py
+    wiring.py
     models.py
     verify.py
     checks/
