@@ -7,6 +7,8 @@ import pytest
 from synapsy.create import compose_with_model, create_blueprint, validate_plan
 from synapsy.models import BlueprintPlan
 
+from .conftest import draft_for
+
 QUEUE = "mn-motifs.entity_queue@1"
 FAN_OUT = "mn-motifs.plan_fan_out_join@1"
 
@@ -195,33 +197,39 @@ def test_motifs_cannot_double_as_block_steps(tmp_path, catalog, schemas, plan):
 
 
 class Responses:
-    def __init__(self, response):
-        self.response, self.calls = response, []
+    def __init__(self, *responses):
+        self.responses, self.calls = iter(responses), []
 
     def complete(self, messages):
         self.calls.append(messages)
-        return self.response
+        return next(self.responses)
+
+
+def catalog_context(prompt):
+    return json.loads(prompt.split("\nCATALOG\n", 1)[1].split("\nCANONICAL ROLE SCHEMAS\n")[0])
 
 
 def test_planner_sees_motif_graphs_and_reference_role_documents(tmp_path, catalog, schemas):
     plan = motif_plan(catalog)
-    client = Responses(plan.model_dump_json())
+    draft = draft_for(plan, catalog)
+    client = Responses(draft.model_dump_json(), plan.model_dump_json())
     brief = "Fork join demo that runs parallel workers and joins them"
-    assert (
-        compose_with_model(brief, client, catalog, schemas=schemas, attempts=1, scratch=tmp_path)
-        == plan
+    actual = compose_with_model(
+        brief, client, catalog, schemas=schemas, attempts=1, strict=True, scratch=tmp_path
     )
-    prompt = client.calls[0][0]["content"]
-    context = json.loads(prompt.split("\nCATALOG\n", 1)[1].split("\nCANONICAL ROLE SCHEMAS\n")[0])
-    motifs = {entry["id"]: entry for entry in context if entry["kind"] == "motif"}
+    assert actual.workflow == plan.workflow
+    assert FAN_OUT in actual.references
+    draft_context = catalog_context(client.calls[0][0]["content"])
+    motifs = {entry["id"]: entry for entry in draft_context if entry["kind"] == "motif"}
     assert len(motifs) >= 7
-    assert motifs["mn-motifs.plan_fan_out_join"]["metadata"]["graph"]["steps"][1]["flow"] == (
-        "parallel"
-    )
-    references = [
-        entry
-        for entry in context
-        if entry["kind"] == "blueprint" and entry["metadata"].get("role_documents")
-    ]
-    assert references, "the bundled reference blueprints carry their role documents"
-    assert "workflow.motifs" in prompt
+    graph = motifs["mn-motifs.plan_fan_out_join"]["metadata"]["graph"]
+    assert graph["steps"][1]["flow"] == "parallel"
+    assert any(
+        entry["kind"] == "blueprint" and entry["metadata"].get("role_documents")
+        for entry in draft_context
+    ), "the bundled reference blueprints carry their role documents"
+    # Stage 1 sees block purposes; full block schemas wait for the selected blocks in stage 2.
+    assert all("config_schema" not in e["metadata"] for e in draft_context if e["kind"] == "block")
+    fill = client.calls[1][0]["content"]
+    assert "workflow.motifs" in fill
+    assert not [entry for entry in catalog_context(fill) if entry["kind"] == "block"]

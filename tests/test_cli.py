@@ -4,6 +4,8 @@ from typer.testing import CliRunner
 
 from synapsy.cli import app
 
+from .conftest import draft_for
+
 runner = CliRunner()
 
 
@@ -67,7 +69,7 @@ def test_json_error_has_no_ansi_or_traceback(tmp_path):
     assert "\x1b" not in result.stdout
 
 
-def test_model_create_uses_config_and_validation_pipeline(tmp_path, plan, monkeypatch):
+def test_model_create_uses_config_and_validation_pipeline(tmp_path, plan, catalog, monkeypatch):
     import httpx
 
     from synapsy.llm import CompatibleClient
@@ -86,6 +88,7 @@ def test_model_create_uses_config_and_validation_pipeline(tmp_path, plan, monkey
         )
     )
     calls = []
+    responses = iter([draft_for(plan, catalog).model_dump_json(), plan.model_dump_json()])
 
     def handler(request):
         data = json.loads(request.content)
@@ -94,11 +97,7 @@ def test_model_create_uses_config_and_validation_pipeline(tmp_path, plan, monkey
         assert "mn.blocks.structured_assessment@1" in data["messages"][0]["content"]
         return httpx.Response(
             200,
-            json={
-                "choices": [
-                    {"message": {"content": plan.model_dump_json()}, "finish_reason": "stop"}
-                ]
-            },
+            json={"choices": [{"message": {"content": next(responses)}, "finish_reason": "stop"}]},
         )
 
     monkeypatch.setattr(
@@ -123,5 +122,14 @@ def test_model_create_uses_config_and_validation_pipeline(tmp_path, plan, monkey
     )
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["valid"]
-    assert len(calls) == 1
+    assert len(calls) == 2
+    assert "stage 1 of 2" in calls[0]["messages"][0]["content"]
+    assert "stage 2 of 2" in calls[1]["messages"][0]["content"]
     assert (output / "manifest.json").is_file()
+    draft = json.loads((output / ".synapsy/draft.json").read_text())
+    assert draft["draft_version"] == "synapsy.draft.v1"
+    provenance = json.loads((output / ".synapsy/provenance.json").read_text())
+    assert provenance["draft_hash"] and provenance["references"] == [
+        item["id"] + ("@" + item["version"] if item["version"] else "")
+        for item in draft["selections"]
+    ]

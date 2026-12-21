@@ -8,7 +8,7 @@ repositories and operator catalogs are read-only inputs.
 ## Implemented interfaces
 
 - `synapsy create [BRIEF] -o PATH`: choose exactly one of `--model-config`,
-  `--offline`, `--plan`, or `--template`. Identity options, `--brief-file`, bounded
+  `--offline`, `--plan`, or `--template` (or `--plan DRAFT` with `--model-config`). Identity options, `--brief-file`, bounded
   `--attempts`, `--strict`, `--plan-only`, and opt-in `--compile` are supported.
 - `synapsy verify FOLDER`: static detailed reports; optional `--strict`, `--compile`,
   `--python`, `--timeout`, `--report`, and terminal `--no-layout`.
@@ -81,12 +81,33 @@ acceptance criteria, sandbox notes, workflow, execution, contracts, configuratio
 dependencies, extension registrations and text assets. Optional legal references,
 role paths and extension paths preserve valid reference layouts.
 
-LLMs receive this schema, selected SDK schemas, block definitions, catalog
-metadata, ranked documentation/references and public SDK APIs. They propose data,
-not executable instructions for Synapsy. Identity constraints must be preserved.
-The assembler creates ordinary role documents and controls portable file paths.
-Validation may trigger another complete model response up to the configured bound.
-Transport failures surface immediately; no replacement mock plan is produced.
+Model composition is staged. `CompositionDraft` (`draft_version=synapsy.draft.v1`)
+holds the brief, optional identity constraints, a `ProblemBrief` (summary,
+inputs, outputs, constraints, side effects, whether a model or code is needed),
+`selections` (kind, exact catalog id and version, reason) and a `topology` of steps
+(id, needs, purpose, implementation `block`, `motif` or `handler`, `uses`) plus the
+workflow motifs with every slot bound to a step. Draft checks require existing
+catalog entries at their catalog versions, no duplicate selections, a DAG of known
+steps, block and motif steps that use selected components, handler steps with no
+`uses`, and complete singly-bound motif slots. Synapsy sets the draft's brief and
+identity constraints itself.
+
+Stage 1 receives the draft schema, block purposes and hook/capability slots without
+config schemas, all motif graphs, ranked skills/agents/references with bounded
+documentation and reference role documents. Stage 2 receives the draft, the plan
+schema, full definitions of the selected components and all SDK packages and
+motifs, role schemas and public SDK APIs. The filled plan must keep the draft's
+identity constraints, step set, authored dependencies, block per block step and
+motif slot bindings; its `references` are replaced by the selections. The plan is
+then verified as a package. Models propose data, not executable instructions.
+Each stage repairs only its own deterministic failures, within its own `--attempts`
+bound; under `--strict`, warnings are repair feedback too. Transport failures
+surface immediately; no replacement mock plan is produced.
+
+`create --plan-only` with `--model-config` and a brief saves the validated draft.
+`--plan` accepts a draft (filled with `--model-config`, saving the full plan under
+`--plan-only`) or a full plan (used unchanged; `--model-config` is then an error).
+A blueprint created from a draft records `.synapsy/draft.json` and a draft hash.
 
 The explicit offline recipe composes structured assessment with JSON publication.
 Its prompt contains the problem, runtime model selection remains operator-owned,
@@ -108,7 +129,7 @@ code directories fail. Standard text assets may include `.gitignore`,
 `.env.example`, `.python-version`, and `.gitkeep`. README/SPEC assets may
 explicitly preserve reference docs.
 
-`.synapsy/plan.json`, `verification.json`, and `provenance.json` record the plan,
+`.synapsy/plan.json`, `draft.json` (model drafts), `verification.json`, and `provenance.json` record the plan,
 completed checks, generator version, plan/catalog hashes and schema source. These
 are authoring metadata, not runtime receipts. They are excluded from static
 inventory to avoid recursive reports. A Job's GPU allocation belongs to the

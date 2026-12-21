@@ -51,19 +51,37 @@ Set the environment variable named by `provider.options.apiKeyEnv` before use.
 Authoring connection settings and credentials are not copied into the blueprint.
 The authoring model and the blueprint's runtime model settings are separate.
 
-The model proposes a typed plan using catalog metadata, relevant references, SDK
-schemas and public Python APIs. Synapsy assembles documents deterministically,
-verifies the complete staging folder, then publishes it. Invalid responses receive
-bounded validation-driven repairs (`--attempts`, default 2, maximum 5). Transport
+Model composition has two stages, each a typed proposal that Synapsy checks
+deterministically:
+
+1. **Draft** (`synapsy.draft.v1`): the model reads the problem (inputs, outputs,
+   constraints, side effects), selects catalog components with a reason for each
+   (exact catalog id and version), and proposes a topology of steps implemented by
+   a selected block, a selected workflow motif slot, or blueprint handler code.
+   Selections must exist in the catalog; steps must form a DAG; motif slots must
+   all be bound. Identity options and the brief are set by Synapsy, not the model.
+2. **Fill**: the model turns the draft into a complete plan, seeing full
+   definitions only for what was selected. The plan must keep the draft's steps,
+   dependencies, blocks and motif bindings, and its `references` are set from the
+   selections. The whole package is then verified.
+
+Each stage repairs only its own failures, with its own budget (`--attempts`,
+default 2, maximum 5, per stage). With `--strict`, warnings are fed back too.
+Synapsy assembles documents deterministically, verifies the complete staging
+folder, then publishes it with `.synapsy/draft.json` beside the plan. Transport
 errors fail without automatic retries. Failed model calls never become mock plans.
 
-For plan review before file generation:
+To review the draft before anything else is generated:
 
 ```sh
 synapsy create 'Assess supplied evidence' \
-  --model-config ./models.json --plan-only -o ./review.plan.json
-synapsy create --plan ./review.plan.json -o ./review
+  --model-config ./models.json --plan-only -o ./review.draft.json
+# Edit or approve the draft, then fill it (one more model stage) and create:
+synapsy create --plan ./review.draft.json --model-config ./models.json -o ./review
 ```
+
+`--plan` also accepts a full plan (`synapsy.plan.v1`), used unchanged without a
+model; `--plan draft --model-config ... --plan-only` saves that full plan instead.
 
 Other explicit creation sources:
 

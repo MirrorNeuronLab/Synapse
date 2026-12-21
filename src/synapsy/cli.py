@@ -17,16 +17,17 @@ from . import __version__
 from .catalog import load_catalog
 from .create import (
     CreationError,
-    compose_with_model,
+    compose_draft,
     create_blueprint,
-    load_plan,
+    fill_draft,
+    load_composition,
     offline_plan,
     reference_plan,
     validate_plan,
 )
 from .io import SynapsyError, json_text, read_text
 from .llm import load_model_config, model_client
-from .models import VerificationReport
+from .models import BlueprintPlan, CompositionDraft, VerificationReport
 from .reporting import markdown_report, render_report
 from .schemas import SchemaBundle
 from .verify import verify_blueprint
@@ -179,7 +180,9 @@ def create(
     output: Annotated[
         Path,
         typer.Option(
-            "--output", "-o", help="New output folder; with --plan-only, a new plan JSON file."
+            "--output",
+            "-o",
+            help="New output folder; with --plan-only, a new draft (model) or plan JSON file.",
         ),
     ] = ...,
     model_config: Annotated[
@@ -195,7 +198,10 @@ def create(
         ),
     ] = False,
     plan: Annotated[
-        Path | None, typer.Option(help="Create from a previously reviewed composition plan.")
+        Path | None,
+        typer.Option(
+            help="Reviewed full plan (used unchanged) or composition draft (filled with --model-config)."
+        ),
     ] = None,
     template: Annotated[
         Path | None, typer.Option(help="Adapt a canonical text-based reference blueprint folder.")
@@ -217,10 +223,16 @@ def create(
         Path | None, typer.Option(help="Explicit SDK/catalog path configuration.")
     ] = None,
     plan_only: Annotated[
-        bool, typer.Option(help="Save a validated review plan to -o; do not scaffold.")
+        bool,
+        typer.Option(
+            help="Save for review instead of scaffolding: a model brief saves its draft; other sources save the plan."
+        ),
     ] = False,
     attempts: Annotated[
-        int, typer.Option(min=1, max=5, help="Maximum model responses including validation repair.")
+        int,
+        typer.Option(
+            min=1, max=5, help="Maximum model responses per stage, including validation repair."
+        ),
     ] = 2,
     strict: Annotated[bool, typer.Option(help="Reject plans with verification warnings.")] = False,
     compile_sdk: Annotated[
@@ -240,10 +252,16 @@ def create(
 ):
     """Compose, verify, and atomically write a new blueprint. Existing files are never overwritten."""
     try:
-        if sum(bool(mode) for mode in (model_config, offline, plan, template)) != 1:
+        composition = load_composition(plan) if plan else None
+        resuming = isinstance(composition, CompositionDraft)
+        sources = sum(bool(mode) for mode in (model_config, offline, plan, template))
+        if sources != 1 and not (sources == 2 and resuming and model_config):
             raise SynapsyError(
                 "Choose one creation source: --model-config, --offline, --plan, or --template"
+                + (" (a full --plan is used unchanged)" if plan and model_config else "")
             )
+        if resuming and not model_config:
+            raise SynapsyError("A composition draft needs --model-config to fill it")
         if model and not model_config:
             raise SynapsyError("--model requires --model-config")
         if brief and brief_file:
@@ -268,13 +286,21 @@ def create(
         catalog = load_catalog(workspace, catalog_config)
         schemas = SchemaBundle(catalog.sdk_root)
         progress = _console(True)
+        draft = composition if resuming else None
+        saved = "composition plan"
         with (
             progress.status("Discovering and composing blueprint", spinner="dots", speed=1)
             if format == Format.text
             else _quiet_context()
-        ):
-            if plan:
-                proposal = load_plan(plan)
+        ) as spinner:
+
+            def update(message: str) -> None:
+                if spinner is not None:
+                    spinner.update(message)
+
+            client = model_client(load_model_config(model_config, model)) if model_config else None
+            if isinstance(composition, BlueprintPlan):
+                proposal = composition
             elif template:
                 source_report = verify_blueprint(template, catalog=catalog, schemas=schemas)
                 if not source_report.valid:
@@ -289,31 +315,41 @@ def create(
                     brief, catalog, identifier=identifier, name=name, tagline=tagline
                 )
             else:
-                connection = load_model_config(model_config, model)
-                proposal = compose_with_model(
-                    brief,
-                    model_client(connection),
-                    catalog,
-                    schemas=schemas,
-                    attempts=attempts,
-                    constraints={
-                        key: value
-                        for key, value in {
-                            "id": identifier,
-                            "name": name,
-                            "tagline": tagline,
-                        }.items()
-                        if value is not None
-                    },
-                    scratch=output.parent,
-                )
-            if plan_only:
+                if draft is None:
+                    draft = compose_draft(
+                        brief,
+                        client,
+                        catalog,
+                        attempts=attempts,
+                        constraints={"id": identifier, "name": name, "tagline": tagline},
+                        progress=update,
+                    )
+                    if plan_only:
+                        # Stage 1-3 review: save the draft before any plan is written.
+                        with output.open("x", encoding="utf-8") as stream:
+                            stream.write(json_text(draft.model_dump()))
+                        proposal, saved = None, "composition draft"
+                if saved != "composition draft":
+                    proposal = fill_draft(
+                        draft,
+                        client,
+                        catalog,
+                        schemas=schemas,
+                        attempts=attempts,
+                        strict=strict,
+                        progress=update,
+                        scratch=output.parent,
+                    )
+            if proposal is None:
+                result = None
+            elif plan_only:
                 result = validate_plan(proposal, catalog, schemas, scratch=output.parent)
                 if not result.passes(strict):
                     raise CreationError("Plan failed verification; output was not created", result)
                 with output.open("x", encoding="utf-8") as stream:
                     stream.write(json_text(proposal.model_dump()))
             else:
+                saved = "blueprint"
                 result = create_blueprint(
                     proposal,
                     output,
@@ -322,15 +358,14 @@ def create(
                     strict=strict,
                     compile_sdk=compile_sdk,
                     runtime_python=python,
+                    draft=draft,
                 )
-        _emit(result, format)
+        if result is None:
+            _emit_draft(draft, output, format)
+        else:
+            _emit(result, format)
         if format == Format.text:
-            progress.print(
-                Text(
-                    f"Saved {'composition plan' if plan_only else 'blueprint'}: {output.absolute()}",
-                    style="green",
-                )
-            )
+            progress.print(Text(f"Saved {saved}: {output.absolute()}", style="green"))
     except CreationError as exc:
         if exc.report:
             _emit(exc.report, format)
@@ -340,6 +375,27 @@ def create(
         _error(exc, format)
     except (SynapsyError, OSError, ValidationError) as exc:
         _error(exc, format)
+
+
+def _emit_draft(draft: CompositionDraft, output: Path, format: Format) -> None:
+    """Show a saved draft for review: what was reused, why, and the proposed steps."""
+    if format == Format.json:
+        typer.echo(
+            json_text({"valid": True, "draft": draft.model_dump(), "path": str(output)}), nl=False
+        )
+        return
+    lines = [f"# Composition draft: {draft.problem.summary}", "", "## Selections", ""]
+    lines += [f"- {item.kind} `{item.reference}`: {item.reason}" for item in draft.selections]
+    lines += ["", "## Topology", ""]
+    for step in draft.topology.steps:
+        after = f" after {', '.join(step.needs)}" if step.needs else ""
+        uses = f" `{step.uses}`" if step.uses else ""
+        lines.append(f"- `{step.id}` ({step.implementation}{uses}){after}: {step.purpose}")
+    text = "\n".join(lines) + "\n"
+    if format == Format.markdown:
+        typer.echo(text, nl=False)
+    else:
+        _console().print(text, markup=False)
 
 
 def _quiet_context():

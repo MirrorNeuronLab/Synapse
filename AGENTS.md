@@ -45,8 +45,10 @@ Given a special problem, Synapse should:
 6. generate and verify a blueprint through an explicit `create` command
 
 The key behavior is recomposition. Synapse should reassemble existing modules to solve different problems rather than hardcoding one fixed workflow.
-Keep analysis separate from file creation. `--plan-only` supports reviewing a
-composition before generating files with `--plan`.
+Keep analysis separate from file creation. Steps 1-4 are the model's
+`synapsy.draft.v1` draft (problem reading, selections with reasons, topology),
+checked deterministically against the catalog in step 5 before a fill stage writes
+the full plan. `--plan-only` saves the draft for review; `--plan` resumes it.
 
 ## Repository Boundaries
 

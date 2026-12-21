@@ -11,6 +11,8 @@ from synapsy.create import (
 )
 from synapsy.io import SynapsyError
 
+from .conftest import draft_for
+
 
 class Responses:
     def __init__(self, *responses):
@@ -63,28 +65,33 @@ def test_model_file_paths_cannot_override_owned_documents(tmp_path, plan, catalo
 
 
 def test_model_repair_is_bounded_and_uses_validation_feedback(tmp_path, plan, catalog, schemas):
+    draft = draft_for(plan, catalog)
     invalid = plan.model_dump()
-    invalid["workflow"]["steps"][1]["needs"] = ["missing"]
-    client = Responses(json.dumps(invalid), plan.model_dump_json())
+    invalid["execution"]["defaults"]["worker"]["uses"] = "mn-motifs.unknown@1"
+    client = Responses(draft.model_dump_json(), json.dumps(invalid), plan.model_dump_json())
     actual = compose_with_model(
         "Assess supplied evidence", client, catalog, schemas=schemas, attempts=2, scratch=tmp_path
     )
-    assert actual == plan
-    assert len(client.calls) == 2
-    assert "graph.unknown_step" in client.calls[1][-1]["content"]
+    assert actual == plan.model_copy(
+        update={"references": [item.reference for item in draft.selections]}
+    )
+    assert len(client.calls) == 3
+    # The fill stage repairs with its own history only, not the draft conversation.
+    assert len(client.calls[2]) == 4
+    assert "execution.agent" in client.calls[2][-1]["content"]
     assert not list(tmp_path.glob(".synapsy-check-*"))
 
 
 def test_no_silent_recipe_fallback_after_bad_model_output(tmp_path, catalog, schemas):
     client = Responses("not JSON", "{broken}")
-    with pytest.raises(CreationError, match="No valid composition"):
+    with pytest.raises(CreationError, match="No valid composition draft"):
         compose_with_model("A custom workflow", client, catalog, schemas=schemas, scratch=tmp_path)
     assert len(client.calls) == 2
 
 
 def test_model_must_preserve_explicit_constraints(tmp_path, plan, catalog, schemas):
-    client = Responses(plan.model_dump_json())
-    with pytest.raises(CreationError):
+    client = Responses(draft_for(plan, catalog).model_dump_json(), plan.model_dump_json())
+    with pytest.raises(CreationError, match="No valid composition plan"):
         compose_with_model(
             "Assess",
             client,

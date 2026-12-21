@@ -12,7 +12,7 @@ from ..io import (
     fingerprint,
     json_text,
 )
-from ..models import BlueprintPlan, VerificationReport
+from ..models import BlueprintPlan, CompositionDraft, VerificationReport
 from ..schemas import SchemaBundle
 from ..verify import verify_blueprint
 from .assembly import assemble
@@ -44,6 +44,7 @@ def create_blueprint(
     strict: bool = False,
     compile_sdk: bool = False,
     runtime_python: str | None = None,
+    draft: CompositionDraft | None = None,
 ) -> VerificationReport:
     output = output.expanduser().absolute()
     if output.exists() or output.is_symlink():
@@ -72,6 +73,9 @@ def create_blueprint(
         metadata = staging / ".synapsy"
         metadata.mkdir()
         (metadata / "plan.json").write_text(json_text(plan.model_dump()), encoding="utf-8")
+        if draft is not None:
+            # The reviewed problem reading, selections with reasons, and topology.
+            (metadata / "draft.json").write_text(json_text(draft.model_dump()), encoding="utf-8")
         (metadata / "verification.json").write_text(json_text(report.to_dict()), encoding="utf-8")
         (metadata / "provenance.json").write_text(
             json_text(
@@ -79,6 +83,7 @@ def create_blueprint(
                     "generator": "synapsy",
                     "version": __version__,
                     "plan_hash": fingerprint(plan.model_dump()),
+                    "draft_hash": fingerprint(draft.model_dump()) if draft else None,
                     "catalog_hash": catalog.fingerprint,
                     "schema_source": schemas.source,
                     "schema_hash": schemas.fingerprint,
