@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for future AI coding agents working in `Synapse`.
+These instructions apply only to `Synapse`.
 
 ## Project Shape
 
@@ -32,7 +32,6 @@ Agent Skills belongs to `mn-sdk` (`contracts/public_skills.json`); Synapsy only 
 - Avoid adding fallback paths, compatibility shims, feature flags, or temp solutions that mask a broken primary path.
 - If fallback behavior is already product-specified, keep it narrow, documented, and tested; do not use it to avoid fixing the primary path.
 
-
 ## Product Intent
 
 Treat Synapse as self-organizing blueprint construction software.
@@ -57,7 +56,7 @@ the full plan. `--plan-only` saves the draft for review; `--plan` resumes it.
 Respect the existing MirrorNeuron separation of responsibilities:
 
 - `mn-motifs` owns reusable agent templates and motifs.
-- `mn-skills` owns reusable Python helper packages.
+- `mn-skills` owns reusable skill packages.
 - `mn-blueprints` owns deployable workflow blueprints.
 - `mn-sdk` owns runtime authoring contracts and reusable blocks.
 - `Synapse` owns planning, recommendation, validation, and blueprint generation.
@@ -73,33 +72,7 @@ Do not make Synapse a runtime scheduler. MirrorNeuron remains responsible for ex
 
 Keep the implementation small and inspectable.
 
-Current structure:
-
-```text
-Synapse/
-  SPEC.md
-  AGENTS.md
-  README.md
-  INSTALL.md
-  pyproject.toml
-  src/synapsy/
-    agent.py
-    skill_setup.py
-    skills/
-    catalog.py
-    cli.py
-    create/
-    templates/
-    llm.py
-    wiring.py
-    models.py
-    verify.py
-    checks/
-    data/
-  scripts/
-  examples/
-  tests/
-```
+The "Implementation ownership" section of `SPEC.md` says which module owns what.
 
 Prefer deterministic catalog discovery, assembly, and validation. Models propose
 typed plans; they do not control file writes or runtime execution. Keep LLM use
@@ -125,8 +98,16 @@ and opt-in because blueprint code can execute during compilation.
 
 Favor deterministic tests that work offline.
 
-Run `python -m pytest`, `ruff check src tests scripts`,
-`ruff format --check src tests scripts`, and `python -m build`.
+Use Python 3.12 or newer in an environment with the `dev` extra
+(`python -m pip install -e '.[dev]'`):
+
+```bash
+python -m pytest -q
+ruff check src tests scripts
+ruff format --check src tests scripts
+python -m build
+```
+
 Set `SYNAPSY_TEST_RUNTIME_PYTHON` only for optional local SDK compilation,
 preparation and block qualification. After an intended change to plans or the
 bundled catalog, regenerate the golden replay cases (`tests/golden/README.md`). Default tests must not require live provider access.
