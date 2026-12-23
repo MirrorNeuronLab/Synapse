@@ -7,10 +7,12 @@ from typing import Any
 
 from packaging.utils import canonicalize_name
 
-from ..catalog import Catalog
+from ..catalog import SDK_PACKAGE, Catalog
 from ..io import SynapsyError, package_path, parse_json, pointer, read_text, walk_json
 from ..models import VerificationReport
 from ..schemas import SchemaBundle
+from ..wiring import companion_modules, declared_components, declares_sdk
+from .execution import Workers
 
 SECRET_KEY = re.compile(
     r"^(?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|password|private[_-]?key|authorization)$",
@@ -65,7 +67,9 @@ def check_document_values(
                     pointer(location),
                     "Use fixed role documents and ordinary package-relative references",
                 )
-            if isinstance(value, str) and value.startswith("@/"):
+            # Interfaces name files a run will write; those cannot exist in the package.
+            run_artifact = role == "config" and location[:1] == ("interfaces",)
+            if isinstance(value, str) and value.startswith("@/") and not run_artifact:
                 try:
                     target = package_path(root, value[2:])
                     if not target.exists():
@@ -107,7 +111,23 @@ def check_source(
     report: VerificationReport,
     schemas: SchemaBundle,
     catalog: Catalog,
+    workers: Workers | None = None,
 ) -> None:
+    def check_uploaded(module: Path, location: tuple, role: str) -> None:
+        # A handler or hook is imported in the worker, which has only uploaded folders.
+        parts = module.relative_to(root).parts
+        if workers is None or parts[0] != "payloads" or {".", parts[1]} & workers.uploaded:
+            return
+        report.add(
+            "error",
+            "source.not_uploaded",
+            "source",
+            f"No worker receives payloads/{parts[1]}, which holds this module",
+            paths[role],
+            pointer(location),
+            f'Add upload_paths: [{{"source": "{parts[1]}", "target": "{parts[1]}"}}] to execution.defaults.worker.with',
+        )
+
     trees: dict[Path, ast.AST] = {}
     risky = []
     lines = 0
@@ -121,6 +141,19 @@ def check_source(
                 for item in records
                 if isinstance(item, dict) and isinstance(item.get("name"), str)
             )
+            # A microservice with a client version installs its Python client too.
+            declared.update(
+                canonicalize_name("mirrorneuron-" + item["name"])
+                for item in records
+                if isinstance(item, dict)
+                and isinstance(item.get("name"), str)
+                and "client_version" in item
+            )
+    packages = documents.get("dependencies", {}).get("packages", [])
+    packages = [item for item in packages if isinstance(item, dict)] if packages else []
+    if declares_sdk(packages) or declared_components(packages, catalog):
+        declared.add(SDK_PACKAGE)  # Every SDK distribution ships the same modules.
+    companions = companion_modules(packages, catalog)
     owners = {}
     for entry in catalog.entries:
         for module in entry.metadata.get("modules", []):
@@ -220,7 +253,7 @@ def check_source(
                 relative.startswith("payloads/")
                 and documents.get("manifest", {}).get("payload_api") == "mn.blueprint.v1"
             ):
-                _check_api_import(node, schemas, report, relative)
+                _check_api_import(node, schemas, companions, report, relative)
             if isinstance(node, ast.Import):
                 imports.extend((item.name, node.lineno) for item in node.names)
             elif isinstance(node, ast.ImportFrom) and node.module:
@@ -333,6 +366,20 @@ def check_source(
                     local, function = module_path(root, value)
                 except SynapsyError:
                     local, function = None, ""
+                if location[-1] == "handler" and ":" in value and workers:
+                    # The SDK's own step command resolves a module, never module:function.
+                    if not workers.custom_command:
+                        report.add(
+                            "error",
+                            "source.handler_reference",
+                            "source",
+                            f"Handler {value} must be a module name whose module defines run()",
+                            paths[role],
+                            pointer(location),
+                            f"Use {value.partition(':')[0]} and define run(context, **options) in it",
+                        )
+                if local is not None and location[-1] == "handler":
+                    check_uploaded(local, location, role)
                 owner = owners.get(value.split(".")[0])
                 if local is None and owner is None:
                     report.add(
@@ -343,7 +390,11 @@ def check_source(
                         paths[role],
                         pointer(location),
                     )
-                elif owner and canonicalize_name(owner.distribution or owner.id) not in declared:
+                elif (
+                    owner
+                    and owner.id != SDK_PACKAGE  # Every worker image already has the SDK.
+                    and canonicalize_name(owner.distribution or owner.id) not in declared
+                ):
                     report.add(
                         "error",
                         "source.undeclared_dependency",
@@ -372,6 +423,8 @@ def check_source(
                 target, function = module_path(root, value)
             except SynapsyError:
                 target, function = None, ""
+            if target is not None:
+                check_uploaded(target, location, role)
             if target is None:
                 report.add(
                     "error",
@@ -401,33 +454,45 @@ def check_source(
     )
 
 
+def _allowed_import(module: str, name: str | None, exports: dict, companions: set[str]) -> bool:
+    """The SDK's payload rule: blueprint exports and public names of declared components."""
+
+    def within(parent: str) -> bool:
+        return module == parent or module.startswith(parent + ".")
+
+    if within("mn_sdk.blocks") or within("mn_blueprint_blocks"):
+        return False
+    if any(within(companion) for companion in companions):
+        hidden = any(part.startswith("_") for part in module.split("."))
+        return not hidden and (name is None or not name.startswith(("_", "*")))
+    if within("mn_sdk"):
+        if module == "mn_sdk.blueprint":
+            return name in exports
+        return name in exports.get(module.removeprefix("mn_sdk.blueprint."), [])
+    return module.split(".")[0] not in {"mn_cli", "mn_api", "mn_context_engine_sdk"}
+
+
 def _check_api_import(
-    node: ast.AST, schemas: SchemaBundle, report: VerificationReport, path: str
+    node: ast.AST,
+    schemas: SchemaBundle,
+    companions: set[str],
+    report: VerificationReport,
+    path: str,
 ) -> None:
     imports = []
     if isinstance(node, ast.Import):
         imports = [(alias.name, None) for alias in node.names]
-    elif isinstance(node, ast.ImportFrom) and node.module:
+    elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
         imports = [(node.module, alias.name) for alias in node.names]
     exports = schemas.authoring["exports"]
     for module, name in imports:
-        root = module.split(".")[0]
-        allowed = True
-        if root == "mn_sdk":
-            allowed = (
-                name in exports
-                if module == "mn_sdk.blueprint"
-                else name in exports.get(module.removeprefix("mn_sdk.blueprint."), [])
-            )
-        elif root in {"mn_cli", "mn_api", "mn_blueprint_blocks"}:
-            allowed = False
-        if not allowed:
+        if not _allowed_import(module, name, exports, companions):
             report.add(
                 "error",
                 "source.payload_api",
                 "source",
-                "Import is outside the declared mn.blueprint.v1 authoring API",
+                f"Import of {module} is outside the declared mn.blueprint.v1 authoring API",
                 path,
                 line=node.lineno,
-                fix="Use symbols exported by the selected SDK's mn_sdk.blueprint modules",
+                fix="Use mn_sdk.blueprint exports, or select the component with an mn-sdk extra",
             )

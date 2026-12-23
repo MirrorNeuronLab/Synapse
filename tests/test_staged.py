@@ -38,7 +38,7 @@ def changed(draft, update):
 def test_offline_plan_has_a_valid_matching_draft(plan, catalog):
     draft = draft_for(plan, catalog)
     assert check_draft(draft, catalog) == []
-    assert check_fill(plan, draft) == []
+    assert check_fill(plan, draft, catalog) == []
 
 
 @pytest.mark.parametrize(
@@ -93,7 +93,7 @@ def test_fill_must_preserve_the_reviewed_draft(plan, catalog, mutate, location):
     draft = draft_for(plan, catalog, id=plan.id)
     filled = plan.model_copy(deep=True)
     mutate(filled)
-    assert any(item.startswith(location) for item in check_fill(filled, draft))
+    assert any(item.startswith(location) for item in check_fill(filled, draft, catalog))
 
 
 def test_draft_identity_and_brief_belong_to_the_user(plan, catalog):

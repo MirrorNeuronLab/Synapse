@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -9,9 +10,10 @@ from packaging.specifiers import InvalidSpecifier, Specifier, SpecifierSet
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
 
-from ..catalog import Catalog
+from ..catalog import SDK_PACKAGE, Catalog, agent_identity
 from ..io import SynapsyError, package_path, pointer, walk_json
 from ..models import VerificationReport
+from .access import LOAD_GRANT
 
 
 def version_constraint(value: str) -> SpecifierSet:
@@ -38,6 +40,151 @@ def version_constraint(value: str) -> SpecifierSet:
         ) from exc
 
 
+EXACT_RELEASE = re.compile(r"(?:==)?\s*[0-9][A-Za-z0-9.!+-]*")
+
+
+def _check_public_skill(
+    record: dict[str, Any], catalog: Catalog, report: VerificationReport, path: str, location: str
+) -> None:
+    entry = catalog.find("public_skill", record["name"])
+    reviewed = entry.metadata["dependency"] if entry else {}
+    if reviewed.get("repo") != record["repo"]:
+        report.add(
+            "warning",
+            "dependency.public_skill",
+            "dependencies",
+            f"Public skill {record['name']} from {record['repo']} is not on the SDK whitelist",
+            path,
+            location,
+            "Review its instructions and scripts, or select a whitelisted public skill",
+        )
+    elif reviewed["ref"] != record["ref"]:
+        report.add(
+            "warning",
+            "dependency.public_skill_ref",
+            "dependencies",
+            f"Public skill {record['name']} is not at the commit the SDK whitelist reviewed",
+            path,
+            location + "/ref",
+            f"Pin ref to {reviewed['ref']}",
+        )
+
+
+def _check_dynamic_skills(
+    dependencies: dict[str, Any],
+    execution: dict[str, Any],
+    catalog: Catalog,
+    report: VerificationReport,
+    path: str,
+) -> None:
+    """Skills a step may load while it runs. The operator's catalog has the final say."""
+    policy = dependencies.get("dynamic_skills", {})
+    if policy.get("enabled") is not True:
+        return
+    for index, name in enumerate(policy["allow"]):
+        if catalog.find("public_skill", name) is None:
+            report.add(
+                "warning",
+                "dependency.dynamic_skill",
+                "dependencies",
+                f"Dynamic skill {name} is not on the SDK whitelist",
+                path,
+                f"/dynamic_skills/allow/{index}",
+                "Allow a whitelisted public skill, or review this one before approving it",
+            )
+    if not any(
+        isinstance(value, dict) and LOAD_GRANT in (value.get("wasm_capabilities") or [])
+        for _, value in walk_json(execution)
+    ):
+        report.add(
+            "warning",
+            "dependency.dynamic_skills_unused",
+            "dependencies",
+            f"No Wasm step has the {LOAD_GRANT} grant, so no step can load a dynamic skill",
+            path,
+            "/dynamic_skills",
+            "Declare the skills under skills instead; container steps cannot load more",
+        )
+
+
+def check_air_gap(
+    dependencies: dict[str, Any],
+    published: dict[str, bool],
+    report: VerificationReport,
+    path: str,
+) -> None:
+    """An air-gapped blueprint uses only skills that work offline once installed."""
+    for field in ("skills", "packages"):
+        for index, record in enumerate(dependencies.get(field, [])):
+            # packages lists the SDK's own components, and skills imported as WIT.
+            if field == "packages" and record.get("source") != "skill":
+                continue
+            kind, source, name = record.get("type", "pip"), record.get("source"), record["name"]
+            known = None
+            if kind == "microservice" or (kind == "wit" and source == "skill"):
+                known = published.get(name)
+            elif kind == "pip" and source != "payload":
+                folder = re.sub("[-.]", "_", name.lower()).removeprefix("mirrorneuron_")
+                known = published.get(folder)
+            value = record.get("air-gapped")
+            if known is not None:
+                # A declaration cannot turn a published false into true.
+                value = known and value is not False
+            if value is True:
+                continue
+            # A public skill may carry the value in its SKILL.md, read at preparation.
+            undecided = value is None and kind == "agent_skill"
+            report.add(
+                "warning" if undecided else "error",
+                "dependency.air_gapped",
+                "dependencies",
+                f"{name} needs the internet, so an air-gapped blueprint cannot use it"
+                if value is False
+                else f"{name} does not say whether it works without the internet",
+                path,
+                f"/{field}/{index}",
+                "Remove it"
+                if value is False
+                else 'If it works offline once installed, add "air-gapped": true to its record',
+            )
+
+
+def _check_sdk_packages(
+    packages: list[dict[str, Any]], catalog: Catalog, report: VerificationReport, path: str
+) -> None:
+    unified = [item for item in packages if item.get("name") == SDK_PACKAGE]
+    if not unified:
+        return
+    earlier = []
+    for item in packages:
+        entry = catalog.find("package", str(item.get("name", "")))
+        if entry and entry.metadata.get("superseded_by"):
+            earlier.append(entry.id)
+    if earlier:
+        report.add(
+            "error",
+            "dependency.sdk_combined",
+            "dependencies",
+            f"{SDK_PACKAGE} replaces {', '.join(earlier)}; one blueprint cannot declare both",
+            path,
+            "/packages",
+            f"Select components with {SDK_PACKAGE} extras",
+        )
+    entry = catalog.find("package", SDK_PACKAGE)
+    known = set(entry.metadata.get("extras", [])) if entry else set()
+    for item in unified:
+        for extra in sorted(set(item.get("extras", [])) - known):
+            report.add(
+                "error",
+                "dependency.sdk_extra",
+                "dependencies",
+                f"{SDK_PACKAGE} has no extra named {extra}",
+                path,
+                "/packages",
+                "Use: " + ", ".join(sorted(known)),
+            )
+
+
 def check_dependencies(
     dependencies: dict[str, Any],
     execution: dict[str, Any],
@@ -47,6 +194,7 @@ def check_dependencies(
     execution_path: str,
     *,
     bundle_root: Path | None = None,
+    renamed: Collection[str] = (),
 ) -> None:
     seen = set()
     if dependencies.get("agents"):
@@ -101,6 +249,8 @@ def check_dependencies(
                         f"/{field}/{index}",
                     )
                 seen.add(key)
+                if record["type"] == "agent_skill":
+                    _check_public_skill(record, catalog, report, path, f"/{field}/{index}")
                 if record["type"] != "microservice":
                     continue
                 models = execution.get("runtime", {}).get("models", {})
@@ -160,7 +310,27 @@ def check_dependencies(
                 )
                 continue
             entry = catalog.find(kind, name)
-            if entry is None:
+            if record.get("exports") and not EXACT_RELEASE.fullmatch(version):
+                report.add(
+                    "error",
+                    "dependency.exports_version",
+                    "dependencies",
+                    f"{name} exports functions, so it needs one exact version",
+                    path,
+                    location + "/version",
+                )
+            if entry is None and record.get("source") == "payload":
+                target = f"payloads/{record.get('path', '')}".rstrip("/")
+                if not any(f == target or f.startswith(target + "/") for f in report.files):
+                    report.add(
+                        "error",
+                        "dependency.payload",
+                        "dependencies",
+                        f"{name} should ship in {target}, which does not exist",
+                        path,
+                        location + "/path",
+                    )
+            elif entry is None:
                 report.add(
                     "error",
                     "dependency.unknown",
@@ -204,11 +374,14 @@ def check_dependencies(
                     path,
                     location + "/version",
                 )
+    _check_sdk_packages(dependencies.get("packages", []), catalog, report, path)
+    _check_dynamic_skills(dependencies, execution, catalog, report, path)
     for location, value in walk_json(execution):
         if not isinstance(value, dict) or not isinstance(value.get("uses"), str):
             continue
         identifier, _, api_version = value["uses"].partition("@")
-        if not identifier.startswith("mn-motifs."):
+        identifier = agent_identity(identifier)
+        if not identifier.startswith("mn-motifs.") or identifier in renamed:
             continue
         entry = catalog.find("agent", identifier)
         if entry is None:

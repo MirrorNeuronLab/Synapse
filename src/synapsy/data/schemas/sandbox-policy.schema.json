@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrorneuron.io/schemas/blueprint/v1/sandbox-policy.schema.json",
+  "title": "MirrorNeuron worker sandbox policy",
+  "description": "Access a sandboxed worker needs beyond its workspace, its job storage, the Core endpoint and its declared microservices. Everything else is denied.",
+  "type": "object",
+  "properties": {
+    "filesystem": {
+      "type": "object",
+      "properties": {
+        "read": { "$ref": "#/$defs/paths" },
+        "write": { "$ref": "#/$defs/paths" }
+      },
+      "additionalProperties": false
+    },
+    "network": {
+      "type": "object",
+      "properties": {
+        "services": {
+          "description": "Runtime services, resolved to their exact addresses on the execution node.",
+          "type": "array",
+          "items": { "enum": ["core", "context", "models"] },
+          "uniqueItems": true
+        },
+        "microservices": {
+          "description": "Skills whose microservice this worker calls, such as web-browser. Each runs outside the sandbox on the execution node.",
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "maxLength": 40, "pattern": "^[a-z]+(-[a-z]+)*$" },
+          "uniqueItems": true
+        },
+        "hosts": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["host", "port"],
+            "properties": {
+              "host": {
+                "description": "An exact name, an IP address, or *.name.tld for the subdomains of one registered name.",
+                "type": "string",
+                "maxLength": 253,
+                "pattern": "^(\\*\\.)?[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$"
+              },
+              "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "access": {
+                "description": "read-only allows GET, HEAD and OPTIONS. Only the Docker runner can inspect requests.",
+                "enum": ["full", "read-only"]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "desktop": {
+      "description": "control lets a Native worker on a Mac see and operate apps on the desktop, through a trusted service outside the sandbox. The worker can then do much of what the signed-in user can do in those apps.",
+      "enum": ["control"]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "paths": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "description": "workspace, job or run, optionally followed by a relative path, or an absolute path on the execution node.",
+        "type": "string",
+        "maxLength": 1024,
+        "pattern": "^((workspace|job|run)(/[^/*?\\[\\]{}\\\\$\\x00-\\x1f]+)*|~?(/[^/*?\\[\\]{}\\\\$\\x00-\\x1f]+)+)$",
+        "not": { "pattern": "(^|/)\\.{1,2}(/|$)" }
+      }
+    }
+  }
+}

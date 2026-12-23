@@ -3,7 +3,7 @@
 Run with an environment containing Synapsy's dependencies:
   python scripts/sync_contracts.py --workspace /path/to/mirror-neuron-set
 Pass --keep-sdk to refresh only the mn-motifs and mn-skills entries and keep
-the bundled SDK schemas, authoring contract, package and block entries.
+the bundled SDK schemas, authoring contract, package, block and public skill entries.
 Reference blueprints come from --blueprints (default: <workspace>/mn-blueprints);
 without either, the bundled reference blueprints are kept. Each is recorded with
 its manifest and bounded role documents so standalone composition can use it.
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from synapsy.catalog import (  # noqa: E402
+    SDK_KINDS,
     SDK_PROJECT,
     discover_blueprints,
     discover_motifs,
@@ -30,6 +31,7 @@ from synapsy.catalog import (  # noqa: E402
     discover_sdk,
     sdk_project,
 )
+from synapsy.checks.execution import renamed  # noqa: E402
 from synapsy.create import load_reference_context  # noqa: E402
 from synapsy.io import json_text, read_json  # noqa: E402
 from synapsy.schemas import authoring_contract, sdk_contracts_root  # noqa: E402
@@ -54,7 +56,7 @@ def main():
     )
     if args.keep_sdk:
         bundled = read_json(target / "catalog.json")["entries"]
-        sdk_records = [item for item in bundled if item["kind"] in {"package", "block"}]
+        sdk_records = [item for item in bundled if item["kind"] in SDK_KINDS]
         sdk_revision = read_json(target / "provenance.json")["sources"][SDK_PROJECT]
     else:
         source = sdk_contracts_root(sdk) / "blueprints/schemas"
@@ -78,7 +80,13 @@ def main():
     blueprints = args.blueprints or workspace / "mn-blueprints"
     if blueprints.is_dir():
         blueprints = blueprints.resolve()
+        names = read_json(target / "authoring.json")["renamed"]
         for entry in discover_blueprints(blueprints):
+            execution = read_json(Path(entry.source) / entry.metadata["execution"])
+            if next(renamed(execution, names), None):
+                # The current SDK rejects it, so it must not guide new blueprints.
+                print(f"Skipped {entry.id}: it uses renamed runners or templates")
+                continue
             record = entry.to_dict()
             location = Path(entry.source).relative_to(blueprints).as_posix()
             record["source"] = "reference:mn-blueprints/" + location

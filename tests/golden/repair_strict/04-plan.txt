@@ -86,25 +86,25 @@
     "agents": {
       "registry": {
         "planner": {
-          "handler": "review:run"
+          "handler": "agents.review"
         },
         "first": {
-          "handler": "review:run"
+          "handler": "agents.review"
         },
         "second": {
-          "handler": "review:run"
+          "handler": "agents.review"
         },
         "reconciler": {
-          "handler": "review:run"
+          "handler": "agents.review"
         }
       }
     },
     "defaults": {
       "worker": {
-        "uses": "mn-motifs.worker_python_host@1",
+        "uses": "mn-motifs.worker_python_native@1",
         "with": {
           "stereotype": [
-            "blueprint_host_worker"
+            "blueprint_native_worker"
           ]
         }
       }
@@ -135,6 +135,15 @@
   },
   "config": {},
   "dependencies": {
+    "packages": [
+      {
+        "type": "pip",
+        "source": "gar",
+        "name": "mn-sdk",
+        "version": "0.1.5",
+        "extras": []
+      }
+    ],
     "motifs": [
       {
         "uses": "mn-motifs.entity_queue@1",
@@ -144,9 +153,9 @@
   },
   "extensions": {},
   "files": {
-    "payloads/review.py": "def run(inputs, context=None):\n    return {'result': dict(inputs)}\n",
+    "payloads/agents/review.py": "from mn_sdk.blueprint.steps import receive_input, send_output\n\n\ndef run(context, **options):\n    return send_output({'result': receive_input(context).payload})\n",
     "tests/test_review.py": "def test_contract():\n    assert True\n"
   },
-  "sandbox": "Handlers run in the selected host worker; they perform no shell or network actions.",
+  "sandbox": "Handlers run in the selected native worker; they perform no shell or network actions.",
   "acceptance": []
 }

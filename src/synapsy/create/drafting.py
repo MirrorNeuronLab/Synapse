@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import json
 from collections import deque
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from ..catalog import Catalog
-from ..io import SynapsyError, json_document, parse_json, read_text
-from ..models import BlueprintPlan, CompositionDraft
+from ..io import SynapsyError, json_document, json_text, parse_json, read_text
+from ..models import AuthoringOptions, BlueprintPlan, CompositionDraft
 
 
 def _locations(exc: ValidationError) -> str:
@@ -36,6 +37,91 @@ def load_composition(path: Path) -> BlueprintPlan | CompositionDraft:
     from .planning import parse_plan
 
     return parse_plan(text)
+
+
+def check_options(options: AuthoringOptions, catalog: Catalog) -> None:
+    known = [entry.id for entry in catalog.of_kind("public_skill")]
+    unknown = sorted(set(options.public_skills) - set(known))
+    if unknown:
+        raise SynapsyError(
+            f"Not on the SDK's public skill whitelist: {', '.join(unknown)}. "
+            "List it with: synapsy catalog --kind public_skill"
+        )
+
+
+def _check_adaptivity(draft: CompositionDraft, steps: dict) -> list[str]:
+    """Run-time changes must be allowed, bounded to declared templates and located."""
+    problems = []
+    for key in ("dynamic", "auto_fix"):
+        allowed, value = getattr(draft.options, key), getattr(draft.topology, key)
+        if allowed is False and value is not None:
+            problems.append(f"/topology/{key}: the user disabled it; use null")
+        elif allowed is True and value is None:
+            problems.append(f"/topology/{key}: the user requires it")
+    dynamic, auto_fix = draft.topology.dynamic, draft.topology.auto_fix
+    declared = [
+        (f"/topology/{key}/templates/{index}/id", template.id)
+        for key, value in (("dynamic", dynamic), ("auto_fix", auto_fix))
+        if value
+        for index, template in enumerate(value.templates)
+    ]
+    seen = set(steps)
+    for where, identifier in declared:
+        if identifier in seen:
+            problems.append(f"{where}: {identifier} is already a step or template")
+        seen.add(identifier)
+    if dynamic:
+        admitted = {template.id for template in dynamic.templates}
+        regions = set()
+        for index, region in enumerate(dynamic.regions):
+            where = f"/topology/dynamic/regions/{index}"
+            if region.id in regions:
+                problems.append(f"{where}/id: region {region.id} is declared more than once")
+            regions.add(region.id)
+            if region.controller not in steps:
+                problems.append(f"{where}/controller: use a topology step")
+            elif steps[region.controller].implementation != "handler":
+                problems.append(f"{where}/controller: only a handler step can change the graph")
+            if set(region.templates) - admitted:
+                problems.append(f"{where}/templates: use declared templates")
+            if region.strategy == "checkpoint_fanout":
+                if region.exit is not None:
+                    problems.append(f"{where}/exit: checkpoint_fanout has no exit; use null")
+            elif region.exit not in steps:
+                problems.append(f"{where}/exit: replace_path needs the step it returns to")
+            elif region.controller not in steps[region.exit].needs:
+                problems.append(f"{where}/exit: {region.exit} must need {region.controller}")
+    if auto_fix:
+        if set(auto_fix.steps) - set(steps):
+            problems.append("/topology/auto_fix/steps: use topology steps")
+        replaces = {"substitute", "replan"} & set(auto_fix.actions)
+        if bool(replaces) != bool(auto_fix.templates):
+            problems.append(
+                "/topology/auto_fix/templates: declare templates exactly when actions include "
+                "substitute or replan"
+            )
+    return problems
+
+
+def _check_public_skills(draft: CompositionDraft, selected: dict) -> list[str]:
+    chosen = {identifier for kind, identifier in selected if kind == "public_skill"}
+    problems = [
+        f"/selections: public skill {name} is not in options.public_skills"
+        for name in sorted(chosen - set(draft.options.public_skills))
+    ]
+    used = set()
+    for index, step in enumerate(draft.topology.steps):
+        where = f"/topology/steps/{index}/public_skills"
+        if step.public_skills and step.implementation == "block":
+            problems.append(f"{where}: a catalog block cannot use a public skill")
+        for name in step.public_skills:
+            if name not in chosen:
+                problems.append(f"{where}: select {name} as a public_skill first")
+        used.update(step.public_skills)
+    problems += [
+        f"/selections: no step uses the public skill {name}" for name in sorted(chosen - used)
+    ]
+    return problems
 
 
 def check_draft(draft: CompositionDraft, catalog: Catalog) -> list[str]:
@@ -112,10 +198,80 @@ def check_draft(draft: CompositionDraft, catalog: Catalog) -> list[str]:
     for index, step in enumerate(draft.topology.steps):
         if step.implementation == "motif" and step.id not in bound:
             problems.append(f"/topology/steps/{index}: motif step is not bound to a motif slot")
+    return problems + _check_adaptivity(draft, steps) + _check_public_skills(draft, selected)
+
+
+def _fill_adaptivity(plan: BlueprintPlan, draft: CompositionDraft) -> list[str]:
+    problems = []
+    for key in ("dynamic", "auto_fix"):
+        value = plan.workflow.get(key)
+        enabled = isinstance(value, dict) and value.get("enabled") is True
+        expected = getattr(draft.topology, key)
+        if enabled != (expected is not None):
+            verb = "enable" if expected else "omit"
+            problems.append(f"/workflow/{key}: {verb} it, as in the draft")
+        if not enabled or expected is None:
+            continue
+        templates = value.get("templates") or {}
+        if set(templates) != {item.id for item in expected.templates}:
+            problems.append(f"/workflow/{key}/templates: keep exactly the draft's templates")
+        if key == "auto_fix":
+            for field in ("actions", "steps"):
+                if set(value.get(field) or []) != set(getattr(expected, field)):
+                    problems.append(f"/workflow/auto_fix/{field}: keep the draft's {field}")
+            continue
+        regions = value.get("regions")
+        regions = regions if isinstance(regions, list) else []
+        filled = {
+            json_text({k: r.get(k) for k in ("id", "strategy", "controller", "exit")})
+            + json_text(sorted(map(str, r.get("templates") or [])))
+            for r in regions
+            if isinstance(r, dict)
+        }
+        wanted = {
+            json_text(r.model_dump(include={"id", "strategy", "controller", "exit"}))
+            + json_text(sorted(r.templates))
+            for r in expected.regions
+        }
+        if filled != wanted:
+            problems.append("/workflow/dynamic/regions: keep exactly the draft's regions")
     return problems
 
 
-def check_fill(plan: BlueprintPlan, draft: CompositionDraft) -> list[str]:
+def _fill_public_skills(
+    plan: BlueprintPlan, draft: CompositionDraft, catalog: Catalog
+) -> list[str]:
+    """Only the selected skills and the packages they were reviewed with may be declared."""
+    wanted, packages = {}, {}
+    for selection in draft.selections:
+        entry = catalog.find(selection.kind, selection.id)
+        if selection.kind == "public_skill" and entry:
+            wanted[entry.id] = entry.metadata["dependency"]
+            packages.update((item["name"], item) for item in entry.metadata["requires"])
+    records = plan.dependencies.get("skills")
+    records = [item for item in records if isinstance(item, dict)] if records else []
+    problems = []
+    for kind, expected in (("agent_skill", wanted), ("npm", packages)):
+        declared = {item.get("name"): item for item in records if item.get("type") == kind}
+        for name in sorted(set(map(str, declared)) - set(expected)):
+            problems.append(f"/dependencies/skills: {kind} {name} is not part of the draft")
+        for name, record in expected.items():
+            # The author decides the air-gapped value; the rest is what was reviewed.
+            found = {k: v for k, v in declared.get(name, {}).items() if k != "air-gapped"}
+            if found != record:
+                problems.append(
+                    "/dependencies/skills: add exactly " + json.dumps(record, sort_keys=True)
+                )
+    dynamic = plan.dependencies.get("dynamic_skills")
+    if isinstance(dynamic, dict) and dynamic.get("enabled") is not False:
+        problems.append(
+            "/dependencies/dynamic_skills: remove it; only a compiled Wasm step can load skills "
+            "while it runs, so declare the draft's skills under skills"
+        )
+    return problems
+
+
+def check_fill(plan: BlueprintPlan, draft: CompositionDraft, catalog: Catalog) -> list[str]:
     """Differences between a filled plan and the reviewed draft it must preserve."""
     problems = [
         f"/{key}: must keep the explicit {key} constraint"
@@ -125,6 +281,8 @@ def check_fill(plan: BlueprintPlan, draft: CompositionDraft) -> list[str]:
     authored = {
         step.get("id"): step for step in plan.workflow.get("steps", []) if isinstance(step, dict)
     }
+    problems += _fill_adaptivity(plan, draft) + _fill_public_skills(plan, draft, catalog)
+    edges = [edge for edge in plan.workflow.get("edges", []) if isinstance(edge, dict)]
     topology = {step.id: step for step in draft.topology.steps}
     if set(authored) != set(topology):
         problems.append(
@@ -143,7 +301,10 @@ def check_fill(plan: BlueprintPlan, draft: CompositionDraft) -> list[str]:
     }
     for identifier, step in topology.items():
         declared = authored.get(identifier, {})
-        if "needs" in declared and set(declared["needs"]) != set(step.needs):
+        needs = declared.get("needs")
+        if needs is None and edges:
+            needs = [edge.get("from") for edge in edges if edge.get("to") == identifier]
+        if needs is not None and set(needs) != set(step.needs):
             problems.append(f"/workflow/steps/{identifier}/needs: keep the draft's dependencies")
         instance = block_steps.get(identifier)
         if step.implementation == "block":

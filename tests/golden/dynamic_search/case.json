@@ -1,0 +1,7 @@
+{
+  "brief": "Match questions to notes and search the archive only for the ones left open",
+  "options": {
+    "dynamic": true,
+    "auto_fix": true
+  }
+}

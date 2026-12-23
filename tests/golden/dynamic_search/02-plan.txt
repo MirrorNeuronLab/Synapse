@@ -1,0 +1,222 @@
+```json
+{
+  "plan_version": "synapsy.plan.v1",
+  "id": "note_search",
+  "name": "Note Search",
+  "tagline": "Answer questions from notes",
+  "version": "1.0.0",
+  "payload_api": "mn.blueprint.v1",
+  "license": null,
+  "terms": null,
+  "document_paths": {},
+  "description": "Match questions to notes, search the archive for the rest and publish a report.",
+  "rationale": "The archive search is added only when a question has no note.",
+  "references": [],
+  "workflow": {
+    "mode": "dynamic_dag",
+    "steps": [
+      {
+        "id": "match",
+        "run": {
+          "handler": "domain.match"
+        },
+        "control": {
+          "retry": {
+            "max_attempts": 3,
+            "backoff_seconds": 1
+          },
+          "timeout_seconds": 60
+        }
+      },
+      {
+        "id": "report",
+        "run": {
+          "handler": "domain.report"
+        },
+        "control": {
+          "retry": {
+            "max_attempts": 3,
+            "backoff_seconds": 1
+          },
+          "timeout_seconds": 60
+        }
+      },
+      {
+        "id": "publish"
+      }
+    ],
+    "edges": [
+      {
+        "id": "match_to_report",
+        "from": "match",
+        "to": "report"
+      },
+      {
+        "id": "report_to_publish",
+        "from": "report",
+        "to": "publish"
+      }
+    ],
+    "dynamic": {
+      "enabled": true,
+      "apply_at": "between_steps",
+      "templates": {
+        "search": {
+          "run": {
+            "handler": "domain.search"
+          },
+          "control": {
+            "retry": {
+              "max_attempts": 3,
+              "backoff_seconds": 1
+            },
+            "timeout_seconds": 60
+          }
+        }
+      },
+      "regions": [
+        {
+          "id": "gaps",
+          "strategy": "replace_path",
+          "controller": "match",
+          "exit": "report",
+          "templates": [
+            "search"
+          ],
+          "mutable_edges": [
+            "match_to_report"
+          ]
+        }
+      ],
+      "limits": {
+        "max_patches": 2,
+        "max_active_steps": 8,
+        "max_operations_per_patch": 8,
+        "max_instance_input_bytes": 4096
+      }
+    },
+    "auto_fix": {
+      "enabled": true,
+      "actions": [
+        "retry",
+        "abort"
+      ],
+      "max_repairs": 2,
+      "max_repairs_per_step": 1,
+      "advisor": {
+        "instructions": "Retry a lost worker. Abort when a required field is missing.",
+        "timeout_seconds": 60
+      }
+    }
+  },
+  "execution": {
+    "mode": "compiled",
+    "type": "batch",
+    "defaults": {
+      "worker": {
+        "uses": "mn-motifs.worker_python_docker@1",
+        "with": {
+          "image": "localhost/mirror-neuron/note_search:1.0.0",
+          "upload_paths": [
+            {
+              "source": "domain",
+              "target": "domain"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "contracts": {
+    "outputs": {
+      "primary": {
+        "id": "result",
+        "path": "result.json",
+        "required": true,
+        "schema": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "config": {
+    "inputs": {
+      "payload": {
+        "questions": [],
+        "notes": [],
+        "archive": []
+      }
+    }
+  },
+  "dependencies": {
+    "packages": [
+      {
+        "type": "pip",
+        "source": "gar",
+        "name": "mn-sdk",
+        "version": "0.1.5",
+        "extras": [
+          "blueprint-blocks",
+          "models"
+        ]
+      }
+    ]
+  },
+  "extensions": {
+    "mn.blocks": {
+      "required": true,
+      "document": {
+        "steps": {
+          "publish": {
+            "uses": "mn.blocks.report_publication@1",
+            "config": {
+              "artifact_ids": [
+                "result"
+              ]
+            },
+            "inputs": {
+              "report": {
+                "$ref": "upstream",
+                "step_id": "report",
+                "path": [
+                  "report"
+                ]
+              }
+            },
+            "limits": {
+              "max_calls": 1,
+              "timeout_seconds": 30
+            }
+          }
+        }
+      },
+      "file": null
+    },
+    "mn.llm": {
+      "required": true,
+      "document": {
+        "enabled": true,
+        "default_config": "primary",
+        "configs": {
+          "primary": {
+            "model": "default",
+            "timeout_seconds": 60
+          }
+        },
+        "strict_json": true
+      },
+      "file": null
+    }
+  },
+  "files": {
+    "payloads/docker_worker/Dockerfile": "FROM python:3.12-slim-bookworm\nWORKDIR /mn/job/runtime\n",
+    "payloads/domain/notes.py": "\"\"\"Match open questions to notes, and search the archive only for the ones left.\"\"\"\n\nfrom mn_sdk.blueprint.steps import graph_patch_rejection, receive_input, send_output\n\n\ndef split(questions, notes):\n    found = [{\"question\": q, \"note\": n} for q in questions for n in notes if q in n]\n    return found, [q for q in questions if not any(q in n for n in notes)]\n\n\ndef patch(revision):\n    operations = [\n        {\"op\": \"remove_edge\", \"id\": \"match_to_report\"},\n        {\"op\": \"add_step\", \"id\": \"search_1\", \"template\": \"search\", \"with\": {}},\n        {\"op\": \"add_edge\", \"id\": \"match_to_search\", \"from\": \"match\", \"to\": \"search_1\"},\n        {\"op\": \"add_edge\", \"id\": \"search_to_report\", \"from\": \"search_1\", \"to\": \"report\"},\n    ]\n    payload = {\n        \"patch_id\": \"archive-1\",\n        \"base_revision\": revision,\n        \"region_id\": \"gaps\",\n        \"operations\": operations,\n    }\n    return {\"type\": \"workflow_graph_patch\", \"payload\": payload}\n\n\ndef match(context):\n    payload = receive_input(context, required_keys=(\"questions\",)).payload\n    found, gaps = split(payload[\"questions\"], payload[\"notes\"])\n    result = {\"answers\": found, \"gaps\": gaps, \"archive\": payload[\"archive\"]}\n    if not gaps:\n        return send_output(result)\n    rejection = graph_patch_rejection(context)\n    revision = rejection[\"graph_revision\"] if rejection else context.graph_revision\n    return send_output(result, events=[patch(revision)])\n\n\ndef search(context):\n    payload = receive_input(context, required_keys=(\"gaps\",)).payload\n    found, gaps = split(payload[\"gaps\"], payload[\"archive\"])\n    return send_output({\"answers\": payload[\"answers\"] + found, \"gaps\": gaps})\n\n\ndef report(context):\n    payload = receive_input(context, required_keys=(\"answers\",)).payload\n    data = {\"result\": {\"answers\": payload[\"answers\"], \"open\": payload[\"gaps\"]}}\n    return send_output({\"report\": {\"document\": {\"title\": \"Notes\", \"sections\": []}, \"data\": data}})\n",
+    "payloads/domain/match.py": "\"\"\"Run match.\"\"\"\n\nfrom domain import notes\n\n\ndef run(context, **options):\n    return notes.match(context)\n",
+    "payloads/domain/search.py": "\"\"\"Run search.\"\"\"\n\nfrom domain import notes\n\n\ndef run(context, **options):\n    return notes.search(context)\n",
+    "payloads/domain/report.py": "\"\"\"Run report.\"\"\"\n\nfrom domain import notes\n\n\ndef run(context, **options):\n    return notes.report(context)\n",
+    "tests/test_notes.py": "def test_contract():\n    assert True\n"
+  },
+  "sandbox": "Handlers compare text in the declared container, without network or shell access.",
+  "acceptance": []
+}
+```

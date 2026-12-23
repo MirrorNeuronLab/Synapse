@@ -102,6 +102,21 @@ class BlueprintPlan(BaseModel):
 STEP_ID = r"^[A-Za-z0-9][A-Za-z0-9_-]*$"
 
 
+class AuthoringOptions(BaseModel):
+    """What the user allows. Synapsy sets these; a model's own values are replaced."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    dynamic: bool | None = Field(
+        default=None, description="Run-time graph changes: true requires, false forbids them."
+    )
+    auto_fix: bool | None = Field(
+        default=None, description="Advisor-guided repair: true requires, false forbids it."
+    )
+    public_skills: list[str] = Field(
+        default_factory=list, description="Whitelisted public Agent Skills the user allows."
+    )
+
+
 class ProblemBrief(BaseModel):
     """The model's structured reading of the problem, before any component is chosen."""
 
@@ -119,7 +134,7 @@ class Selection(BaseModel):
     """One reused catalog component, named exactly as the catalog lists it."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
-    kind: Literal["agent", "motif", "skill", "block", "package", "blueprint"]
+    kind: Literal["agent", "motif", "skill", "block", "package", "public_skill", "blueprint"]
     id: str = Field(min_length=1)
     version: str = ""
     reason: str = Field(min_length=1)
@@ -136,6 +151,7 @@ class TopologyStep(BaseModel):
     purpose: str = Field(min_length=1)
     implementation: Literal["block", "motif", "handler"]
     uses: str | None = None
+    public_skills: list[str] = Field(default_factory=list)
 
 
 class MotifUse(BaseModel):
@@ -146,10 +162,50 @@ class MotifUse(BaseModel):
     slots: dict[str, str]
 
 
+class StepTemplate(BaseModel):
+    """A step that is not in the fixed graph but may be started during a run."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: str = Field(pattern=STEP_ID, max_length=128)
+    purpose: str = Field(min_length=1)
+
+
+class DynamicRegion(BaseModel):
+    """Where a controller step may change the graph, and with which templates."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: str = Field(pattern=STEP_ID, max_length=128)
+    strategy: Literal["replace_path", "checkpoint_fanout"]
+    controller: str
+    exit: str | None = None
+    templates: list[str] = Field(min_length=1)
+
+
+class Dynamics(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    reason: str = Field(min_length=1)
+    templates: list[StepTemplate] = Field(min_length=1)
+    regions: list[DynamicRegion] = Field(min_length=1)
+
+
+class AutoFix(BaseModel):
+    """Bounded repair of steps that fail after their own retries."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    reason: str = Field(min_length=1)
+    actions: list[Literal["retry", "retry_with_hint", "substitute", "replan", "skip", "abort"]] = (
+        Field(min_length=1)
+    )
+    steps: list[str] = Field(default_factory=list)
+    templates: list[StepTemplate] = Field(default_factory=list)
+
+
 class Topology(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     steps: list[TopologyStep] = Field(min_length=1)
     motifs: list[MotifUse] = Field(default_factory=list)
+    dynamic: Dynamics | None = None
+    auto_fix: AutoFix | None = None
 
 
 class CompositionDraft(BaseModel):
@@ -164,6 +220,7 @@ class CompositionDraft(BaseModel):
     id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$", max_length=128)
     name: str | None = Field(default=None, min_length=1, max_length=200)
     tagline: str | None = Field(default=None, min_length=1, max_length=80)
+    options: AuthoringOptions = Field(default_factory=AuthoringOptions)
     problem: ProblemBrief
     selections: list[Selection] = Field(min_length=1)
     topology: Topology

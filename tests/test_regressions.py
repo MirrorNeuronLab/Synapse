@@ -34,8 +34,8 @@ def test_inherited_stereotype_must_match_selected_agent(blueprint, catalog, sche
         blueprint,
         "execution.json",
         lambda data: data["defaults"]["worker"].update(
-            uses="mn-motifs.worker_python_host@1",
-            **{"with": {"stereotype": "blueprint_host_worker"}},
+            uses="mn-motifs.worker_python_native@1",
+            **{"with": {"stereotype": "blueprint_docker_worker"}},
         ),
     )
     report = verify_blueprint(blueprint, catalog=catalog, schemas=schemas)
@@ -322,12 +322,12 @@ def test_block_dependency_rules_come_from_one_table(blueprint, catalog, schemas,
     ]
     assert findings and "mirrorneuron-web-report-skill" in findings[0].message
     assert "dependencies.skills" in findings[0].message
-    # The same table tells the planner, with the SDK component resolved to its distribution.
-    rules = describe("mn.blocks.report_publication@1", catalog)
-    assert rules[0]["name"] == "mn-blueprint-blocks"
+    # The same table tells the planner, with SDK components named as mn-sdk extras.
+    rules = describe("mn.blocks.report_publication@1")
+    assert rules[0]["name"] == "mn-sdk[blueprint-blocks]"
     assert {rule["name"] for rule in rules} >= {
         "mirrorneuron-web-report-skill",
-        "mn-python-sdk-web-ui",
+        "mn-sdk[web-ui]",
     }
     assert {item.family for item in REQUIREMENTS} == {"evidence_intake", "report_publication"}
 

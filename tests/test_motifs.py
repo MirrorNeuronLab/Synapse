@@ -48,14 +48,14 @@ def motif_plan(catalog) -> BlueprintPlan:
             "mode": "compiled",
             "agents": {
                 "registry": {
-                    agent: {"handler": "review:run"}
+                    agent: {"handler": "agents.review"}
                     for agent in ("planner", "first", "second", "reconciler")
                 }
             },
             "defaults": {
                 "worker": {
-                    "uses": "mn-motifs.worker_python_host@1",
-                    "with": {"stereotype": ["blueprint_host_worker"]},
+                    "uses": "mn-motifs.worker_python_native@1",
+                    "with": {"stereotype": ["blueprint_native_worker"]},
                 }
             },
             "workers": {"by_step": {"work": {"with": {"motifs": [QUEUE]}}}},
@@ -70,12 +70,23 @@ def motif_plan(catalog) -> BlueprintPlan:
                 }
             }
         },
-        dependencies={"motifs": [pin(catalog, QUEUE)]},
+        dependencies={
+            "packages": [
+                {
+                    "type": "pip",
+                    "source": "gar",
+                    "name": "mn-sdk",
+                    "version": catalog.find("package", "mn-sdk").version,
+                    "extras": [],
+                }
+            ],
+            "motifs": [pin(catalog, QUEUE)],
+        },
         files={
-            "payloads/review.py": "def run(inputs, context=None):\n    return {'result': dict(inputs)}\n",
+            "payloads/agents/review.py": "from mn_sdk.blueprint.steps import receive_input, send_output\n\n\ndef run(context, **options):\n    return send_output({'result': receive_input(context).payload})\n",
             "tests/test_review.py": "def test_contract():\n    assert True\n",
         },
-        sandbox="Handlers run in the selected host worker; they perform no shell or network actions.",
+        sandbox="Handlers run in the selected native worker; they perform no shell or network actions.",
     )
 
 
@@ -111,7 +122,7 @@ def bind(plan, slot, **changes):
         (lambda p: bind(p, "join", step="missing"), "motif.unknown_step"),
         (lambda p: bind(p, "join", step="work"), "motif.duplicate_step"),
         (
-            lambda p: p.workflow["steps"][0]["run"].update(handler="review:run"),
+            lambda p: p.workflow["steps"][0]["run"].update(handler="agents.review"),
             "motif.step_run",
         ),
         (lambda p: p.workflow["steps"][2]["run"]["with"].pop("outputs"), "motif.step_run"),
@@ -156,7 +167,7 @@ def test_choice_and_child_round_options_follow_sdk_limits(tmp_path, catalog, sch
         },
     ]
     plan.execution["workers"] = {}
-    plan.dependencies = {}
+    plan.dependencies.pop("motifs")
     assert validate_plan(plan, catalog, schemas, scratch=tmp_path).valid
     choice = plan.workflow["motifs"][0]["bindings"]["branch"]
     choice["options"]["cases"] = ["low", "low"]
@@ -192,7 +203,7 @@ def test_motifs_cannot_double_as_block_steps(tmp_path, catalog, schemas, plan):
             },
         }
     ]
-    plan.execution["agents"]["registry"] = {"worker": {"handler": "review:run"}}
+    plan.execution["agents"]["registry"] = {"worker": {"handler": "agents.review"}}
     assert "motif.block_conflict" in codes(validate_plan(plan, catalog, schemas, scratch=tmp_path))
 
 
@@ -222,14 +233,13 @@ def test_planner_sees_motif_graphs_and_reference_role_documents(tmp_path, catalo
     draft_context = catalog_context(client.calls[0][0]["content"])
     motifs = {entry["id"]: entry for entry in draft_context if entry["kind"] == "motif"}
     assert len(motifs) >= 7
-    graph = motifs["mn-motifs.plan_fan_out_join"]["metadata"]["graph"]
+    graph = motifs["mn-motifs.plan_fan_out_join"]["graph"]
     assert graph["steps"][1]["flow"] == "parallel"
-    assert any(
-        entry["kind"] == "blueprint" and entry["metadata"].get("role_documents")
-        for entry in draft_context
-    ), "the bundled reference blueprints carry their role documents"
+    assert any(entry["kind"] == "blueprint" and entry.get("outline") for entry in draft_context), (
+        "relevant reference blueprints show the outline of their workflow"
+    )
     # Stage 1 sees block purposes; full block schemas wait for the selected blocks in stage 2.
-    assert all("config_schema" not in e["metadata"] for e in draft_context if e["kind"] == "block")
+    assert all("config_schema" not in json.dumps(e) for e in draft_context if e["kind"] == "block")
     fill = client.calls[1][0]["content"]
     assert "workflow.motifs" in fill
     assert not [entry for entry in catalog_context(fill) if entry["kind"] == "block"]

@@ -8,7 +8,8 @@ from pathlib import Path
 
 from .catalog import Catalog, load_catalog
 from .checks.blocks import check_blocks, check_outputs
-from .checks.dependencies import check_dependencies
+from .checks.dependencies import check_air_gap, check_dependencies
+from .checks.dynamics import check_dynamics
 from .checks.execution import check_execution
 from .checks.graph import check_graph
 from .checks.motifs import check_handler_motifs, check_motifs
@@ -227,7 +228,7 @@ def verify_blueprint(
         )
     core_valid = {"workflow", "execution"}.issubset(valid_roles)
     blocks = documents.get("mn.blocks", {}) if "mn.blocks" in valid_roles else {}
-    ancestors = {}
+    ancestors, workers = {}, None
     if core_valid:
         expansion = check_motifs(
             documents["workflow"],
@@ -251,10 +252,13 @@ def verify_blueprint(
             if documents["workflow"].get("motifs")
             else "completed"
         )
-        check_execution(
+        check_dynamics(documents["workflow"], documents["execution"], report, paths["workflow"])
+        workers = check_execution(
+            root,
             documents["workflow"],
             documents["execution"],
             documents.get("config", {}),
+            documents.get("dependencies", {}) if "dependencies" in valid_roles else {},
             catalog,
             schemas,
             report,
@@ -269,7 +273,12 @@ def verify_blueprint(
             paths["dependencies"],
             paths.get("execution", ""),
             bundle_root=root,
+            renamed=schemas.authoring["renamed"],
         )
+        if "mn.airgap" in valid_roles and documents["mn.airgap"].get("enabled") is True:
+            check_air_gap(
+                documents["dependencies"], schemas.air_gapped, report, paths["dependencies"]
+            )
         report.checks["dependencies"] = "completed against selected catalogs"
     if "execution" in valid_roles and (
         "dependencies" in valid_roles or "dependencies" not in manifest
@@ -333,7 +342,7 @@ def verify_blueprint(
                 "/default_config",
             )
     check_document_values(documents, paths, root, report)
-    check_source(root, files, documents, paths, report, schemas, catalog)
+    check_source(root, files, documents, paths, report, schemas, catalog, workers)
     report.checks["source"] = "completed: AST, file references, and credential patterns"
     report.metrics["catalog_fingerprint"] = catalog.fingerprint
     report.metrics["schema_fingerprint"] = schemas.fingerprint

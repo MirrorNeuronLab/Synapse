@@ -1,0 +1,107 @@
+{
+  "draft_version": "synapsy.draft.v1",
+  "brief": "Match questions to notes, search the archive for the rest and publish a report.",
+  "id": null,
+  "name": null,
+  "tagline": null,
+  "options": {
+    "dynamic": null,
+    "auto_fix": null,
+    "public_skills": []
+  },
+  "problem": {
+    "summary": "Match questions to notes, search the archive for the rest and publish a report.",
+    "inputs": [
+      "case"
+    ],
+    "outputs": [
+      "result"
+    ],
+    "constraints": [],
+    "side_effects": [],
+    "needs_model": true,
+    "needs_code": false
+  },
+  "selections": [
+    {
+      "kind": "block",
+      "id": "mn.blocks.report_publication@1",
+      "version": "",
+      "reason": "Stock block"
+    },
+    {
+      "kind": "package",
+      "id": "mn-sdk",
+      "version": "0.1.5",
+      "reason": "SDK distribution"
+    },
+    {
+      "kind": "agent",
+      "id": "mn-motifs.worker_python_docker",
+      "version": "1",
+      "reason": "Worker template"
+    }
+  ],
+  "topology": {
+    "steps": [
+      {
+        "id": "match",
+        "needs": [],
+        "purpose": "Run match",
+        "implementation": "handler",
+        "uses": null,
+        "public_skills": []
+      },
+      {
+        "id": "report",
+        "needs": [
+          "match"
+        ],
+        "purpose": "Run report",
+        "implementation": "handler",
+        "uses": null,
+        "public_skills": []
+      },
+      {
+        "id": "publish",
+        "needs": [
+          "report"
+        ],
+        "purpose": "Run publish",
+        "implementation": "block",
+        "uses": "mn.blocks.report_publication@1",
+        "public_skills": []
+      }
+    ],
+    "motifs": [],
+    "dynamic": {
+      "reason": "Only open questions need the archive",
+      "templates": [
+        {
+          "id": "search",
+          "purpose": "Search the archive"
+        }
+      ],
+      "regions": [
+        {
+          "id": "gaps",
+          "strategy": "replace_path",
+          "controller": "match",
+          "exit": "report",
+          "templates": [
+            "search"
+          ]
+        }
+      ]
+    },
+    "auto_fix": {
+      "reason": "Workers can stop",
+      "actions": [
+        "retry",
+        "abort"
+      ],
+      "steps": [],
+      "templates": []
+    }
+  }
+}

@@ -10,11 +10,16 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
 
-from ..catalog import Catalog
+from ..catalog import SDK_PACKAGE, Catalog
 from ..io import SynapsyError, pointer, relative_path, walk_json
 from ..models import VerificationReport
 from ..schemas import schema_message
-from ..wiring import BLOCKS_COMPONENT, component_distribution, requirements_for
+from ..wiring import (
+    BLOCKS_COMPONENT,
+    component_label,
+    declared_components,
+    requirements_for,
+)
 
 
 def output_records(contracts: dict) -> dict[str, dict]:
@@ -120,21 +125,25 @@ def check_outputs(contracts: dict, report: VerificationReport, path: str) -> Non
     except SynapsyError as exc:
         report.add("error", "output.contract", "contracts", str(exc), path, "/outputs")
         return
+    primary = contracts.get("outputs", {}).get("primary") or {}
+    primary = primary.get("id") or primary.get("artifact_id")
     paths = set()
     for key, item in records.items():
         location = "/outputs/" + key
         try:
             relative = relative_path(item.get("path"))
-            if relative in paths:
+            # The primary output may name a file that an artifact record also describes.
+            if key != primary and relative in paths:
                 report.add(
-                    "error",
+                    "warning",
                     "output.duplicate_path",
                     "contracts",
-                    "Outputs must have distinct paths",
+                    "Two outputs name the same file",
                     path,
                     location,
                 )
-            paths.add(relative)
+            if key != primary:
+                paths.add(relative)
         except SynapsyError as exc:
             report.add("error", "output.path", "contracts", str(exc), path, location)
         for flag in ("required", "optional"):
@@ -260,10 +269,9 @@ def check_blocks(
     report: VerificationReport,
     path: str,
 ) -> None:
-    declared = {
-        field: {item["name"] for item in dependencies.get(field, [])}
-        for field in ("packages", "skills")
-    }
+    packages = dependencies.get("packages", [])
+    components = declared_components(packages, catalog)
+    skills = {item["name"] for item in dependencies.get("skills", [])}
     step_ids = {step["id"]: step for step in workflow.get("steps", [])}
     graph = execution.get("agents", {})
     node_ids = {
@@ -273,13 +281,15 @@ def check_blocks(
         report.add(
             "error", "block.empty", "blocks", "mn.blocks must declare at least one instance", path
         )
-    blocks_distribution = component_distribution(catalog, BLOCKS_COMPONENT)
-    if blocks_distribution not in declared["packages"]:
+    # The compiler enables the block component itself when mn-sdk is declared.
+    if BLOCKS_COMPONENT not in components and not any(
+        item["name"] == SDK_PACKAGE for item in packages
+    ):
         report.add(
             "error",
             "block.component",
             "dependencies",
-            f"mn.blocks requires {blocks_distribution} in dependencies.packages",
+            f"mn.blocks requires {component_label(BLOCKS_COMPONENT)} in dependencies.packages",
             path,
         )
     count = 0
@@ -437,8 +447,8 @@ def check_blocks(
                     location + "/adapters",
                 )
             for requirement in requirements_for(instance["uses"], config, adapters):
-                name = requirement.name(catalog)
-                if name not in declared[requirement.field]:
+                name = requirement.name
+                if requirement.component not in components and requirement.skill not in skills:
                     report.add(
                         "error",
                         "block.dependency",
@@ -472,7 +482,15 @@ def check_blocks(
                         location,
                     )
             limits = instance.get("limits", {})
-            if "timeout_seconds" not in limits:
+            step = step_ids.get(identifier, {}) if collection == "steps" else {}
+            supervised = workflow.get("execution", {}).get("supervision") == "activity"
+            # A monitored service has no elapsed limit, nor does an activity-supervised step.
+            if (
+                "timeout_seconds" not in limits
+                and "timeout_seconds" not in step.get("control", {})
+                and family != "monitored_service"
+                and not supervised
+            ):
                 report.add(
                     "error",
                     "block.timeout",

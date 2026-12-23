@@ -8,7 +8,43 @@ The CLI uses [Typer](https://typer.tiangolo.com/) for typed commands, help and s
 completion, with [Rich](https://rich.readthedocs.io/en/latest/) for progress, tables,
 findings and file trees. JSON and Markdown reports work in CI.
 
-## Install
+## Give this to your agent
+
+Paste this into Claude Code, the Code tab of the Claude desktop app, or Codex:
+
+```text
+Read https://github.com/MirrorNeuronLab/Synapse/blob/main/INSTALL.md, install Synapsy, then help me create my first MirrorNeuron workflow.
+```
+
+Your agent needs access to this repository. It installs the `synapsy` command and one
+skill, then designs and writes workflows with **its own model**: no provider key and no
+model configuration. See [INSTALL.md](INSTALL.md) for the steps, or do them by hand:
+
+```sh
+uv tool install 'git+https://github.com/MirrorNeuronLab/Synapse'
+synapsy setup                 # adds the skill for Claude and Codex
+synapsy setup --check         # reports its state, changes nothing
+```
+
+Then use `/synapsy` in Claude or `$synapsy` in Codex, or just ask for a MirrorNeuron
+workflow. `synapsy setup` writes only `~/.claude/skills/synapsy` and
+`~/.agents/skills/synapsy`, and never replaces a copy you edited or did not get from it.
+
+### How agent mode works
+
+```sh
+synapsy agent start 'Review incident evidence and publish a report' -o ./incident_review
+synapsy agent submit ./incident_review.synapsy-session
+```
+
+`start` writes a session folder with `TASK.md` and its context files. The agent writes
+`draft.json`, submits it, then writes `plan.json` with its code as ordinary files under
+`files/`, and submits again. Each answer gets the same checks as composition with a
+configured model (below). Exit code 1 lists what to correct; `--attempts` limits the
+submissions per stage (default 5). The blueprint is created only when the plan passes, and
+`submit` also takes `--compile`, `--prepare` and `--python`.
+
+## Install for development or CI
 
 Python 3.12 or newer:
 
@@ -32,9 +68,9 @@ The wheel includes schemas, public authoring contracts and a versioned reference
 catalog. No sibling checkout is required. Runtime SDK installation is separate;
 the optional `sdk` extra requires access to your MirrorNeuron package index.
 
-## Create
+## Create with a configured model
 
-Use the provider-shaped JSON from `mn-system-tests/tests/fixtures/models/`:
+Agent mode needs none of this. For scripts and CI, use the provider-shaped JSON from `mn-system-tests/tests/fixtures/models/`:
 
 ```sh
 synapsy create \
@@ -83,6 +119,36 @@ synapsy create --plan ./review.draft.json --model-config ./models.json -o ./revi
 `--plan` also accepts a full plan (`synapsy.plan.v1`), used unchanged without a
 model; `--plan draft --model-config ... --plan-only` saves that full plan instead.
 
+### What the workflow may do
+
+`synapsy create` and `synapsy agent start` take the same options. Leave one out to let the
+design decide.
+
+| Option | Effect |
+| --- | --- |
+| `--dynamic` / `--no-dynamic` | Require or forbid steps added during a run. Added steps come from templates the blueprint declares, inside declared regions and finite limits. |
+| `--auto-fix` / `--no-auto-fix` | Require or forbid an advisor model that repairs steps which failed after their own retries, using only declared actions. |
+| `--allow-skill NAME` | Allow one public Agent Skill, repeatable. None is used unless allowed. |
+
+Public skills are third-party instructions. Only the ones on the SDK's whitelist
+(`mn_sdk/contracts/public_skills.json`) can be allowed, each pinned to a reviewed commit:
+
+```sh
+synapsy catalog --kind public_skill
+synapsy catalog --kind public_skill --search 'control a web browser'
+synapsy create 'Compare vendor pages' --allow-skill agent-browser \
+  --model-config ./models.json -o ./vendors
+```
+
+An allowed skill is declared in the blueprint, so it stays on for the whole job. The
+whitelist guides Synapsy. The SDK itself does not enforce it, and `verify` reports a skill
+outside it as a warning.
+
+A blueprint can also let its agents load more skills while they run, with `dynamic_skills`
+in `dependencies.json` and the operator's `$MN_HOME/skills/catalog.json`. Only compiled Wasm
+steps can do that. Synapsy writes Python container workers, so it never turns this on itself;
+`verify` checks it in blueprints that do.
+
 Other explicit creation sources:
 
 ```sh
@@ -120,6 +186,9 @@ It reports severity, rule code, file, JSON pointer or line, and an actionable fi
   maximum; 60 characters is an authoring recommendation, reported as a warning.
 - Logical DAGs, cycles, references, physical graph links, missing implementations,
   frozen worker defaults, required agent inputs and inherited stereotypes.
+- Dynamic regions, templates, limits and auto-fix; what each worker may reach (sandbox
+  policy, WebAssembly grants and skill selections); runner and template names the SDK
+  has renamed; and whether a worker can build its image and receives the code it runs.
 - Block API versions, config schemas, hooks, adapters, upstream dependencies,
   finite deadlines, publication contracts and required component declarations.
 - Versioned skills, agents and SDK components against the selected catalogs.
@@ -189,11 +258,12 @@ Discovery runs each command and reads:
 - Skills with a `wasm/Cargo.toml` also list their WIT dependency name, component version and target on the same catalog entry.
 - The unified `mn-sdk/python` project: schemas, public authoring contracts, and the
   data-only `mn_sdk.blocks.catalog()` and component catalogs, read in an isolated
-  subprocess. Package entries are the logical distributions the SDK accepts in
-  `dependencies.packages` (`mirrorneuron-python-sdk`, `mn-blueprint-blocks`,
-  `mn-python-sdk-*`); the single `mn-sdk` wheel provides all of them.
-- WIT-only skills (a `SKILL.md` and `wasm/` without `pyproject.toml`) are not yet
-  discovered.
+  subprocess. New blueprints declare the one package `mn-sdk`, with the components they
+  use as `extras`, such as `blueprint-blocks` or `web-ui`. The earlier per-component
+  names (`mirrorneuron-python-sdk`, `mn-blueprint-blocks`, `mn-python-sdk-*`) are still
+  recognized in existing blueprints and are not offered for new ones.
+- The SDK's whitelist of public Agent Skills, listed as kind `public_skill`.
+- WIT-only skills: a `SKILL.md` and `wasm/` without `pyproject.toml`.
 - `mn-blueprints/index.json`, when available, or configured reference directories.
   The standalone package bundles the reference blueprints' manifests and bounded
   role documents, so similar blueprints inform composition without a checkout.
@@ -283,7 +353,7 @@ launching a job (set `MN_SDK_BIN` if the native binary is not beside that Python
 SYNAPSY_TEST_RUNTIME_PYTHON=/path/to/runtime/venv/bin/python python -m pytest
 ```
 
-Public APIs live in `synapsy.catalog`, `synapsy.create` and `synapsy.verify`.
+Public APIs live in `synapsy.catalog`, `synapsy.create`, `synapsy.agent` and `synapsy.verify`.
 Provider clients implement `ModelClient`. See [SPEC.md](SPEC.md) for contracts and
 limits. Refresh bundled reference data explicitly, then review and test it:
 

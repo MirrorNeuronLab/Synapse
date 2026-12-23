@@ -12,14 +12,14 @@
     "topology": "completed, including workflow motif bindings"
   },
   "files": {
-    "README.md": "f1dab353a048ab9d67b515f5ca87db3ba086c3a45a3f3a46f97b7b0d2a4d9df6",
-    "SPEC.md": "c639cecec299b665d0aa62016057eb611b487f59b439570eee3b9ba97158c37a",
+    "README.md": "760614b82498076737b074a565b42fcca7381736c7d29ca47b9947aca370c945",
+    "SPEC.md": "571a37fc17579f429b0522baec501b14379dff93cce01309101180ffb9d8dec2",
     "config/default.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
     "contracts.json": "1a696a89fffff030e3b63bfe7119d332a5c0bbc7d9fdf315d7c485bfb1f27710",
-    "dependencies.json": "607f3768b0971112f4645caaaf2198a0240ce1bce73d2c541df11c2496e31a25",
-    "execution.json": "230aa32f725de25af41450ee446fe7b9a83dffdda3d875852e65b636ac8ff647",
+    "dependencies.json": "6d1c248ed8fd54c5727e95657c1a28f50a72421ecdcc4ba12e407e946d680f01",
+    "execution.json": "8277da2ecc6d7da04a3d2f818b19a2aee6c883fdb91a5ad69d3316627736d966",
     "manifest.json": "f2fceec12cd6dbd1c1a69eca9ab2d3d3de6ff178ac7e08c31cb9d207c9882227",
-    "payloads/review.py": "26e12c173cc6b9a68d19a9e7dba556378df7d885ab846f662c67442d420ba90e",
+    "payloads/agents/review.py": "a7a605ef6cdf663cccfe28bb3284f3c5a827aee2f51913cecbf687a2930948b7",
     "tests/test_review.py": "abf5acd9446b9a19afd9f8b4c1ffe4c42be8237302f94d59c09dce11fd3483cb",
     "workflow.json": "72bc508ef8b7e26f071685ce6f9f93a34a939221836006db69588c8b5d165043"
   },
@@ -36,7 +36,8 @@
   },
   "references": [
     "mn-motifs.plan_fan_out_join@1",
-    "mn-motifs.worker_python_host@1"
+    "mn-sdk@0.1.5",
+    "mn-motifs.worker_python_native@1"
   ],
   "stages": [
     "synapsy_draft",

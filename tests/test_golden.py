@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from synapsy.create import compose_draft, create_blueprint, fill_draft
+from synapsy.models import AuthoringOptions
 
 GOLDEN = Path(__file__).parent / "golden"
 CASES = sorted(path.name for path in GOLDEN.iterdir() if (path / "case.json").is_file())
@@ -38,7 +39,12 @@ def replay(tmp_path, catalog, schemas, folder, **create_options):
     client = Replay(path.read_text() for path in recorded)
     attempts, strict = case.get("attempts", 2), case.get("strict", False)
     draft = compose_draft(
-        case["brief"], client, catalog, attempts=attempts, constraints=case.get("constraints")
+        case["brief"],
+        client,
+        catalog,
+        attempts=attempts,
+        constraints=case.get("constraints"),
+        options=AuthoringOptions(**case.get("options", {})),
     )
     plan = fill_draft(
         draft, client, catalog, schemas=schemas, attempts=attempts, strict=strict, scratch=tmp_path
@@ -84,7 +90,7 @@ def test_golden_replay(tmp_path, catalog, schemas, name):
 
 
 def test_golden_cases_cover_repair_and_reply_shapes():
-    assert {"blocks_assessment", "motif_fan_out", "repair_strict"} <= set(CASES)
+    assert {"blocks_assessment", "dynamic_search", "motif_fan_out", "repair_strict"} <= set(CASES)
     stages = [path.name for path in sorted((GOLDEN / "repair_strict").glob("[0-9]*.txt"))]
     assert stages == ["01-draft.txt", "02-draft.txt", "03-plan.txt", "04-plan.txt"]
 

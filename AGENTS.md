@@ -6,7 +6,8 @@ Guidance for future AI coding agents working in `Synapse`.
 
 Synapse contains the standalone `synapsy` pip distribution and CLI in
 `src/synapsy/`, with tests in `tests/`. `README.md` and `SPEC.md` describe the
-implemented interfaces: `synapsy create`, `synapsy verify`, and `synapsy catalog`.
+implemented interfaces: `synapsy create`, `synapsy agent`, `synapsy verify`,
+`synapsy catalog` and `synapsy setup`. `INSTALL.md` is the page a user's agent follows.
 Typer and Rich provide the command-line interface. There is no MCP server.
 
 Catalog discovery combines:
@@ -20,9 +21,10 @@ Catalog discovery combines:
 Versioned references in `src/synapsy/data/` support standalone use. Refresh them
 explicitly with `scripts/sync_contracts.py`, preserving provenance and tests.
 `--keep-sdk` refreshes only the mn-motifs and mn-skills entries and keeps the
-bundled SDK data. Generated `dependencies.packages` still use the SDK's logical
-distribution names (`mirrorneuron-python-sdk`, `mn-blueprint-blocks`); these are
-what `mn-sdk` validates, not the retired `mn-python-sdk` checkout.
+bundled SDK data. Generated `dependencies.packages` declare `mn-sdk` once, with its
+components as `extras`. The earlier names (`mirrorneuron-python-sdk`,
+`mn-blueprint-blocks`) are only accepted in existing blueprints. The whitelist of public
+Agent Skills belongs to `mn-sdk` (`contracts/public_skills.json`); Synapsy only reads it.
 
 ## Issue Fixing Policy
 
@@ -78,8 +80,12 @@ Synapse/
   SPEC.md
   AGENTS.md
   README.md
+  INSTALL.md
   pyproject.toml
   src/synapsy/
+    agent.py
+    skill_setup.py
+    skills/
     catalog.py
     cli.py
     create/
@@ -107,7 +113,10 @@ and opt-in because blueprint code can execute during compilation.
 - Prefer typed Python models for problem briefs, catalog entries, and composition plans.
 - Prefer structured parsing of JSON and Markdown front matter over ad hoc string slicing.
 - Keep generated decisions explainable with references to existing agents, skills, blueprints, or user constraints.
-- Keep provider adapters separate from orchestration logic.
+- Keep provider adapters separate from orchestration logic. Agent mode and provider mode
+  share the request and review functions; do not give either its own checks or prompts.
+- When the SDK's handler, worker or authoring contract changes, update the instructions in
+  `create/composition.py` with it, and prove them with a golden case and `--prepare`.
 - Do not hardcode OpenAI, Anthropic, or any other provider into the core planner.
 - Do not store credentials, tokens, cookies, private keys, or customer secrets in this repository.
 - Do not claim a blueprint scaffold is runnable until tests or smoke checks prove it.
@@ -129,6 +138,9 @@ Maintain coverage for:
 - missing catalog paths produce clear validation errors
 - selected agents and skills must exist before validation passes
 - code-generation or shell-driving plans require an explicit sandbox note
+- dynamic regions, auto-fix, worker access and public skills follow the SDK's rules and the
+  user's authoring options
+- agent sessions work without a provider, and `setup` leaves folders it does not own alone
 - LLM-capable plans use named config and do not hardcode provider credentials
 - generated packages pass verification and preserve their declared contracts
 - malformed input, unsafe paths, and provider failures produce clear diagnostics

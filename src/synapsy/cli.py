@@ -13,8 +13,8 @@ from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 
-from . import __version__
-from .catalog import load_catalog
+from . import __version__, agent
+from .catalog import KINDS, load_catalog
 from .create import (
     CreationError,
     compose_draft,
@@ -27,9 +27,10 @@ from .create import (
 )
 from .io import SynapsyError, json_text, read_text
 from .llm import load_model_config, model_client
-from .models import BlueprintPlan, CompositionDraft, VerificationReport
+from .models import AuthoringOptions, BlueprintPlan, CompositionDraft, VerificationReport
 from .reporting import markdown_report, render_report
 from .schemas import SchemaBundle
+from .skill_setup import AGENTS, setup
 from .verify import verify_blueprint
 
 app = typer.Typer(
@@ -45,6 +46,29 @@ class Format(StrEnum):
     text = "text"
     json = "json"
     markdown = "markdown"
+
+
+DynamicOption = Annotated[
+    bool | None,
+    typer.Option(
+        "--dynamic/--no-dynamic",
+        help="Require or forbid run-time graph changes; by default the composer decides.",
+    ),
+]
+AutoFixOption = Annotated[
+    bool | None,
+    typer.Option(
+        "--auto-fix/--no-auto-fix",
+        help="Require or forbid advisor-guided repair of failed steps; by default the composer decides.",
+    ),
+]
+AllowSkillOption = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--allow-skill",
+        help="Allow a whitelisted public Agent Skill; repeat for more. See: synapsy catalog --kind public_skill.",
+    ),
+]
 
 
 def _console(stderr: bool = False) -> Console:
@@ -224,6 +248,9 @@ def create(
     tagline: Annotated[
         str | None, typer.Option(help="Single-line purpose statement, 1–80 characters.")
     ] = None,
+    dynamic: DynamicOption = None,
+    auto_fix: AutoFixOption = None,
+    allow_skill: AllowSkillOption = None,
     workspace: Annotated[
         Path | None, typer.Option(help="Read-only MirrorNeuron workspace for fresh discovery.")
     ] = None,
@@ -291,6 +318,14 @@ def create(
             raise SynapsyError(
                 "--template preserves reference behavior; use --model-config to compose a new problem"
             )
+        options = AuthoringOptions(
+            dynamic=dynamic, auto_fix=auto_fix, public_skills=allow_skill or []
+        )
+        if options != AuthoringOptions() and (plan or not model_config):
+            raise SynapsyError(
+                "--dynamic, --auto-fix and --allow-skill guide a new model composition; "
+                "a reviewed --plan, --template or --offline recipe keeps its own settings"
+            )
         if plan_only and (compile_sdk or prepare_sdk):
             raise SynapsyError(
                 "--compile and --prepare apply to blueprint creation, not --plan-only"
@@ -341,6 +376,7 @@ def create(
                         catalog,
                         attempts=attempts,
                         constraints={"id": identifier, "name": name, "tagline": tagline},
+                        options=options,
                         progress=update,
                     )
                     if plan_only:
@@ -411,6 +447,13 @@ def _emit_draft(draft: CompositionDraft, output: Path, format: Format) -> None:
         after = f" after {', '.join(step.needs)}" if step.needs else ""
         uses = f" `{step.uses}`" if step.uses else ""
         lines.append(f"- `{step.id}` ({step.implementation}{uses}){after}: {step.purpose}")
+    dynamic, auto_fix = draft.topology.dynamic, draft.topology.auto_fix
+    lines += ["", "## Run-time changes", ""]
+    lines.append(f"- Dynamic steps: {dynamic.reason if dynamic else 'off; the graph is fixed'}")
+    for template in dynamic.templates if dynamic else []:
+        lines.append(f"  - `{template.id}`: {template.purpose}")
+    repair = f"{', '.join(auto_fix.actions)}; {auto_fix.reason}" if auto_fix else "off"
+    lines.append(f"- Auto-fix: {repair}")
     text = "\n".join(lines) + "\n"
     if format == Format.markdown:
         typer.echo(text, nl=False)
@@ -432,9 +475,7 @@ def catalog_command(
     catalog_config: Annotated[
         Path | None, typer.Option(help="JSON catalog locations, resolved relative to this file.")
     ] = None,
-    kind: Annotated[
-        str | None, typer.Option(help="Filter agent, motif, skill, block, package or blueprint.")
-    ] = None,
+    kind: Annotated[str | None, typer.Option(help="Filter by " + ", ".join(KINDS) + ".")] = None,
     search: Annotated[
         str | None, typer.Option(help="List only entries matching a problem brief, best first.")
     ] = None,
@@ -442,7 +483,7 @@ def catalog_command(
 ):
     """Discover current building blocks and their versions without modifying the runtime."""
     try:
-        if kind and kind not in {"agent", "motif", "skill", "block", "package", "blueprint"}:
+        if kind and kind not in KINDS:
             raise SynapsyError("Unknown catalog kind")
         catalog = load_catalog(workspace, catalog_config)
         entries = catalog.of_kind(kind) if kind else catalog.entries
@@ -478,6 +519,117 @@ def catalog_command(
                 console.print(Text(note, style="dim"))
     except (SynapsyError, OSError) as exc:
         _error(exc, format)
+
+
+agent_app = typer.Typer(
+    help="Compose with the model of the agent you are using, such as Codex or Claude. "
+    "Prints one JSON object that says what to read, what to write and what to run next.",
+    no_args_is_help=True,
+)
+app.add_typer(agent_app, name="agent")
+
+
+@agent_app.command("start")
+def agent_start(
+    brief: Annotated[str | None, typer.Argument(help="Problem to solve.")] = None,
+    output: Annotated[Path, typer.Option("--output", "-o", help="New blueprint folder.")] = ...,
+    session: Annotated[
+        Path | None,
+        typer.Option(help="New working folder; by default <output>.synapsy-session."),
+    ] = None,
+    brief_file: Annotated[Path | None, typer.Option(help="Read a longer brief.")] = None,
+    identifier: Annotated[
+        str | None, typer.Option("--id", help="Blueprint package identity.")
+    ] = None,
+    name: Annotated[str | None, typer.Option(help="Display name.")] = None,
+    tagline: Annotated[str | None, typer.Option(help="Purpose in 1–80 characters.")] = None,
+    dynamic: DynamicOption = None,
+    auto_fix: AutoFixOption = None,
+    allow_skill: AllowSkillOption = None,
+    workspace: Annotated[
+        Path | None, typer.Option(help="Read-only MirrorNeuron workspace.")
+    ] = None,
+    catalog_config: Annotated[
+        Path | None, typer.Option(help="Explicit SDK/catalog path configuration.")
+    ] = None,
+    attempts: Annotated[
+        int, typer.Option(min=1, max=20, help="Maximum submissions per stage.")
+    ] = 5,
+    strict: Annotated[bool, typer.Option(help="Reject plans with warnings.")] = False,
+):
+    """Start a session. No provider key is needed and no model is called."""
+    try:
+        if bool(brief) == bool(brief_file):
+            raise SynapsyError("Provide a brief or --brief-file")
+        brief = read_text(brief_file) if brief_file else brief
+        output = output.expanduser().absolute()
+        constraints = {"id": identifier, "name": name, "tagline": tagline}
+        state = agent.Session(
+            brief=brief.strip(),
+            output=str(output),
+            constraints={key: value for key, value in constraints.items() if value is not None},
+            options=AuthoringOptions(
+                dynamic=dynamic, auto_fix=auto_fix, public_skills=allow_skill or []
+            ),
+            workspace=str(workspace.expanduser().absolute()) if workspace else None,
+            catalog_config=str(catalog_config.expanduser().absolute()) if catalog_config else None,
+            strict=strict,
+            max_attempts=attempts,
+        )
+        folder = session or output.with_name(output.name + ".synapsy-session")
+        typer.echo(json_text(agent.start(state, folder)), nl=False)
+    except (SynapsyError, OSError, ValidationError) as exc:
+        _error(exc, Format.json)
+
+
+@agent_app.command("submit")
+def agent_submit(
+    session: Annotated[Path, typer.Argument(help="Session folder from agent start.")],
+    compile_sdk: Annotated[
+        bool,
+        typer.Option("--compile", help="Also compile with the SDK. May execute generated code."),
+    ] = False,
+    prepare_sdk: Annotated[
+        bool,
+        typer.Option("--prepare", help="Also run SDK preparation, then discard its bundle."),
+    ] = False,
+    python: Annotated[
+        str | None, typer.Option("--python", help="Python with the SDK for --compile/--prepare.")
+    ] = None,
+):
+    """Check the current answer. Exit code 1 means it needs the listed corrections."""
+    try:
+        result = agent.submit(
+            session, compile_sdk=compile_sdk, prepare_sdk=prepare_sdk, runtime_python=python
+        )
+        typer.echo(json_text(result), nl=False)
+    except (SynapsyError, OSError, ValidationError) as exc:
+        _error(exc, Format.json)
+    raise typer.Exit(1 if result["status"].startswith("correct_") else 0)
+
+
+@app.command("setup")
+def setup_command(
+    agent_name: Annotated[
+        list[str] | None,
+        typer.Option("--agent", help="claude or codex; repeat for both. Default: both."),
+    ] = None,
+    check: Annotated[bool, typer.Option("--check", help="Report only; change nothing.")] = False,
+    format: Annotated[Format, typer.Option("--format", "-f")] = Format.text,
+):
+    """Install the Synapsy skill for Claude Code and Codex. Edited copies are left alone."""
+    try:
+        result = setup(agent_name or list(AGENTS), check=check)
+        if format == Format.json:
+            typer.echo(json_text(result), nl=False)
+        else:
+            for name, item in result["agents"].items():
+                typer.echo(f"{name}: {item['status']} ({item['path']})")
+            if not result["command"]:
+                typer.echo("synapsy is not on PATH, so agents cannot run it yet.")
+    except (SynapsyError, OSError) as exc:
+        _error(exc, format)
+    raise typer.Exit(0 if result["ready"] else 1)
 
 
 def main():

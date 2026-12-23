@@ -1,0 +1,81 @@
+{
+  "checks": {
+    "blocks": "completed against selected SDK catalog",
+    "dependencies": "completed against selected catalogs",
+    "execution": "completed against frozen SDK defaults and selected agent templates",
+    "live_runtime": "not run: models, services, devices and domain correctness require live qualification",
+    "payload_execution": "not run: static inspection never imports or executes blueprint code",
+    "schemas": "completed: all readable role documents inspected",
+    "sdk_compile": "not requested",
+    "sdk_prepare": "not requested",
+    "source": "completed: AST, file references, and credential patterns",
+    "topology": "completed"
+  },
+  "files": {
+    "README.md": "122415bdcc5fe2f9453c57e22156eb93f8095400f94bbe3ab2c64906695274ae",
+    "SPEC.md": "50eff0b87de42250ef051ac9a9a59ec2e7ec5c58af0052e83678b0daafa67671",
+    "config/default.json": "83786005c1bf78b22eb809cffdd0e9e4e54675b1700b587c06723ae03ed9cff5",
+    "contracts.json": "1a696a89fffff030e3b63bfe7119d332a5c0bbc7d9fdf315d7c485bfb1f27710",
+    "dependencies.json": "5fb876c1154c222bb5974580f1f0d90fabae3297320a2ba07e0f729c273499a8",
+    "execution.json": "8bba8df1ae6378f2a39963a3146e656b5cac10d5cb119f76d657fb3434393e19",
+    "extensions/mn.blocks.json": "b0ed6f28dcfa1893f47f0985cfe67f4309b27046c37e955a35dc051ad5bb94c4",
+    "extensions/mn.llm.json": "e3caa4e6d1851e4f52ba3a4484b01e4165d5ddc9f8339c7749bb6bca4b97398d",
+    "manifest.json": "38469f22735f198049cd6cefa1a93018e2104b75da7c182201415d49642b2887",
+    "payloads/docker_worker/Dockerfile": "be1017b25e7588a0df600c0777a8e690811a7b11065cbdddd15874c3629bc0c1",
+    "payloads/domain/match.py": "8e7c05210ad0ee7a9ab9a858fb28c22b0954f6889a12c2cabcb00923441e6192",
+    "payloads/domain/notes.py": "4cc8db115ba7ca142bb9ab0bc561fc2bde0d72d5f8ed76f41f3872a0b82c53d5",
+    "payloads/domain/report.py": "6e220a797c4572d65da4791f82df714cae19636c9bd127579366a1f47d779420",
+    "payloads/domain/search.py": "b532551f449e0ddca9f68366951e25471991d595da9d8c1fc36e84f1c97e1543",
+    "tests/test_notes.py": "abf5acd9446b9a19afd9f8b4c1ffe4c42be8237302f94d59c09dce11fd3483cb",
+    "workflow.json": "70989eefe2bb1365db2c3743ced4dc8e88128dc20528924fd558658a7eef41fa"
+  },
+  "metrics": {
+    "entry_steps": [
+      "match"
+    ],
+    "files": 16,
+    "logical_steps": 3,
+    "motif_bound_steps": null,
+    "terminal_steps": [
+      "publish"
+    ]
+  },
+  "references": [
+    "mn.blocks.report_publication@1",
+    "mn-sdk@0.1.5",
+    "mn-motifs.worker_python_docker@1"
+  ],
+  "stages": [
+    "synapsy_draft",
+    "synapsy_plan"
+  ],
+  "summary": {
+    "error": 0,
+    "info": 0,
+    "warning": 0
+  },
+  "topology": [
+    [
+      "match",
+      "handler",
+      null,
+      []
+    ],
+    [
+      "report",
+      "handler",
+      null,
+      [
+        "match"
+      ]
+    ],
+    [
+      "publish",
+      "block",
+      "mn.blocks.report_publication@1",
+      [
+        "report"
+      ]
+    ]
+  ]
+}

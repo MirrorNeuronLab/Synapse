@@ -4,6 +4,11 @@
   "id": null,
   "name": null,
   "tagline": null,
+  "options": {
+    "dynamic": null,
+    "auto_fix": null,
+    "public_skills": []
+  },
   "problem": {
     "summary": "Plan a review, run two specialists in parallel and reconcile their results.",
     "inputs": [
@@ -25,8 +30,14 @@
       "reason": "Reusable topology"
     },
     {
+      "kind": "package",
+      "id": "mn-sdk",
+      "version": "0.1.5",
+      "reason": "SDK distribution"
+    },
+    {
       "kind": "agent",
-      "id": "mn-motifs.worker_python_host",
+      "id": "mn-motifs.worker_python_native",
       "version": "1",
       "reason": "Worker template"
     }
@@ -38,21 +49,24 @@
         "needs": [],
         "purpose": "Run plan",
         "implementation": "motif",
-        "uses": "mn-motifs.plan_fan_out_join@1"
+        "uses": "mn-motifs.plan_fan_out_join@1",
+        "public_skills": []
       },
       {
         "id": "work",
         "needs": [],
         "purpose": "Run work",
         "implementation": "motif",
-        "uses": "mn-motifs.plan_fan_out_join@1"
+        "uses": "mn-motifs.plan_fan_out_join@1",
+        "public_skills": []
       },
       {
         "id": "join",
         "needs": [],
         "purpose": "Run join",
         "implementation": "motif",
-        "uses": "mn-motifs.plan_fan_out_join@1"
+        "uses": "mn-motifs.plan_fan_out_join@1",
+        "public_skills": []
       }
     ],
     "motifs": [
@@ -64,6 +78,8 @@
           "join": "join"
         }
       }
-    ]
+    ],
+    "dynamic": null,
+    "auto_fix": null
   }
 }

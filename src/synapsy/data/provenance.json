@@ -1,10 +1,10 @@
 {
   "files": {
-    "authoring.json": "bdddf2d343a3a44aa884038afef5d22606e325c83fdd543d244425b7dfa18a85",
-    "catalog.json": "1fa67685ba7f4e4cf8757b1e73a6cf6ee589305862e964db6ef127540bcae833",
+    "authoring.json": "aef8e806a966a5cbb60cb0c39face75f46867bd7c455d785753185036f25ab8f",
+    "catalog.json": "36ad50b523a678268ac01e37db18d960bd1d88f521255512d9a6f7ae2072ae22",
     "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
     "schemas/dependencies.schema.json": "d415805bd0098dbe120b56459b2173bd602d69939fba04249a98a379e3c997cd",
-    "schemas/execution.schema.json": "fe42970a1d7696a66099c2fe834a230003446ac2781fb52bf8bfa534145d1780",
+    "schemas/execution.schema.json": "86b5ff52d859c1e415a3ae78eac4158e5ad0c5d9e2dfcea14ec69a52b518982d",
     "schemas/extension.schema.json": "787974d34f03a7f8e77fb98c4c1071027b4301c3944ed4693a909a27e1c49105",
     "schemas/extensions/agentic.schema.json": "83b5ebaddb77ff58e358b88f917a84805a7a3016413eead13949681cda3236ad",
     "schemas/extensions/airgap.schema.json": "b748525702d40f834c8a51518dcfd85a47e7395d2e3acaf2af247c4d82038786",
@@ -21,15 +21,17 @@
     "schemas/extensions/ui.schema.json": "5b24983e138a95d6af58a22a3698dbf337171b789a43933b8c277914e431fee2",
     "schemas/manifest.schema.json": "818e46ee0d2951ea3493429ec03129edc8293093245df2b9ed66941410af2f0e",
     "schemas/resolved.schema.json": "b2f3013d3f54e2474f670c004b1700f1b532ed5f2d637ae04a0047077cbbb8d9",
-    "schemas/workflow.schema.json": "3d6b01bd622d4cf38fcd4fa8ee17151545373b6c423394b73cf926ec79f6403c"
+    "schemas/sandbox-policy.schema.json": "b677d552665b3349f5005f28792b07b1cdf97bf7c597b5bdf6f23ec997206e56",
+    "schemas/skills-air-gapped.json": "086b49c58f840058fd39a5b489a4c19170b406c4aad846bcfbf522b83f8d895f",
+    "schemas/workflow.schema.json": "3895d3ff93f9cf0bd15385d0beae79e8ce383822786e9f7e99a50592acf273f7"
   },
   "format": "MirrorNeuron blueprint v1",
   "license": "MIT; source schema and catalog copyrights remain with MirrorNeuron contributors",
   "note": "A versioned authoring reference, not proof of installed runtime capabilities. Configured sources replace their bundled catalogs.",
   "sources": {
-    "mn-blueprints": "69fbae1e6c799e33f6fab1f464359e8aa5c692ce",
-    "mn-motifs": "sha256:a0aeee8015d98d831e9fc8fa90afc6727a13db39635b26dca789e46f9a89df75",
-    "mn-sdk": "dcf84b47be8f979c4a8875e66c869d1a6781111d",
-    "mn-skills": "c2d13db7b611c7c9c7f48aa6c4f600edda6544bd"
+    "mn-blueprints": "2c459d99ca9b747cfe7026ea25d4532f5bf2641a",
+    "mn-motifs": "sha256:2ed65060701a5af674a461ded1f1a4902cf09a75bbd1407c07c0c5bdd1f6c9d0",
+    "mn-sdk": "23c5ec3a92cff592c2b4c3d73b83bd61db1a4662",
+    "mn-skills": "cbc504fcbbc16400e50bfc0ef3db8c3f0193aca9"
   }
 }

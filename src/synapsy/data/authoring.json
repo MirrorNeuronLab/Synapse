@@ -5,6 +5,7 @@
       "ActorReviewSpec",
       "create_agent",
       "get_actor_llm_client",
+      "llm_usage",
       "resolve_actor_specs",
       "wrap_agent"
     ],
@@ -93,6 +94,11 @@
       "NeedsPartition",
       "RuntimeEmbeddings",
       "RuntimeRecord",
+      "MediaInput",
+      "MediaReference",
+      "MarkdownDocumentAdapter",
+      "SourceCorpus",
+      "parse_media_document",
       "EvidenceGroup",
       "admit_groups",
       "ContextRequirements",
@@ -105,6 +111,7 @@
       "context_memory_section_enabled",
       "context_requirements",
       "digest",
+      "normalize_vector",
       "retrieve_memory_context",
       "runtime_text_memory",
       "source_text_query"
@@ -120,6 +127,7 @@
       "ensure_runtime_model",
       "load_model_catalog",
       "model_request",
+      "prompt_json",
       "remote_model_api_base",
       "resolve_model_entry",
       "runtime_model_json_request",
@@ -134,7 +142,11 @@
       "scatter_items",
       "gather_item",
       "run_bounded_tool_loop",
+      "run_persistent_attempts",
+      "AttemptsExhausted",
+      "UnusableApproach",
       "run_actor_review",
+      "track_conditions",
       "publish_artifact_bundle",
       "run_supervised_service",
       "run_status_service"
@@ -156,6 +168,8 @@
       "RunMailbox",
       "claim_service_web_ui",
       "current_job_id",
+      "publish_goal_update",
+      "read_goal_updates",
       "read_group_work_packets",
       "read_peer_work_packets",
       "resolve_stable_job_id",
@@ -172,9 +186,11 @@
       "choice",
       "fallback",
       "flow_output",
+      "graph_patch_rejection",
       "parallel",
       "predicate",
       "receive_input",
+      "repair_hint",
       "run_input",
       "send_output",
       "sequence",
@@ -219,11 +235,22 @@
       "link_skill_providers"
     ]
   },
+  "renamed": {
+    "MirrorNeuron.Runner.HostLocal": "native",
+    "MirrorNeuron.Runner.OpenShell": "docker_worker",
+    "blueprint_host_worker": "blueprint_native_worker",
+    "host_local": "native",
+    "mn-agents.worker.llm_host": "mn-motifs.worker_llm_native",
+    "mn-agents.worker.python_host": "mn-motifs.worker_python_native",
+    "mn-motifs.service_openshell": "mn-motifs.worker_python_docker",
+    "mn-motifs.worker_llm_host": "mn-motifs.worker_llm_native",
+    "mn-motifs.worker_python_host": "mn-motifs.worker_python_native",
+    "openshell": "docker_worker"
+  },
   "runners": {
     "docker_compose": "MirrorNeuron.Runner.DockerCompose",
     "docker_worker": "MirrorNeuron.Runner.DockerWorker",
-    "host_local": "MirrorNeuron.Runner.HostLocal",
-    "openshell": "MirrorNeuron.Runner.OpenShell",
+    "native": "MirrorNeuron.Runner.Native",
     "wasmtime": "MirrorNeuron.Runner.Wasmtime"
   }
 }

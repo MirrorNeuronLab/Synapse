@@ -233,10 +233,10 @@
               "python_placements": {
                 "description": "Stock Python worker options selected by skill_runtime.driver for the steps in this group.",
                 "type": "object",
-                "required": ["docker_worker", "host_local"],
+                "required": ["docker_worker", "native"],
                 "properties": {
                   "docker_worker": { "type": "object" },
-                  "host_local": { "type": "object" }
+                  "native": { "type": "object" }
                 },
                 "additionalProperties": false
               }

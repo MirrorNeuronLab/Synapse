@@ -10,6 +10,12 @@ repositories and operator catalogs are read-only inputs.
 - `synapsy create [BRIEF] -o PATH`: choose exactly one of `--model-config`,
   `--offline`, `--plan`, or `--template` (or `--plan DRAFT` with `--model-config`). Identity options, `--brief-file`, bounded
   `--attempts`, `--strict`, `--plan-only`, and opt-in `--compile` and `--prepare` are supported.
+  `--dynamic/--no-dynamic`, `--auto-fix/--no-auto-fix` and repeatable `--allow-skill` set
+  the authoring options.
+- `synapsy agent start BRIEF -o PATH` and `synapsy agent submit SESSION`: composition by the
+  host agent's own model through files; same options, `--attempts` 1–20 (default 5).
+- `synapsy setup [--agent claude|codex] [--check]`: installs, updates or reports the
+  packaged agent skill.
 - `synapsy verify FOLDER`: static detailed reports; optional `--strict`, `--compile`, `--prepare`,
   `--python`, `--timeout`, `--report`, and terminal `--no-layout`.
 - `synapsy catalog`: current entries, optional kind filter and relevance ranking
@@ -28,6 +34,8 @@ warnings without misclassifying them as SDK schema violations.
 | `models.py` | Typed plans, findings and reports |
 | `catalog.py` | Discovery, identities, versions and ranking |
 | `schemas.py` | Local schemas, frozen defaults and public authoring API |
+| `agent.py` | Agent sessions: requests and answers as files, no model call |
+| `skill_setup.py`, `skills/` | The packaged agent skill and its installation |
 | `llm.py` | Provider config and transport adapters |
 | `wiring.py` | Block default-implementation dependency table, shared by checks and planner |
 | `create/` | Plan construction, model composition, file assembly and atomic publication |
@@ -52,9 +60,12 @@ against their pins; a workflow graph's slots, flows and parent slots are validat
 and kept as `metadata.graph`. Unknown future motif kinds are skipped. Skills use pyproject
 metadata and static or setuptools-scm distribution versions, separate from agent/block
 API majors. The SDK is the unified `mn-sdk` Python project (`mn-sdk/python`, or a
-configured `sdk` naming the checkout or that folder). Its package entries come from
-the SDK's data-only component catalog: `mirrorneuron-python-sdk` plus each component
-distribution, at the SDK component version.
+configured `sdk` naming the checkout or that folder). Its current package entry is
+`mn-sdk`, whose `metadata.extras` and `metadata.components` come from the SDK's data-only
+catalogs. The earlier distribution names stay known with `metadata.superseded_by`; they are
+accepted in existing blueprints and never offered to a composer. The SDK's
+`contracts/public_skills.json` whitelist supplies kind `public_skill`: id, reviewed commit as
+version, and the exact dependency records to declare.
 For a skill with a `wasm/Cargo.toml`, the same entry includes the WIT name,
 component version and target under `metadata.wit`. Lookups accept its WIT name
 and its Python distribution name. Reference inventories use canonical manifests
@@ -140,6 +151,37 @@ are authoring metadata, not runtime receipts. They are excluded from static
 inventory to avoid recursive reports. A Job's GPU allocation belongs to the
 runtime and is reused within that Job, without a per-use reservation layer.
 
+`AuthoringOptions` (`dynamic`, `auto_fix`, `public_skills`) belongs to the user. `true`
+requires a feature, `false` forbids it and `null` leaves it to the draft; public skills must
+be on the whitelist and named. Synapsy writes the options into the draft itself. A draft may
+carry `topology.dynamic` (reason, templates, regions) and `topology.auto_fix` (reason,
+actions, steps, templates), and steps may name `public_skills`. Checks require handler
+controllers, declared templates, an exit that needs its controller for `replace_path`, no
+exit for `checkpoint_fanout`, and templates for auto-fix exactly when it substitutes or
+replans. The filled plan must keep those values and copy each skill's records unchanged.
+Instructions for a feature are sent only when the draft uses it. A filled plan cannot turn on
+`dynamic_skills`, because only a compiled Wasm step can load skills while it runs.
+
+Python workers build their image from `payloads/docker_worker/Dockerfile`, so generated
+blueprints include it and name the built image, never a public one. Handler references are
+module names whose module defines `run(context, **options)`.
+
+## Agent sessions
+
+`agent start` writes `<output>.synapsy-session/` (or `--session`) with `TASK.md`, the stage's
+context as separate JSON files, and `session.json` (`synapsy.session.v1`: stage, brief,
+output, options, attempts). `agent submit` reviews `draft.json`, stores the checked draft as
+`accepted-draft.json`, asks for `plan.json`, merges ordinary files from `files/` into it and
+creates the blueprint. Requests and reviews are the functions that composition with a
+configured model uses (`draft_request`, `review_draft`, `plan_request`, `review_plan`).
+stdout is one JSON document with `status`, the paths to read and write, the next command and
+any problems. Exit code 1 asks for corrections; 2 means the session cannot continue.
+Synapsy calls no model and reads no provider setting here.
+
+`synapsy setup` copies the packaged skill to `~/.claude/skills/synapsy` and
+`~/.agents/skills/synapsy` with a content digest. It updates only its own unedited copy and
+reports edited, foreign or linked folders without changing them.
+
 ## Provider boundary
 
 Configurations follow `mn-system-tests`: `provider.<name>.options.baseURL`,
@@ -196,18 +238,29 @@ Implemented checks cover:
    Handler motifs in `dependencies.motifs` must match the catalog, and every
    worker `with.motifs` selection must be pinned there.
 4. Workers against frozen SDK defaults, selected agents, inherited stereotypes,
-   required inputs and registered runners.
+   required inputs, registered runners, `python_placements` and names the SDK has renamed.
+   A Docker worker's Dockerfile must exist, handler and hook modules must be in a payload
+   folder that a worker receives, and npm packages need a worker that can carry them.
+   Dynamic workflows: mode, `apply_at`, templates, regions, mutable edges and finite limits;
+   auto-fix: actions, steps, templates, substitutes and limits. Access: sandbox policies
+   against the SDK schema and its host rules, and WebAssembly grants, WIT skills, public
+   skills and package exports against the declared dependencies.
 5. Dependencies against catalog distribution identities, version constraints and
    duplicate declarations; `mn-motifs` worker references against the agent catalog
-   and its API versions. Agent templates must not be declared as dependencies.
+   and its API versions. Agent templates must not be declared as dependencies. `mn-sdk`
+   extras must exist and must not be combined with earlier SDK package names. A public
+   skill outside the SDK whitelist, or at another commit, is a warning, and so is such a
+   name in `dynamic_skills.allow`. Dynamic skills need a Wasm step with the
+   `agent-skills.load` grant; the grant without the setting is an error. With `mn.airgap`
+   enabled, every skill must work without the internet once installed. The SDK's
+   `skills-air-gapped.json` decides for MirrorNeuron skills, and the record for the others.
 6. Block schemas, hook/adapter slots, graph bindings, ancestor references, deadlines,
    publication projections, default-implementation dependencies and investigation
-   limits. Dependencies come from one table (`wiring.py`): the blocks component's
-   distribution in `dependencies.packages`, and per block family the skill or SDK
-   component its default implementation needs unless a capability adapter replaces
-   it, in the dependencies field the SDK reads. SDK components are resolved to their
-   distribution through the catalog. The SDK enforces these rules in code and does
-   not yet publish them as block catalog data; the table mirrors
+   limits. Dependencies come from one table (`wiring.py`): the `blueprint-blocks` extra of
+   `mn-sdk`, and per block family the skill or SDK extra its default implementation needs
+   unless a capability adapter replaces it, in the dependencies field the SDK reads. The
+   SDK enforces these rules in code and does not yet publish them as block catalog data; the
+   table mirrors
    `mn_sdk/blueprints/block_requirements.py`. The planner receives each block's
    requirements from the same table.
 7. Output artifact IDs/paths, primary consistency, optionality and embedded schemas,

@@ -40,6 +40,8 @@ def authoring_contract(sdk_root: Path) -> dict:
     return {
         "exports": constant(sdk_root / "mn_sdk/blueprint/_api.py", "EXPORTS"),
         "runners": constant(sdk_contracts_root(sdk_root) / "workflows/runners.py", "RUNNERS"),
+        # Retired runner, template and stereotype names with their replacements.
+        "renamed": constant(sdk_contracts_root(sdk_root) / "workflows/runners.py", "RENAMED"),
     }
 
 
@@ -68,6 +70,8 @@ class SchemaBundle:
             self.schemas[identifier] = data
             resources.append((identifier, Resource.from_contents(data)))
         self.registry = Registry().with_resources(resources)
+        # Whether each MirrorNeuron skill works without the internet once installed.
+        self.air_gapped = read_json(root / "skills-air-gapped.json")
         self.authoring = (
             authoring_contract(sdk_root)
             if sdk_root
@@ -90,7 +94,13 @@ class SchemaBundle:
 
     @property
     def fingerprint(self) -> str:
-        return fingerprint({"schemas": self.schemas, "authoring": self.authoring})
+        return fingerprint(
+            {
+                "schemas": self.schemas,
+                "authoring": self.authoring,
+                "air_gapped": self.air_gapped,
+            }
+        )
 
     def errors(self, value: Any, role: str):
         data = self.schemas[self.identifier(role)]

@@ -19,6 +19,7 @@ sys.path.insert(0, ".")
 from synapsy.catalog import load_catalog
 from synapsy.create import offline_plan
 from tests.conftest import draft_for
+from tests.test_dynamics import dynamic_draft, dynamic_plan
 from tests.test_motifs import motif_plan
 
 root = Path("tests/golden")
@@ -48,6 +49,16 @@ case(
         ("draft", "```json\n" + pretty(draft) + "\n```\n"),
         ("plan", "Here is the complete plan.\n\n" + pretty(plan) + "\n"),
     ],
+)
+
+case(
+    "dynamic_search",
+    "Match questions to notes and search the archive only for the ones left open",
+    [
+        ("draft", pretty(dynamic_draft(catalog))),
+        ("plan", "```json\n" + pretty(dynamic_plan(catalog)) + "\n```"),
+    ],
+    options={"dynamic": True, "auto_fix": True},
 )
 
 motif = motif_plan(catalog)

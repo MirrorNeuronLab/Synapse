@@ -135,6 +135,7 @@ def test_wit_component_is_part_of_its_owning_skill(tmp_path):
         "name": "example_skill",
         "version": "1.0.0",
         "target": "wasm32-wasip3",
+        "runs_in": "wasm-rust",
     }
 
 
@@ -199,7 +200,30 @@ def fake_sdk(workspace: Path) -> Path:
             "from types import SimpleNamespace as S\n"
             "SDK_COMPONENT_VERSION = '2.0.0'\n"
             "CATALOG = {'blueprint-blocks': S(distribution='mn-blueprint-blocks',"
-            " module='mn_sdk.blocks', version='2.0.0')}\n"
+            " module='mn_sdk.blocks', version='2.0.0', extras=('web',))}\n"
+        ),
+        "mn_sdk/contracts/dependencies/__init__.py": "",
+        "mn_sdk/contracts/dependencies/packages.py": "_SDK_FEATURES = ('wasm',)\n",
+        "mn_sdk/contracts/public_skills.json": json.dumps(
+            {
+                "version": 1,
+                "reviewed": "2026-01-01",
+                "skills": [
+                    {
+                        "dependency": {
+                            "type": "agent_skill",
+                            "source": "github",
+                            "name": "careful-review",
+                            "repo": "example/skills",
+                            "ref": "a" * 40,
+                        },
+                        "category": "code",
+                        "use": "Review a change carefully.",
+                        "license": "MIT",
+                        "requires": [],
+                    }
+                ],
+            }
         ),
     }
     for relative, text in modules.items():
@@ -213,11 +237,16 @@ def test_unified_sdk_checkout_is_discovered(tmp_path):
     catalog = load_catalog(tmp_path)
     assert catalog.sdk_root == root
     assert not any("SDK/blocks" in note for note in catalog.notes)
-    sdk = catalog.find("package", "mirrorneuron-python-sdk")
-    assert (sdk.version, sdk.metadata["modules"]) == ("2.0.0", ["mn_sdk"])
-    assert catalog.find("package", "mn-blueprint-blocks").metadata["component"] == (
-        "blueprint-blocks"
-    )
+    # New blueprints declare the one SDK package; its extras select components and features.
+    sdk = catalog.find("package", "mn-sdk")
+    assert (sdk.version, sdk.metadata["extras"]) == ("0.9.0", ["blueprint-blocks", "wasm", "web"])
+    assert sdk.metadata["components"] == {"blueprint-blocks": "mn_sdk.blocks"}
+    # Earlier names stay known, for existing blueprints only.
+    for name in ("mirrorneuron-python-sdk", "mn-blueprint-blocks"):
+        assert catalog.find("package", name).metadata["superseded_by"] == "mn-sdk"
+        assert name not in {entry.id for entry in catalog.current}
+    [skill] = catalog.of_kind("public_skill")
+    assert (skill.id, skill.version) == ("careful-review", "a" * 40)
     assert catalog.find("block", "mn.blocks.future@1")
     # A configured SDK may name the repository or its python/ project.
     write(tmp_path / "catalog.json", {"sdk": "mn-sdk"})
@@ -242,7 +271,7 @@ def test_ranking_matches_meaning_without_padding(catalog):
     [best, *_] = catalog.rank("Convert uploaded PDF documents to Markdown", "skill")
     assert best.id == "mirrorneuron-docs-to-markdown-skill"
     assert catalog.rank("fork join with parallel specialists", "motif")[0].id == (
-        "mn-motifs.plan_fan_out_join"
+        "mn-motifs.fan_out_join"
     )
     assert catalog.rank("approve a risky change", "block")[0].id == "mn.blocks.approval_gate@1"
     assert catalog.rank("qwertyuiop", "skill") == []

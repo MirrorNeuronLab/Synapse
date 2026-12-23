@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synapsy"
+  short_description: "Create MirrorNeuron workflows from a description"
+  default_prompt: "Use $synapsy to create a MirrorNeuron workflow for my task."

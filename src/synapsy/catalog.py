@@ -21,8 +21,14 @@ from packaging.utils import canonicalize_name
 from .io import SynapsyError, fingerprint, package_path, parse_json, read_json, read_text
 
 SDK_PROJECT = "mn-sdk"
-# The SDK's own name for its full authoring distribution; components map onto it.
-SDK_PACKAGE = "mirrorneuron-python-sdk"
+# The one SDK distribution blueprints declare; its extras select components.
+SDK_PACKAGE = "mn-sdk"
+# Its earlier name. Published blueprints may still declare it and the component
+# distributions, so they stay in the catalog, marked superseded, for verification only.
+LEGACY_SDK_PACKAGE = "mirrorneuron-python-sdk"
+# Kinds the SDK project supplies.
+SDK_KINDS = ("package", "block", "public_skill")
+KINDS = ("agent", "motif", "skill", *SDK_KINDS, "blueprint")
 
 
 @dataclass(frozen=True)
@@ -51,7 +57,14 @@ class Catalog:
     def of_kind(self, kind: str) -> list[Entry]:
         return [item for item in self.entries if item.kind == kind]
 
+    @property
+    def current(self) -> list[Entry]:
+        """Entries a new blueprint may select, without names the SDK has superseded."""
+        return [item for item in self.entries if "superseded_by" not in item.metadata]
+
     def find(self, kind: str, identifier: str) -> Entry | None:
+        if kind == "agent":
+            identifier = agent_identity(identifier)
         matches = [
             item
             for item in self.of_kind(kind)
@@ -86,7 +99,9 @@ class Catalog:
         """
         query = terms(brief)
         scored = []
-        for entry in self.of_kind(kind):
+        for entry in self.current:
+            if entry.kind != kind:
+                continue
             fields = _search_fields(entry)
             score = sum(
                 max((weight for weight, words in fields if term in words), default=0)
@@ -95,6 +110,13 @@ class Catalog:
             if score:
                 scored.append((-score, entry.id, entry))
         return [entry for *_, entry in sorted(scored, key=lambda item: item[:2])[:limit]]
+
+
+def agent_identity(identifier: str) -> str:
+    """``mn-agents.<group>.<name>`` is the SDK's other spelling of ``mn-motifs.<group>_<name>``."""
+    if identifier.startswith("mn-agents."):
+        return "mn-motifs." + identifier.removeprefix("mn-agents.").replace(".", "_")
+    return identifier
 
 
 STOPWORDS = frozenset(
@@ -294,10 +316,94 @@ def discover_motifs(root: Path) -> list[Entry]:
     return result
 
 
+FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+WIT_PACKAGE = re.compile(r"^package mirror-neuron:skills@([0-9]+\.[0-9]+\.[0-9]+);", re.MULTILINE)
+NODE_SERVICE_GROUP = "mn.microservice.host.v1"
+
+
+def front_matter(text: str) -> dict[str, str]:
+    """Top-level scalar fields of a SKILL.md header.
+
+    Skill descriptions contain unquoted colons, so this is the line format the skill
+    catalog writes rather than general YAML; nested values are ignored.
+    """
+    match = FRONT_MATTER.match(text)
+    fields = {}
+    for line in match[1].splitlines() if match else ():
+        key, separator, value = line.partition(":")
+        if separator and key and not key[0].isspace():
+            fields[key.strip()] = value.strip().strip("\"'")
+    return fields
+
+
+def _wit_component(path: Path, entry_points: dict[str, Any]) -> dict[str, Any] | None:
+    """How a Wasm worker reaches this skill, from its ``wasm/`` component sources."""
+    wasm = path / "wasm"
+    manifest, interface = wasm / "Cargo.toml", wasm / "skill.wit"
+    if manifest.is_file():
+        crate = tomllib.loads(read_text(manifest, 64 * 1024)).get("package", {})
+        if crate.get("name") != path.name or not isinstance(crate.get("version"), str):
+            raise SynapsyError(f"Invalid WIT skill package: {manifest}")
+        version = crate["version"]
+    elif interface.is_file():
+        match = WIT_PACKAGE.search(read_text(interface))
+        if not match:
+            raise SynapsyError(f"Invalid WIT skill interface: {interface}")
+        version = match[1]
+    else:
+        return None
+    component = {"name": path.name, "version": version, "target": "wasm32-wasip3"}
+    host, guest = wasm / "host.toml", wasm / "guest.toml"
+    if host.is_file():
+        data = tomllib.loads(read_text(host, 64 * 1024))
+        operations = data.get("operations", {})
+        if not isinstance(operations, dict):
+            raise SynapsyError(f"Invalid WIT skill operations: {host}")
+        capability = path.name.removesuffix("_skill").replace("_", "-")
+        component["grants"] = [
+            f"skill.{capability}.{operation.replace('_', '-')}" for operation in sorted(operations)
+        ]
+        if data.get("service"):
+            component["runs_in"] = "gpu-container"
+        elif NODE_SERVICE_GROUP in entry_points:
+            component["runs_in"] = "node-container"
+        else:
+            component["runs_in"] = "native-python"
+    else:
+        component["runs_in"] = "wasm-python" if guest.is_file() else "wasm-rust"
+    return component
+
+
+def _wit_only_skills(root: Path) -> list[Entry]:
+    """Skills that ship a WIT component and no Python distribution."""
+    result = []
+    for document in sorted(root.glob("*/SKILL.md")):
+        path = document.parent
+        if (path / "pyproject.toml").exists():
+            continue
+        component = _wit_component(path, {})
+        if component is None:
+            continue
+        text = read_text(document, 256 * 1024)
+        readme = path / "README.md"
+        metadata = {
+            "consume_as": ["wit"],
+            "documentation": (read_text(readme, 256 * 1024) if readme.is_file() else text)[:12000],
+            "wit": component,
+        }
+        description = front_matter(text).get("description", "")
+        result.append(
+            Entry(
+                "skill", path.name, description, str(path), component["version"], metadata=metadata
+            )
+        )
+    return result
+
+
 def discover_projects(root: Path, kind: str) -> list[Entry]:
     paths = [root] if (root / "pyproject.toml").exists() else []
     paths.extend(path.parent for path in sorted(root.glob("*/pyproject.toml")))
-    result = []
+    result = _wit_only_skills(root) if kind == "skill" else []
     for path in paths:
         project, version = _project(path)
         name = project.get("name")
@@ -330,19 +436,23 @@ def discover_projects(root: Path, kind: str) -> list[Entry]:
         readme = path / "README.md"
         if readme.exists() and readme.stat().st_size <= 256 * 1024:
             metadata["documentation"] = read_text(readme, 256 * 1024)[:12000]
-        manifest = path / "wasm" / "Cargo.toml"
-        if kind == "skill" and manifest.is_file():
-            crate = tomllib.loads(read_text(manifest, 64 * 1024)).get("package", {})
-            if crate.get("name") != path.name or not isinstance(crate.get("version"), str):
-                raise SynapsyError(f"Invalid WIT skill package: {manifest}")
-            metadata["wit"] = {
-                "name": crate["name"],
-                "version": crate["version"],
-                "target": "wasm32-wasip3",
-            }
-        result.append(
-            Entry(kind, name, project.get("description", ""), str(path), version, name, metadata)
-        )
+        description = project.get("description", "")
+        if kind == "skill":
+            metadata["consume_as"] = ["pip"]
+            document = path / "SKILL.md"
+            if document.is_file():
+                # The skill catalog's own summary names behavior and limits.
+                summary = front_matter(read_text(document, 256 * 1024)).get("description")
+                description = summary or description
+            component = _wit_component(path, metadata["entry_points"])
+            if component:
+                metadata["wit"] = component
+                gpu = component["runs_in"] == "gpu-container"
+                metadata["consume_as"] = ["microservice"] if gpu else ["wit", "pip"]
+            services = metadata["entry_points"].get(NODE_SERVICE_GROUP)
+            if isinstance(services, dict):
+                metadata["node_services"] = sorted(services)
+        result.append(Entry(kind, name, description, str(path), version, name, metadata))
     return result
 
 
@@ -386,11 +496,14 @@ _SDK_SCRIPT = """import json, sys
 sys.path[:0] = sys.argv[1:]
 from mn_sdk.blocks.catalog import catalog
 from mn_sdk.contracts.components.catalog import CATALOG, SDK_COMPONENT_VERSION
+from mn_sdk.contracts.dependencies.packages import _SDK_FEATURES
 print(json.dumps({
+    "features": list(_SDK_FEATURES),
     "blocks": catalog(),
     "version": SDK_COMPONENT_VERSION,
     "components": [
-        {"name": n, "distribution": s.distribution, "module": s.module, "version": s.version}
+        {"name": n, "distribution": s.distribution, "module": s.module, "version": s.version,
+         "extras": list(s.extras)}
         for n, s in CATALOG.items()
     ],
 }))
@@ -400,8 +513,9 @@ print(json.dumps({
 def discover_sdk(sdk_root: Path) -> list[Entry]:
     """Read the SDK's data-only block and component catalogs in an isolated process.
 
-    Package entries are the logical distribution identities that the SDK accepts
-    in ``dependencies.packages``; the unified ``mn-sdk`` wheel provides all of them.
+    ``mn-sdk`` is the one distribution new blueprints declare; ``metadata.components``
+    and ``metadata.extras`` say what its extras select. The earlier SDK name and the
+    per-component distributions follow as superseded entries.
     """
     blocks = sdk_root / "mn_sdk/blocks/catalog.py"
     components = sdk_root / "mn_sdk/contracts/components/catalog.py"
@@ -425,17 +539,33 @@ def discover_sdk(sdk_root: Path) -> list[Entry]:
     data = parse_json(result.stdout)
     if not isinstance(data.get("components"), list) or not isinstance(data.get("version"), str):
         raise SynapsyError(f"SDK component catalog is malformed: {components}")
-    project, _ = _project(sdk_root)
+    project, version = _project(sdk_root)
+    optional = [item for item in data["components"] if item["name"] != "common"]
+    extras = set(data.get("features", [])) | {item["name"] for item in optional}
+    extras.update(extra for item in optional for extra in item.get("extras", []))
     packages = [
         Entry(
             "package",
             SDK_PACKAGE,
             project.get("description", ""),
             str(sdk_root),
-            data["version"],
+            version,
             SDK_PACKAGE,
-            {"modules": ["mn_sdk"]},
-        )
+            {
+                "modules": ["mn_sdk", "mn_wit_graph"],
+                "extras": sorted(extras),
+                "components": {item["name"]: item["module"] for item in optional},
+            },
+        ),
+        Entry(
+            "package",
+            LEGACY_SDK_PACKAGE,
+            "Earlier name of mn-sdk",
+            str(sdk_root),
+            data["version"],
+            LEGACY_SDK_PACKAGE,
+            {"superseded_by": SDK_PACKAGE},
+        ),
     ]
     for item in data["components"]:
         packages.append(
@@ -446,10 +576,38 @@ def discover_sdk(sdk_root: Path) -> list[Entry]:
                 str(components),
                 item["version"],
                 item["distribution"],
-                {"component": item["name"], "module": item["module"]},
+                {
+                    "component": item["name"],
+                    "module": item["module"],
+                    "superseded_by": SDK_PACKAGE,
+                },
             )
         )
-    return packages + block_entries(data["blocks"], str(blocks))
+    whitelist = sdk_root / "mn_sdk/contracts/public_skills.json"
+    public = (
+        public_skill_entries(read_json(whitelist), str(whitelist)) if whitelist.exists() else []
+    )
+    return packages + public + block_entries(data["blocks"], str(blocks))
+
+
+def public_skill_entries(data: dict[str, Any], source: str) -> list[Entry]:
+    """The SDK's whitelist of public Agent Skills, each pinned to a reviewed commit."""
+    try:
+        return [
+            Entry(
+                "public_skill",
+                item["dependency"]["name"],
+                item["use"],
+                source,
+                item["dependency"]["ref"],
+                metadata={
+                    key: item[key] for key in ("dependency", "requires", "category", "license")
+                },
+            )
+            for item in data["skills"]
+        ]
+    except (KeyError, TypeError) as exc:
+        raise SynapsyError(f"Public skill whitelist is malformed: {source}") from exc
 
 
 def block_entries(data: Any, source: str) -> list[Entry]:
@@ -537,9 +695,7 @@ def load_catalog(workspace: Path | None = None, config_path: Path | None = None)
     if sdk_root:
         entries.extend(discover_sdk(sdk_root))
     else:
-        entries.extend(
-            Entry(**item) for item in snapshot["entries"] if item["kind"] in {"package", "block"}
-        )
+        entries.extend(Entry(**item) for item in snapshot["entries"] if item["kind"] in SDK_KINDS)
         notes.append("SDK/blocks: using the bundled versioned reference catalog")
     for path in configured("blocks", []):
         entries.extend(block_entries(read_json(path, object_only=False), str(path)))

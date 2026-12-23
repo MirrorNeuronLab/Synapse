@@ -19,6 +19,11 @@ def check_graph(
     motifs = motifs or MotifExpansion()
     steps = workflow.get("steps", [])
     ids = [step["id"] for step in steps]
+    agents = execution.get("agents", {})
+    # A step may use a registered worker or an authored node.
+    bindings = set(agents.get("registry", {})) | {
+        node["node_id"] for key in ("nodes", "extra_nodes") for node in agents.get(key, [])
+    }
     report.metrics["logical_steps"] = len(ids)
     if len(set(ids)) != len(ids):
         report.add(
@@ -81,7 +86,7 @@ def check_graph(
             "topology",
             "Logical workflow contains a cycle",
             workflow_path,
-            fix="Use explicit bounded dynamic workflow facilities for loops",
+            fix="Use a dynamic region or a bounded child workflow for loops",
         )
     if execution.get("mode") == "compiled":
         for index, step in enumerate(steps):
@@ -103,13 +108,13 @@ def check_graph(
             if step["id"] not in blocks.get("steps", {}):
                 run = step.get("run")
                 if not isinstance(run, dict) or not any(
-                    run.get(key) for key in ("definition", "handler", "agent")
+                    run.get(key) for key in ("definition", "handler", "agent", "wit")
                 ):
                     report.add(
                         "error",
                         "graph.run_target",
                         "topology",
-                        "Compiled steps require a run object with definition, handler, or agent",
+                        "Compiled steps require a run object with definition, handler, agent, or wit",
                         workflow_path,
                         f"/steps/{index}/run",
                     )
@@ -122,11 +127,7 @@ def check_graph(
                         workflow_path,
                         f"/steps/{index}/run",
                     )
-                elif (
-                    run.get("agent")
-                    and not run.get("handler")
-                    and run["agent"] not in execution.get("agents", {}).get("registry", {})
-                ):
+                elif run.get("agent") and not run.get("handler") and run["agent"] not in bindings:
                     report.add(
                         "error",
                         "graph.agent_binding",
