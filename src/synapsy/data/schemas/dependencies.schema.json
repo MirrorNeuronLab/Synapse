@@ -80,6 +80,10 @@
                   "type": "string",
                   "pattern": "^[A-Za-z0-9@_][A-Za-z0-9@._/-]{0,213}:[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$"
                 }
+              },
+              "air-gapped": {
+                "type": "boolean",
+                "description": "Whether the skill works without the internet once installed. Downloading a model during installation is fine. An air-gapped blueprint uses only skills whose value is true. MirrorNeuron skills already have a value; declare it for any other skill."
               }
             },
             "additionalProperties": true
@@ -119,6 +123,10 @@
                   "type": "string",
                   "pattern": "^[A-Za-z0-9@_][A-Za-z0-9@._/-]{0,213}:[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$"
                 }
+              },
+              "air-gapped": {
+                "type": "boolean",
+                "description": "Whether the skill works without the internet once installed. Downloading a model during installation is fine. An air-gapped blueprint uses only skills whose value is true. MirrorNeuron skills already have a value; declare it for any other skill."
               }
             },
             "additionalProperties": false
@@ -159,6 +167,10 @@
                   "type": "string",
                   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
                 }
+              },
+              "air-gapped": {
+                "type": "boolean",
+                "description": "Whether the skill works without the internet once installed. Downloading a model during installation is fine. An air-gapped blueprint uses only skills whose value is true. MirrorNeuron skills already have a value; declare it for any other skill."
               }
             },
             "additionalProperties": false
@@ -245,6 +257,56 @@
           }
         ]
       }
+    },
+    "dynamic_skills": {
+      "type": "object",
+      "description": "Skills an agent may load while it runs. Without this, or with enabled false, the blueprint uses only the skills it declares. A skill must be in allow and in the operator's catalog, and the step needs the agent-skills.load capability.",
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "allow": {
+          "type": "array",
+          "description": "Names of catalog skills that agents may load.",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "max_loaded": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "default": 4,
+          "description": "How many catalog skills one run may have loaded at once."
+        }
+      },
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "enabled",
+          "allow"
+        ],
+        "properties": {
+          "allow": {
+            "minItems": 1
+          }
+        }
+      }
     }
   },
   "required": [
@@ -294,6 +356,10 @@
           "type": "string",
           "minLength": 1,
           "description": "Optional version constraint for the lightweight Python client in a native or container worker."
+        },
+        "air-gapped": {
+          "type": "boolean",
+          "description": "Whether the skill works without the internet once installed. Downloading a model during installation is fine. An air-gapped blueprint uses only skills whose value is true. MirrorNeuron skills already have a value; declare it for any other skill."
         }
       },
       "additionalProperties": false
@@ -360,6 +426,10 @@
         "sha256": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "air-gapped": {
+          "type": "boolean",
+          "description": "Whether the skill works without the internet once installed. Downloading a model during installation is fine. An air-gapped blueprint uses only skills whose value is true. MirrorNeuron skills already have a value; declare it for any other skill."
         }
       },
       "additionalProperties": false
