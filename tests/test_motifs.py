@@ -4,8 +4,9 @@ import json
 
 import pytest
 
+from synapsy.checks.motifs import check_motifs
 from synapsy.create import compose_with_model, create_blueprint, validate_plan
-from synapsy.models import BlueprintPlan
+from synapsy.models import BlueprintPlan, VerificationReport
 
 from .conftest import draft_for
 
@@ -243,3 +244,68 @@ def test_planner_sees_motif_graphs_and_reference_role_documents(tmp_path, catalo
     fill = client.calls[1][0]["content"]
     assert "workflow.motifs" in fill
     assert not [entry for entry in catalog_context(fill) if entry["kind"] == "block"]
+
+
+def explicit(catalog, name, step, agents, *, edges=(), **extra):
+    """Bind an explicit motif directly to workflow steps, as the SDK expands it."""
+    slot = catalog.find("motif", f"mn-motifs.{name}").metadata["graph"]["steps"][0]["slot"]
+    graph = catalog.find("motif", f"mn-motifs.{name}").metadata["graph"]
+    binding = {"step": step, "agents": agents, **extra}
+    workflow = {
+        "steps": [{"id": item} for item in ("start", "left", "right", "merge")],
+        "edges": [dict(zip(("from", "to"), edge, strict=True)) for edge in edges],
+        "motifs": [
+            {
+                **pin(catalog, f"mn-motifs.{name}@1"),
+                "bindings": {
+                    item["slot"]: binding if item["slot"] == slot else {"step": "x", "agents": []}
+                    for item in graph["steps"]
+                },
+            }
+        ],
+    }
+    report = VerificationReport("b", "test")
+    expansion = check_motifs(workflow, {"mode": "explicit"}, {}, catalog, report, "workflow.json")
+    return expansion, codes(report)
+
+
+CASES = {"options": {"path": "mode", "cases": ["a"], "join": "merge"}}
+
+
+def test_explicit_motifs_generate_their_edges(catalog):
+    expansion, errors = explicit(catalog, "conditional_branch", "start", ["left", "right"], **CASES)
+    assert not errors
+    assert set(expansion.edges) == {
+        ("start", "left"),
+        ("start", "right"),
+        ("left", "merge"),
+        ("right", "merge"),
+    }
+    expansion, errors = explicit(catalog, "failure_fallback", "start", ["right", "merge"])
+    assert not errors
+    assert set(expansion.edges) == {("start", "right"), ("start", "merge"), ("right", "merge")}
+
+
+@pytest.mark.parametrize(
+    "arguments,extra,code",
+    [
+        (("plan_fan_out_join", "start", ["left"]), {}, "motif.compiled_only"),
+        (("failure_fallback", "start", ["left"]), {}, "motif.slot"),
+        (("failure_fallback", "start", ["left", "left"]), {}, "motif.roles"),
+        (("failure_fallback", "start", ["left", "gone"]), {}, "motif.unknown_step"),
+        (
+            ("failure_fallback", "start", ["left", "merge"]),
+            {"edges": [("left", "merge")]},
+            "motif.edge_exists",
+        ),
+        (("conditional_branch", "start", ["left", "merge"]), CASES, "motif.roles"),
+        (
+            ("conditional_branch", "start", ["left", "right"]),
+            {"options": {"path": "mode", "cases": ["a"]}},
+            "motif.slot",
+        ),
+    ],
+)
+def test_invalid_explicit_motifs_are_refused(catalog, arguments, extra, code):
+    _, errors = explicit(catalog, *arguments, **extra)
+    assert errors == {code}
