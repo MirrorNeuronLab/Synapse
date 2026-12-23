@@ -3,7 +3,7 @@
     "authoring.json": "bdddf2d343a3a44aa884038afef5d22606e325c83fdd543d244425b7dfa18a85",
     "catalog.json": "1fa67685ba7f4e4cf8757b1e73a6cf6ee589305862e964db6ef127540bcae833",
     "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
-    "schemas/dependencies.schema.json": "48bacb9fdadec3196c6615a340fcc30de574ec5d7436860dfeb49585803c9f21",
+    "schemas/dependencies.schema.json": "d415805bd0098dbe120b56459b2173bd602d69939fba04249a98a379e3c997cd",
     "schemas/execution.schema.json": "fe42970a1d7696a66099c2fe834a230003446ac2781fb52bf8bfa534145d1780",
     "schemas/extension.schema.json": "787974d34f03a7f8e77fb98c4c1071027b4301c3944ed4693a909a27e1c49105",
     "schemas/extensions/agentic.schema.json": "83b5ebaddb77ff58e358b88f917a84805a7a3016413eead13949681cda3236ad",
