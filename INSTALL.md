@@ -3,8 +3,8 @@
 These steps are written for a coding agent (Claude Code, the Code tab of the Claude desktop
 app, Codex) that a user asked to install Synapsy. They also work by hand.
 
-Synapsy turns a description into a checked MirrorNeuron workflow, and updates existing ones. Your agent's own model
-writes it, so no extra model key is needed.
+Synapsy turns a description into a checked MirrorNeuron workflow, and updates existing ones.
+Your agent's own model writes it, so no extra model key is needed.
 
 ## 1. Install the command
 
@@ -51,11 +51,12 @@ Ask the user which one to create, then follow the skill:
 2. **Review documents.** Read a folder of files and publish a report that cites its evidence.
 3. **Research a question.** Gather public sources, compare them and flag weak evidence.
 4. **Watch for changes.** Check a source on a schedule and report what changed.
-5. **Change a workflow they have.** They name its folder and say what should be different.
+5. **Change a workflow they have.** They name its folder and say what should be different. See
+   [Update an existing blueprint](README.md#update-an-existing-blueprint).
 
 Synapsy writes files only. It does not start a workflow or contact any service.
 
-## Update or remove
+## Upgrade or remove Synapsy
 
 ```sh
 uv tool upgrade synapsy && synapsy setup

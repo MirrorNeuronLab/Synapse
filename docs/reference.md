@@ -80,9 +80,125 @@ Review generated domain code and run its behavior tests before live use.
 
 ## Update an existing blueprint
 
-`synapsy update PATH 'request'` changes a blueprint that exists. Like creation, it has two
-stages, and it works with a configured model or, through `synapsy agent update`, with your
-agent's own model:
+An update changes a blueprint folder from a description of the change. Choose who does the
+writing:
+
+|                | Your coding agent                  | A configured model          |
+| -------------- | ---------------------------------- | --------------------------- |
+| Command        | `synapsy agent update`, then `synapsy agent submit` | `synapsy update` |
+| Needs          | Claude Code, Codex or another agent | `--model-config`, and its key |
+| Good for       | Larger changes, and running tests before they are applied | Scripts, CI and small changes |
+
+Both use the same two stages and the same checks. Commit the blueprint first, so that you can
+review the update as a diff.
+
+### With your agent
+
+Ask the agent, or run the steps yourself:
+
+```sh
+synapsy agent update ./review 'Also list the main risks'
+# Write draft.json in the session folder as TASK.md says, then:
+synapsy agent submit ./review.synapsy-session
+# Edit the files in the session's blueprint/ folder, run its tests, then:
+synapsy agent submit ./review.synapsy-session --compile --prepare --python /path/to/runtime/venv/bin/python
+```
+
+Each command prints JSON. `status` says what comes next, `read` and `write` name the files,
+and `then` is the next command:
+
+| `status`            | Exit code | Meaning                                                      |
+| ------------------- | --------- | ------------------------------------------------------------ |
+| `write_draft`       | 0         | The session started. Write `draft.json`                      |
+| `correct_draft`     | 1         | Correct the draft as `problems` says, and submit again       |
+| `edit_blueprint`    | 0         | The draft is accepted. Edit the copy in `blueprint/`          |
+| `correct_blueprint` | 1         | Correct the copy as `problems` says, and submit again        |
+| `updated`           | 0         | The changes are applied. `files` lists them                  |
+
+The final result also names changed files that the draft did not mention (`not_in_draft`) and
+the folder with the replaced files (`previous_files`).
+
+The session folder is `<blueprint>.synapsy-session`, with a number if that name is taken. It
+stays after the update. Delete it when you are done, and do not commit it. `--session` puts it
+elsewhere, outside the blueprint.
+
+### With a configured model
+
+```sh
+synapsy update ./review 'Also list the main risks' --model-config ./models.json
+synapsy update ./review --request-file ./change.md --model-config ./models.json -o ./review_v2
+```
+
+See [Model configuration](#model-configuration). The model receives the blueprint's documents
+and the files that the change needs. Do not send a private blueprint to a provider you would
+not share it with.
+
+To review each stage before the next:
+
+```sh
+synapsy update ./review 'Also list the main risks' \
+  --model-config ./models.json --plan-only -o ./risks.draft.json
+synapsy update ./review --plan ./risks.draft.json \
+  --model-config ./models.json --plan-only -o ./risks.change.json
+synapsy update ./review --plan ./risks.change.json
+```
+
+The first command saves the draft, the second the exact change, and the third applies it
+without a model. A saved change applies only to the blueprint version it was made for.
+
+| Exit code | Meaning                                                                     |
+| --------- | --------------------------------------------------------------------------- |
+| `0`       | The update was applied, or the plan was saved                               |
+| `1`       | The result did not pass verification. Nothing was written                   |
+| `2`       | Argument, provider or I/O error, or an answer that stayed invalid. Nothing was written |
+
+### Options
+
+| Option | Use with | Effect |
+| --- | --- | --- |
+| `-o PATH` | both | Write the result to a new folder and leave the original as it is. With `--plan-only`, the JSON file to save |
+| `--request-file PATH` | both | Read a longer request from a file |
+| `--id`, `--name`, `--tagline` | both | Set the identity. The model does not change it |
+| `--dynamic`, `--no-dynamic` | both | Require or forbid steps added during a run |
+| `--auto-fix`, `--no-auto-fix` | both | Require or forbid an advisor model that repairs failed steps |
+| `--allow-skill NAME` | both | Allow one more [public skill](#public-skills) |
+| `--strict` | both | Refuse a result with warnings |
+| `--attempts N` | both | Answers allowed per stage: 2 by default for `update`, 5 for `agent update` |
+| `--workspace`, `--catalog-config` | both | Select the [catalogs](#catalogs) |
+| `--plan`, `--plan-only`, `--model` | `update` | Review stages, and select a model |
+| `--compile`, `--prepare`, `--python` | `update`, `agent submit` | [Check with the SDK](#compile-and-prepare-with-the-sdk) before writing |
+| `--session PATH` | `agent update` | Choose the working folder |
+| `--format` | `update` | Print the report as `text`, `json` or `markdown`. `agent` commands always print JSON |
+
+"Both" means `update` and `agent update`. When you leave out `--dynamic`, `--auto-fix` or
+`--allow-skill`, the blueprint keeps what it has unless the request asks for a change.
+
+### Undo an update
+
+If the blueprint is in Git, review and discard the update there. Otherwise copy the previous
+files back:
+
+```sh
+cp -R ./review/.synapsy/previous/files/. ./review/
+```
+
+Then delete the files that the update added. They are under `files.added` in the last entry of
+`updates` in `.synapsy/provenance.json`. Only the last update can be undone this way.
+
+### When an update fails
+
+| Message | What to do |
+| --- | --- |
+| `The blueprint changed after this update started` | Someone edited it meanwhile. Start a new update |
+| `catalog version of … is …` | The draft names another version than the selected catalog. Use the version in the message. Run every command of a session from the same folder, or pass `--workspace` to `agent update`, because Synapsy looks for a workspace from the current folder |
+| Errors in files you did not ask to change | The blueprint had them before. An update must correct them; see them first with `synapsy verify` |
+| `The blueprint is not the version this change was made for` | The saved change is for another version. Make a new one |
+| `No valid … after … submissions`, or an answer that stays invalid | Split the request, raise `--attempts`, or let your agent do it |
+
+A new or updated catalog skill must also be installable where the blueprint runs. The catalog
+can list a version that your package index does not have yet.
+
+### How it works
 
 1. **Update draft** (`synapsy.update-draft.v1`): the model sees the manifest, role documents,
    current steps, file list, verification findings, and each declared component beside its
@@ -95,37 +211,21 @@ agent's own model:
 
 Synapsy applies the change to a private copy and compares it with the draft: steps,
 dependencies, blocks, motifs, run-time changes and public skills must match, and only files
-the draft marks may be deleted. Then the whole copy is verified. It must have no errors, so
-an update also corrects the ones that were there. `--strict`, `--compile` and `--prepare`
-work as in `create`.
+the draft marks may be deleted. Then the whole copy must pass verification. Synapsy does not
+run the blueprint's tests.
 
-A copy that passes is written back file by file. Files that did not change are not touched,
-including binary files, and JSON documents keep their key order. Git data, environments, caches and other
-hidden or generated folders are not read or written. If a write fails, the earlier files are restored. If the
-blueprint changed after the update started, nothing is written.
+A copy that passes is written back file by file. Unchanged files are not touched, including
+binary files, and JSON documents keep their key order. Git data, environments, caches and
+other hidden or generated folders are not read or written. If a write fails, the earlier files
+are restored.
 
-| Option | Effect |
+| File in `.synapsy/` | Holds |
 | --- | --- |
-| `-o PATH` | Write the result to a new folder and leave the original as it is |
-| `--id`, `--name`, `--tagline` | Set the identity; not left to the model |
-| `--dynamic`, `--auto-fix`, `--allow-skill` | As in `create`; when left out, the blueprint keeps what it has unless the request asks for a change |
-
-To review each stage:
-
-```sh
-synapsy update ./review 'Also list the main risks' \
-  --model-config ./models.json --plan-only -o ./risks.draft.json
-synapsy update ./review --plan ./risks.draft.json \
-  --model-config ./models.json --plan-only -o ./risks.change.json
-synapsy update ./review --plan ./risks.change.json
-```
-
-A saved change needs no model. It applies only to the blueprint version it was made for.
-
-`.synapsy/update.json` holds the last draft, `provenance.json` lists every update, and
-`verification.json` is the latest report. `.synapsy/previous/files` holds the files that the last
-update replaced or deleted; Git ignores it. `.synapsy/plan.json` and `draft.json` still
-describe how the blueprint was created.
+| `update.json` | The last update's draft |
+| `provenance.json` | Every update: request, date and files |
+| `verification.json` | The latest verification report |
+| `previous/files/` | Files that the last update replaced or deleted. Git ignores it |
+| `plan.json`, `draft.json` | How `create` made the blueprint, if it did |
 
 ## Public skills
 

@@ -927,7 +927,9 @@ def agent_update(
 
 @agent_app.command("submit")
 def agent_submit(
-    session: Annotated[Path, typer.Argument(help="Session folder from agent start.")],
+    session: Annotated[
+        Path, typer.Argument(help="Session folder from agent start or agent update.")
+    ],
     compile_sdk: Annotated[
         bool,
         typer.Option("--compile", help="Also compile with the SDK. May execute generated code."),

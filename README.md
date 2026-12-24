@@ -1,8 +1,8 @@
 # Synapsy
 
 `synapsy` turns a problem description into a MirrorNeuron blueprint, updates an existing
-one, and checks any blueprint before you run it. It reuses existing motifs, skills and blocks. It never
-runs or schedules a workflow.
+one, and checks any blueprint before you run it. It reuses existing motifs, skills and
+blocks. It never runs or schedules a workflow.
 
 ## Let your agent use it
 
@@ -37,32 +37,42 @@ blueprint is written only when the plan passes.
 ## Update an existing blueprint
 
 Name the folder and say what to change. Synapsy can add catalog skills, blocks and motifs,
-change steps, and adjust code, prompts and configuration:
+add or remove steps, and edit code, prompts and configuration.
+
+**With your agent.** Ask for it. No provider key is needed:
 
 ```text
-/synapsy Update ./financial_advisor: flag transactions over $5,000 and add tests.
+/synapsy Update ./review: also list the main risks, and add tests.
 ```
 
-The agent works on a copy:
+The agent runs these commands. `agent update` starts a session with a copy of the blueprint.
+The first submit checks the agent's draft. The second checks the edited copy and applies it:
 
 ```sh
-synapsy agent update ./financial_advisor 'Flag transactions over $5,000'
-synapsy agent submit ./financial_advisor.synapsy-session
+synapsy agent update ./review 'Also list the main risks'
+synapsy agent submit ./review.synapsy-session
+synapsy agent submit ./review.synapsy-session
 ```
 
-It submits a draft of the steps, components and files that change. Then it edits the copy.
-Synapsy verifies the copy and applies only the changed files. Your blueprint stays as it was
-until the update passes, and also if it changed in the meantime. The replaced files are kept
-in `.synapsy/previous/files`. Add `-o ./new_folder` to leave the original alone.
-
-For scripts and CI, use a [model configuration](examples/models/compatible.json):
+**With a configured model.** For scripts and CI, one command does it all. It needs a
+[model configuration](examples/models/compatible.json):
 
 ```sh
 synapsy update ./review 'Also list the main risks' --model-config ./models.json
 ```
 
-`--plan-only -o draft.json` saves each stage for review. See the
-[reference](docs/reference.md#update-an-existing-blueprint).
+Both ways check the whole result first, then write only the files that changed. If a check
+fails, or the blueprint changed in the meantime, nothing is written.
+
+| To                                     | Add                                                           |
+| -------------------------------------- | ------------------------------------------------------------- |
+| Keep the original, write a new folder  | `-o ./review_v2` to `update` or `agent update`                |
+| Review the plan before anything changes | `--plan-only -o ./risks.draft.json` to `update`              |
+| Refuse a result that has warnings      | `--strict` to `update` or `agent update`                      |
+| Check with the installed SDK too       | `--compile --prepare --python PATH` to `update` or `agent submit` |
+
+The [update reference](docs/reference.md#update-an-existing-blueprint) covers the results,
+every option, undoing an update and what to do when one fails.
 
 ## Create without an agent
 

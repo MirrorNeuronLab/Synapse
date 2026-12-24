@@ -78,7 +78,8 @@ Use this when the user names a blueprint folder that exists. Never edit that fol
    changed files only when the copy passes.
 6. If the user's folder changed after the session started, nothing is written. Start a new one.
 
-Report the `files` that changed, any in `not_in_draft`, and where `previous_files` are.
+Report the `files` that changed, any in `not_in_draft`, and where `previous_files` are. The
+session folder is no longer needed; keep it out of the user's commits.
 
 ## After it is written
 
