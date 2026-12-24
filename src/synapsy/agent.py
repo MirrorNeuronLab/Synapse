@@ -3,6 +3,7 @@
 An agent such as Codex or Claude starts a session, reads its TASK.md, writes one JSON
 answer and submits it. Synapsy makes no model call and needs no provider key: it builds
 the same requests and applies the same checks as composition with a configured model.
+An update session gives the agent a working copy of the blueprint to edit instead.
 """
 
 from __future__ import annotations
@@ -34,10 +35,22 @@ from .io import (
     read_json,
     read_text,
 )
-from .models import AuthoringOptions
+from .models import AuthoringOptions, UpdateDraft, VerificationReport
 from .schemas import SchemaBundle
+from .update import (
+    compare,
+    copy_package,
+    edit_request,
+    publish_update,
+    review_edits,
+    review_update_draft,
+    snapshot,
+    update_draft_request,
+)
+from .update.publication import check_output
 
 ANSWERS = {"draft": "draft.json", "plan": "plan.json"}
+WORKING_COPY = "blueprint"
 
 
 class Session(BaseModel):
@@ -45,7 +58,7 @@ class Session(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True)
     session_version: Literal["synapsy.session.v1"] = "synapsy.session.v1"
-    stage: Literal["draft", "plan", "created"] = "draft"
+    stage: Literal["draft", "plan", "created", "edit", "updated"] = "draft"
     brief: str = Field(min_length=1)
     output: str
     constraints: dict[str, str] = Field(default_factory=dict)
@@ -55,6 +68,9 @@ class Session(BaseModel):
     strict: bool = False
     max_attempts: int = Field(default=5, ge=1, le=20)
     attempts: int = 0
+    # Set for an update: the existing blueprint, and its files when the session started.
+    source: str | None = None
+    base: dict[str, str] = Field(default_factory=dict)
 
     def catalog(self) -> Catalog:
         return load_catalog(
@@ -79,13 +95,42 @@ def start(session: Session, folder: Path) -> dict:
         options=session.options,
         constraints=session.constraints,
     )
+    _create_folder(folder)
+    return _ask(session, folder, request)
+
+
+def start_update(session: Session, folder: Path) -> dict:
+    """Copy an existing blueprint into a new session folder and write the first request."""
+    folder = folder.expanduser().absolute()
+    source, output = Path(session.source), Path(session.output)
+    if source.is_symlink() or not source.is_dir():
+        raise SynapsyError(f"Not a blueprint folder: {source}")
+    if output != source:
+        check_output(output, source)
+    for blueprint in (source, output):
+        if folder.resolve().is_relative_to(blueprint.resolve()):
+            raise SynapsyError("Keep the session folder outside the blueprint")
+    catalog = session.catalog()
+    request = update_draft_request(
+        source,
+        session.brief,
+        catalog,
+        SchemaBundle(catalog.sdk_root),
+        options=session.options,
+        constraints=session.constraints,
+    )
+    _create_folder(folder)
+    session.base = copy_package(source, folder / WORKING_COPY)
+    return _ask(session, folder, request)
+
+
+def _create_folder(folder: Path) -> None:
     try:
         folder.mkdir()
     except FileExistsError as exc:
         raise SynapsyError(f"Session folder already exists: {folder}") from exc
     except OSError as exc:
         raise SynapsyError(f"Cannot create the session folder: {folder}") from exc
-    return _ask(session, folder, request)
 
 
 def submit(
@@ -100,29 +145,37 @@ def submit(
     session = _load(folder)
     if session.stage == "created":
         raise SynapsyError(f"This session already created {session.output}")
+    if session.stage == "updated":
+        raise SynapsyError(f"This session already updated {session.output}")
     if session.attempts >= session.max_attempts:
         raise SynapsyError(
             f"No valid {session.stage} after {session.attempts} submissions. "
             "Review the last feedback with the user, then start a new session"
         )
-    answer = folder / ANSWERS[session.stage]
-    if not answer.is_file() or answer.is_symlink():
+    answer = _answer(session, folder)
+    if answer.is_symlink() or not (
+        answer.is_dir() if session.stage == "edit" else answer.is_file()
+    ):
         raise SynapsyError(f"Write {answer} before submitting")
+    if session.source and compare(session.base, snapshot(Path(session.source))):
+        raise SynapsyError(
+            f"{session.source} changed after this session started, and nothing was written. "
+            "Start a new session"
+        )
     session.attempts += 1
     _save(session, folder)
     catalog = session.catalog()
+    sdk_options = {
+        "compile_sdk": compile_sdk,
+        "prepare_sdk": prepare_sdk,
+        "runtime_python": runtime_python,
+    }
     try:
         if session.stage == "draft":
-            return _submit_draft(session, folder, answer, catalog)
-        return _submit_plan(
-            session,
-            folder,
-            answer,
-            catalog,
-            compile_sdk=compile_sdk,
-            prepare_sdk=prepare_sdk,
-            runtime_python=runtime_python,
-        )
+            submit_draft = _submit_update_draft if session.source else _submit_draft
+            return submit_draft(session, folder, answer, catalog)
+        submit_result = _submit_edits if session.stage == "edit" else _submit_plan
+        return submit_result(session, folder, answer, catalog, **sdk_options)
     except CreationError as exc:
         findings = [item.__dict__ for item in exc.report.findings] if exc.report else []
         return _correct(session, folder, {"error": str(exc), "findings": findings})
@@ -171,18 +224,87 @@ def _submit_plan(
         draft=draft,
         **sdk_options,
     )
-    session.stage = "created"
+    _finish(session, folder, "created")
+    return {"status": "created", "blueprint": session.output, **_outcome(report)}
+
+
+def _finish(session: Session, folder: Path, stage: str) -> None:
+    session.stage = stage
     _save(session, folder)
     (folder / "TASK.md").write_text(
-        f"# Done\n\nSynapsy created and verified {session.output}\n", encoding="utf-8"
+        f"# Done\n\nSynapsy {stage} and verified {session.output}\n", encoding="utf-8"
     )
+
+
+def _outcome(report: VerificationReport) -> dict:
     return {
-        "status": "created",
-        "blueprint": session.output,
         "summary": report.to_dict()["summary"],
         "checks": report.checks,
         "warnings": [item.message for item in report.findings if item.severity == "warning"],
     }
+
+
+def _submit_update_draft(session: Session, folder: Path, answer: Path, catalog: Catalog) -> dict:
+    source = Path(session.source)
+    draft, feedback = review_update_draft(
+        read_text(answer),
+        source,
+        session.brief,
+        catalog,
+        options=session.options,
+        constraints=session.constraints,
+    )
+    if draft is None:
+        return _correct(session, folder, parse_json(feedback))
+    request = edit_request(draft, source, catalog, SchemaBundle(catalog.sdk_root))
+    (folder / "accepted-draft.json").write_text(json_text(draft.model_dump()), encoding="utf-8")
+    session.stage, session.attempts = "edit", 0
+    return {**_ask(session, folder, request), "accepted": "draft"}
+
+
+def _submit_edits(
+    session: Session, folder: Path, answer: Path, catalog: Catalog, **sdk_options
+) -> dict:
+    schemas = SchemaBundle(catalog.sdk_root)
+    draft = UpdateDraft.model_validate(read_json(folder / "accepted-draft.json"))
+    source, output = Path(session.source), Path(session.output)
+    changes, feedback, report = review_edits(
+        answer,
+        source,
+        session.base,
+        draft,
+        catalog,
+        schemas,
+        strict=session.strict,
+        **sdk_options,
+    )
+    if changes is None:
+        return _correct(session, folder, parse_json(feedback))
+    publish_update(
+        answer,
+        source,
+        session.base,
+        changes,
+        report,
+        request=session.brief,
+        catalog=catalog,
+        schemas=schemas,
+        draft=draft,
+        output=None if output == source else output,
+    )
+    planned = {item.path for item in draft.files}
+    files = changes.to_dict()
+    result = {
+        "status": "updated",
+        "blueprint": session.output,
+        "files": files,
+        "not_in_draft": sorted(set(files["added"] + files["changed"]) - planned),
+        **_outcome(report),
+    }
+    if output == source and (changes.changed or changes.removed):
+        result["previous_files"] = str(source / ".synapsy/previous/files")
+    _finish(session, folder, "updated")
+    return result
 
 
 def _with_files(text: str, folder: Path) -> str:
@@ -208,15 +330,16 @@ def _ask(session: Session, folder: Path, request: ModelRequest) -> dict:
     """Write one stage's request: the task, and its context as separate files."""
     context = folder / f"{session.stage}-context"
     context.mkdir()
+    subject = "the request" if session.source else "the brief"
     names = {"input": "input.json"}
     (context / "input.json").write_text(json_text(request.input), encoding="utf-8")
     for title, value in request.context.items():
         names[title] = title.lower().replace(" ", "-") + ".json"
         (context / names[title]).write_text(json_text(value), encoding="utf-8")
-    answer = folder / ANSWERS[session.stage]
+    answer = _answer(session, folder)
     command = shlex.join(["synapsy", "agent", "submit", str(folder)])
     listed = "\n".join(
-        f"- `{context.name}/{name}`: {'the brief and what the user allows' if title == 'input' else title.lower()}"
+        f"- `{context.name}/{name}`: {f'{subject} and what the user allows' if title == 'input' else title.lower()}"
         for title, name in names.items()
     )
     files = (
@@ -226,17 +349,31 @@ def _ask(session: Session, folder: Path, request: ModelRequest) -> dict:
         if session.stage == "plan"
         else ""
     )
+    if session.stage == "edit":
+        task = (
+            f"# Edit the working copy\n\nEdit the files in `{answer.name}/`, a complete copy of "
+            f"the blueprint, as the accepted draft says. Run its offline tests there, then run "
+            f"`{command}`. Do not edit the original blueprint: Synapsy checks the copy and then "
+            f"applies only the files you changed. If Synapsy lists problems, correct the copy and "
+            f"submit again (at most {session.max_attempts} times). Folders named build, dist or "
+            f"node_modules, caches and hidden folders are not part of a blueprint.\n"
+        )
+    else:
+        task = (
+            f"# Write {answer.name}\n\n"
+            f"Write the JSON object described below to `{answer.name}` in this folder, "
+            f"then run `{command}`. If Synapsy lists problems, correct the same file and submit "
+            f"again (at most {session.max_attempts} times).\n{files}"
+        )
+    if session.source and session.stage == "draft":
+        task += f"\nRead the blueprint's own files in `{WORKING_COPY}/`; do not edit them yet.\n"
     (folder / "TASK.md").write_text(
-        f"# Write {answer.name}\n\n"
-        f"Write the JSON object described below to `{answer.name}` in this folder, "
-        f"then run `{command}`. If Synapsy lists problems, correct the same file and submit "
-        f"again (at most {session.max_attempts} times).\n{files}\n"
-        f"Context:\n\n{listed}\n\n## Instructions\n\n{request.instructions}",
+        f"{task}\nContext:\n\n{listed}\n\n## Instructions\n\n{request.instructions}",
         encoding="utf-8",
     )
     _save(session, folder)
     return {
-        "status": f"write_{session.stage}",
+        "status": "edit_blueprint" if session.stage == "edit" else f"write_{session.stage}",
         "session": str(folder),
         "read": [
             str(folder / "TASK.md"),
@@ -247,11 +384,15 @@ def _ask(session: Session, folder: Path, request: ModelRequest) -> dict:
     }
 
 
+def _answer(session: Session, folder: Path) -> Path:
+    return folder / (WORKING_COPY if session.stage == "edit" else ANSWERS[session.stage])
+
+
 def _correct(session: Session, folder: Path, problems: dict) -> dict:
     return {
-        "status": f"correct_{session.stage}",
+        "status": f"correct_{'blueprint' if session.stage == 'edit' else session.stage}",
         "session": str(folder),
-        "write": str(folder / ANSWERS[session.stage]),
+        "write": str(_answer(session, folder)),
         "attempts_left": session.max_attempts - session.attempts,
         "problems": problems,
         "then": shlex.join(["synapsy", "agent", "submit", str(folder)]),

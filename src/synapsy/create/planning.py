@@ -222,6 +222,52 @@ def offline_plan(
     )
 
 
+def package_plan(root: Path) -> BlueprintPlan:
+    """The identity and role documents of an existing package, without its other files."""
+    try:
+        return _package_plan(root.resolve())
+    except ValidationError as exc:
+        locations = ["/" + "/".join(map(str, error["loc"])) for error in exc.errors()]
+        raise SynapsyError("Invalid blueprint documents at " + ", ".join(locations[:30])) from exc
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise SynapsyError(
+            "The blueprint's manifest.json is incomplete; run synapsy verify for details"
+        ) from exc
+
+
+def _package_plan(root: Path) -> BlueprintPlan:
+    manifest = read_json(package_path(root, "manifest.json"))
+    docs = {
+        role: read_json(package_path(root, manifest[role]))
+        for role in ("workflow", "execution", "contracts", "config")
+    }
+    if "dependencies" in manifest:
+        docs["dependencies"] = read_json(package_path(root, manifest["dependencies"]))
+    extensions = {
+        key: ExtensionPlan(
+            required=registration["required"],
+            document=read_json(package_path(root, registration["file"])),
+            file=registration["file"],
+        )
+        for key, registration in manifest.get("extensions", {}).items()
+    }
+    return BlueprintPlan(
+        id=manifest["id"],
+        name=manifest["name"],
+        tagline=manifest.get("tagline") or "Run the referenced blueprint workflow",
+        version=manifest["version"],
+        payload_api=manifest.get("payload_api"),
+        license=manifest.get("license"),
+        terms=manifest.get("terms"),
+        document_paths={role: manifest[role] for role in docs},
+        description=manifest["description"],
+        rationale="Adapted from an explicitly selected reference; domain implementation and workflow are preserved.",
+        references=[manifest["id"]],
+        extensions=extensions,
+        **docs,
+    )
+
+
 def reference_plan(
     path: Path,
     *,
@@ -230,22 +276,12 @@ def reference_plan(
     tagline: str | None = None,
 ) -> BlueprintPlan:
     root = path.resolve()
-    manifest = read_json(package_path(root, "manifest.json"))
-    docs = {
-        role: read_json(package_path(root, manifest[role]))
-        for role in ("workflow", "execution", "contracts", "config")
+    plan = package_plan(root)
+    reserved = {
+        "manifest.json",
+        *plan.document_paths.values(),
+        *(extension.file for extension in plan.extensions.values()),
     }
-    if "dependencies" in manifest:
-        docs["dependencies"] = read_json(package_path(root, manifest["dependencies"]))
-    reserved = {"manifest.json", *(manifest[key] for key in docs)}
-    extensions = {}
-    for key, registration in manifest.get("extensions", {}).items():
-        reserved.add(registration["file"])
-        extensions[key] = ExtensionPlan(
-            required=registration["required"],
-            document=read_json(package_path(root, registration["file"])),
-            file=registration["file"],
-        )
     assets = {}
     for file in package_files(root):
         relative = file.relative_to(root).as_posix()
@@ -261,20 +297,12 @@ def reference_plan(
             r"\b(sandbox|isolation|openshell|docker|container)\b", paragraph, re.IGNORECASE
         )
     ]
-    return BlueprintPlan(
-        id=identifier or manifest["id"],
-        name=name or manifest["name"],
-        tagline=tagline or manifest.get("tagline") or "Run the referenced blueprint workflow",
-        version=manifest["version"],
-        payload_api=manifest.get("payload_api"),
-        license=manifest.get("license"),
-        terms=manifest.get("terms"),
-        document_paths={role: manifest[role] for role in docs},
-        description=manifest["description"],
-        rationale="Adapted from an explicitly selected reference; domain implementation and workflow are preserved.",
-        references=[manifest["id"]],
-        extensions=extensions,
-        files=assets,
-        sandbox="\n\n".join(sandbox_notes),
-        **docs,
+    given = {"id": identifier, "name": name, "tagline": tagline}
+    return BlueprintPlan.model_validate(
+        {
+            **plan.model_dump(),
+            **{key: value for key, value in given.items() if value},
+            "files": assets,
+            "sandbox": "\n\n".join(sandbox_notes),
+        }
     )

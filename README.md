@@ -1,7 +1,7 @@
 # Synapsy
 
-`synapsy` turns a problem description into a MirrorNeuron blueprint, and checks any
-blueprint before you run it. It reuses existing motifs, skills and blocks. It never
+`synapsy` turns a problem description into a MirrorNeuron blueprint, updates an existing
+one, and checks any blueprint before you run it. It reuses existing motifs, skills and blocks. It never
 runs or schedules a workflow.
 
 ## Let your agent use it
@@ -34,6 +34,36 @@ synapsy agent submit ./incident_review.synapsy-session
 Each submission gets the same checks as `create`. Exit code 1 lists what to correct. The
 blueprint is written only when the plan passes.
 
+## Update an existing blueprint
+
+Name the folder and say what to change. Synapsy can add catalog skills, blocks and motifs,
+change steps, and adjust code, prompts and configuration:
+
+```text
+/synapsy Update ./financial_advisor: flag transactions over $5,000 and add tests.
+```
+
+The agent works on a copy:
+
+```sh
+synapsy agent update ./financial_advisor 'Flag transactions over $5,000'
+synapsy agent submit ./financial_advisor.synapsy-session
+```
+
+It submits a draft of the steps, components and files that change. Then it edits the copy.
+Synapsy verifies the copy and applies only the changed files. Your blueprint stays as it was
+until the update passes, and also if it changed in the meantime. The replaced files are kept
+in `.synapsy/previous/files`. Add `-o ./new_folder` to leave the original alone.
+
+For scripts and CI, use a [model configuration](examples/models/compatible.json):
+
+```sh
+synapsy update ./review 'Also list the main risks' --model-config ./models.json
+```
+
+`--plan-only -o draft.json` saves each stage for review. See the
+[reference](docs/reference.md#update-an-existing-blueprint).
+
 ## Create without an agent
 
 For scripts and CI, install with Python 3.12 or newer and name a
@@ -44,8 +74,8 @@ python -m pip install .
 synapsy create 'Assess supplied evidence' --model-config ./models.json -o ./review
 ```
 
-Set the environment variable that the configuration names in `apiKeyEnv` first. Existing
-output paths are never overwritten.
+Set the environment variable that the configuration names in `apiKeyEnv` first. `create` never
+overwrites an existing path.
 
 | Option                         | Effect                                                             |
 | ------------------------------ | ------------------------------------------------------------------ |

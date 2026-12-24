@@ -1,7 +1,7 @@
 # Synapsy implementation specification
 
 Synapsy is a standalone Python 3.12+ distribution, import package and executable
-named `synapsy`. It composes, generates and verifies canonical MirrorNeuron
+named `synapsy`. It composes, generates, updates and verifies canonical MirrorNeuron
 format-v1 blueprints. MirrorNeuron owns scheduling and workflow execution. Runtime
 repositories and operator catalogs are read-only inputs.
 
@@ -14,6 +14,12 @@ repositories and operator catalogs are read-only inputs.
   the authoring options.
 - `synapsy agent start BRIEF -o PATH` and `synapsy agent submit SESSION`: composition by the
   host agent's own model through files; same options, `--attempts` 1–20 (default 5).
+- `synapsy update BLUEPRINT [REQUEST]`: change an existing blueprint in place, or into `-o PATH`.
+  A request or a saved update draft needs `--model-config`; a saved change needs none. Identity,
+  authoring, `--plan-only`, `--attempts`, `--strict`, `--compile` and `--prepare` options as in
+  `create`.
+- `synapsy agent update BLUEPRINT REQUEST`: the same with the host agent's own model;
+  `agent submit` continues it.
 - `synapsy setup [--agent claude|codex] [--check]`: installs, updates or reports the
   packaged agent skill.
 - `synapsy verify FOLDER`: static detailed reports; optional `--strict`, `--compile`, `--prepare`,
@@ -39,6 +45,7 @@ warnings without misclassifying them as SDK schema violations.
 | `llm.py` | Provider config and transport adapters |
 | `wiring.py` | Block default-implementation dependency table, shared by checks and planner |
 | `create/` | Plan construction, model composition, file assembly and atomic publication |
+| `update/` | Reading an existing blueprint, update drafts and changes, review and in-place writes |
 | `templates/` | Packaged test source included in generated blueprints |
 | `verify.py`, `checks/` | Deterministic checks and opt-in SDK compilation |
 | `reporting.py`, `cli.py` | Output and command boundaries |
@@ -140,7 +147,7 @@ review and runtime isolation.
 File generation uses a sibling staging directory and only publishes a passing
 package. Existing destinations are rejected. The destination name is reserved
 before rename; failures clean staging without replacing existing content.
-There is no force/overwrite mode. Role collisions, traversal, and excluded hidden
+`create` has no force/overwrite mode. Role collisions, traversal, and excluded hidden
 code directories fail. Standard text assets may include `.gitignore`,
 `.env.example`, `.python-version`, and `.gitkeep`. README/SPEC assets may
 explicitly preserve reference docs.
@@ -165,6 +172,39 @@ Instructions for a feature are sent only when the draft uses it. A filled plan c
 Python workers build their image from `payloads/docker_worker/Dockerfile`, so generated
 blueprints include it and name the built image, never a public one. Handler references are
 module names whose module defines `run(context, **options)`.
+
+## Update contract
+
+An update has the same two stages. `UpdateDraft` (`synapsy.update-draft.v1`) holds the request,
+summary, behavior to keep, limitations, new side effects, added `selections`, the complete
+`topology` after the update, `removed_steps`, `files` (path, action, reason) and `read`.
+Synapsy derives the current topology from the role documents: a step is a block when
+`mn.blocks` binds it, a motif step when `workflow.motifs` binds it, and otherwise a handler, which
+includes StepSpec definitions. The draft checks are those of creation, except that components the
+blueprint already uses need no selection. A missing step must be in `removed_steps`, and each
+file action must fit the package.
+
+`BlueprintChange` (`synapsy.change.v1`) holds, by package path, RFC 6902 `add`, `replace` and
+`remove` operations on JSON files, exact single-occurrence text replacements, full texts and
+deletions. A path has one kind of edit. Synapsy sets `base`, the hash of the package files the
+change was made for, and rejects the change for any other version. Edits keep JSON key order and
+indentation. An agent session gives the agent a byte-for-byte working copy instead.
+
+Both forms end as an edited private copy, reviewed by `review_edits`: the identity the user gave
+is written; the copy must differ from the original; the filled-plan checks compare it with the
+draft; public skills and `dynamic_skills` the blueprint had may stay unchanged; only files the
+draft marks may be deleted; hidden, generated and excluded paths cannot be written; and the
+whole copy must pass verification, without errors that were there before. Files changed beyond
+the draft's list are allowed and reported as `not_in_draft`.
+
+An in-place write first compares the blueprint with the snapshot the update started from and
+stops when it differs. It stores the replaced and deleted files in `.synapsy/previous/files`, which
+Git ignores, replaces each changed file by rename, and restores everything if a write fails.
+Unchanged files, `.git`, environments and other excluded folders are not touched. Each write is
+atomic; the set of files is not, so an interrupted process can leave a partial update, with the
+earlier files in `previous`. `-o` publishes a new folder as `create` does. `.synapsy/update.json`,
+`verification.json` and the `updates` list in `provenance.json` record the update without local
+paths. Symlinks in the package are rejected. Synapsy runs no blueprint tests.
 
 ## Agent sessions
 
@@ -302,7 +342,7 @@ remain explicitly unperformed.
 ## Tests and distribution
 
 Default tests are deterministic/offline: valid and malformed packages, catalog
-changes, model protocols, bounded repair, reference preservation, file safety,
+changes, model protocols, bounded repair, reference preservation, updates, file safety,
 secret redaction and CLI outputs. Golden replay cases (`tests/golden`) feed recorded
 replies for each composition stage, including repairs, through to a created,
 strictly verified package and compare it with a committed snapshot; the replies

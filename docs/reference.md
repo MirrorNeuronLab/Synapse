@@ -74,9 +74,58 @@ an operator-configured runtime model. This is a supported assessment workflow,
 not an implementation of arbitrary software described in a brief. Use model
 composition or a concrete plan for other workflow shapes.
 
-The output parent must exist. Existing output paths are never overwritten. The
+The output parent must exist. `create` never overwrites an existing output path. The
 accepted plan, verification report and provenance are recorded under `.synapsy/`.
 Review generated domain code and run its behavior tests before live use.
+
+## Update an existing blueprint
+
+`synapsy update PATH 'request'` changes a blueprint that exists. Like creation, it has two
+stages, and it works with a configured model or, through `synapsy agent update`, with your
+agent's own model:
+
+1. **Update draft** (`synapsy.update-draft.v1`): the model sees the manifest, role documents,
+   current steps, file list, verification findings, and each declared component beside its
+   catalog version. It answers with the whole workflow after the update, the components it
+   adds, the files it will add, change or delete, and other files it needs to read. A step
+   that disappears without being named in `removed_steps` is an error.
+2. **Change** (`synapsy.change.v1`): the model sees the documents and the files the draft
+   names. It answers with JSON operations, text replacements, new files and deletions. An
+   agent edits a complete working copy instead.
+
+Synapsy applies the change to a private copy and compares it with the draft: steps,
+dependencies, blocks, motifs, run-time changes and public skills must match, and only files
+the draft marks may be deleted. Then the whole copy is verified. It must have no errors, so
+an update also corrects the ones that were there. `--strict`, `--compile` and `--prepare`
+work as in `create`.
+
+A copy that passes is written back file by file. Files that did not change are not touched,
+including binary files, and JSON documents keep their key order. Git data, environments, caches and other
+hidden or generated folders are not read or written. If a write fails, the earlier files are restored. If the
+blueprint changed after the update started, nothing is written.
+
+| Option | Effect |
+| --- | --- |
+| `-o PATH` | Write the result to a new folder and leave the original as it is |
+| `--id`, `--name`, `--tagline` | Set the identity; not left to the model |
+| `--dynamic`, `--auto-fix`, `--allow-skill` | As in `create`; when left out, the blueprint keeps what it has unless the request asks for a change |
+
+To review each stage:
+
+```sh
+synapsy update ./review 'Also list the main risks' \
+  --model-config ./models.json --plan-only -o ./risks.draft.json
+synapsy update ./review --plan ./risks.draft.json \
+  --model-config ./models.json --plan-only -o ./risks.change.json
+synapsy update ./review --plan ./risks.change.json
+```
+
+A saved change needs no model. It applies only to the blueprint version it was made for.
+
+`.synapsy/update.json` holds the last draft, `provenance.json` lists every update, and
+`verification.json` is the latest report. `.synapsy/previous/files` holds the files that the last
+update replaced or deleted; Git ignores it. `.synapsy/plan.json` and `draft.json` still
+describe how the blueprint was created.
 
 ## Public skills
 
@@ -284,7 +333,7 @@ SYNAPSY_TEST_RUNTIME_PYTHON=/path/to/runtime/venv/bin/python python -m pytest
 
 ### Refresh the bundled reference data
 
-Public APIs live in `synapsy.catalog`, `synapsy.create`, `synapsy.agent` and `synapsy.verify`.
+Public APIs live in `synapsy.catalog`, `synapsy.create`, `synapsy.update`, `synapsy.agent` and `synapsy.verify`.
 Provider clients implement `ModelClient`. See [SPEC.md](../SPEC.md) for contracts and
 limits. Refresh bundled reference data explicitly, then review and test it:
 

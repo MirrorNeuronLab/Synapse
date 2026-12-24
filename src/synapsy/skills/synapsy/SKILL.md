@@ -1,14 +1,14 @@
 ---
 name: synapsy
-description: Create, change or check MirrorNeuron workflow blueprints from a plain-language description, using your own model and the synapsy command. Use when the user wants a MirrorNeuron workflow, blueprint, or durable multi-step agent job, or asks to verify one.
+description: Create, update or check MirrorNeuron workflow blueprints from a plain-language description, using your own model and the synapsy command. Use when the user wants a MirrorNeuron workflow, blueprint, or durable multi-step agent job, names an existing blueprint folder to change or customize, or asks to verify one.
 license: MIT
 ---
 
-# Create MirrorNeuron workflows with Synapsy
+# Create and update MirrorNeuron workflows with Synapsy
 
 You write the design and the code. The `synapsy` command supplies the current catalog of
-MirrorNeuron building blocks, checks every answer, and writes the blueprint only when it
-passes. It calls no model and needs no provider key.
+MirrorNeuron building blocks, checks every answer, and writes to a blueprint only when the
+result passes. It calls no model and needs no provider key.
 
 ## Before you start
 
@@ -54,14 +54,40 @@ Three options are the user's to decide:
    again. Do not weaken a check, invent a catalog entry or edit `session.json` to get past one.
    If the brief cannot be met with the available components, say what is missing.
 
-## After it is created
+## Update an existing blueprint
+
+Use this when the user names a blueprint folder that exists. Never edit that folder yourself.
+
+1. Settle what should change and what must stay. The three options above apply here too.
+2. Start a session. Its folder holds a complete copy of the blueprint in `blueprint/`.
+
+   ```sh
+   synapsy agent update ./their_blueprint 'WHAT TO CHANGE'
+   ```
+
+   The result goes back into the same folder. If the user wants to keep the original as it is,
+   add `-o ./new_folder`.
+3. Read every file in `read`, and the code, prompts and configuration that the request touches.
+   Write the **draft**: the whole workflow after the update, the catalog components to add, and
+   every file to add, change or delete. Look for a catalog skill, block or motif before you plan
+   new code. Correct each error in `findings.json` as part of the update.
+4. When the draft is accepted, show the user what changes, what stays and any new side effect.
+   Get their agreement, unless they already told you to go ahead.
+5. Edit the files in `blueprint/`. Change only what the draft needs and keep the blueprint's own
+   style. Add tests for new behavior and run them there. Then submit. Synapsy applies the
+   changed files only when the copy passes.
+6. If the user's folder changed after the session started, nothing is written. Start a new one.
+
+Report the `files` that changed, any in `not_in_draft`, and where `previous_files` are.
+
+## After it is written
 
 - Run the blueprint's own tests with `python -m pytest <blueprint>/tests`.
 - If the MirrorNeuron SDK is installed, offer the real compiler:
   `synapsy verify <blueprint> --compile --prepare --python /path/to/python`. It can run the
   blueprint's code, so ask first.
 - Do not run `mn blueprint run` or start a job unless the user asks.
-- Report what was created and which checks ran. Passing them does not prove that live models,
+- Report what was written and which checks ran. Passing them does not prove that live models,
   services or results are correct, so say what remains untested.
 
 To check an existing blueprint, run `synapsy verify <blueprint> --format json` and explain the

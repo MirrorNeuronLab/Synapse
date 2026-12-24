@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from ..catalog import Catalog
 from ..io import SynapsyError, json_document, json_text, parse_json, read_text
-from ..models import AuthoringOptions, BlueprintPlan, CompositionDraft
+from ..models import AuthoringOptions, BlueprintPlan, CompositionDraft, Proposal, Topology
 
 
 def _locations(exc: ValidationError) -> str:
@@ -49,7 +49,7 @@ def check_options(options: AuthoringOptions, catalog: Catalog) -> None:
         )
 
 
-def _check_adaptivity(draft: CompositionDraft, steps: dict) -> list[str]:
+def _check_adaptivity(draft: Proposal, steps: dict) -> list[str]:
     """Run-time changes must be allowed, bounded to declared templates and located."""
     problems = []
     for key in ("dynamic", "auto_fix"):
@@ -103,7 +103,7 @@ def _check_adaptivity(draft: CompositionDraft, steps: dict) -> list[str]:
     return problems
 
 
-def _check_public_skills(draft: CompositionDraft, selected: dict) -> list[str]:
+def _check_public_skills(draft: Proposal, selected: dict, declared: set[str]) -> list[str]:
     chosen = {identifier for kind, identifier in selected if kind == "public_skill"}
     problems = [
         f"/selections: public skill {name} is not in options.public_skills"
@@ -115,7 +115,7 @@ def _check_public_skills(draft: CompositionDraft, selected: dict) -> list[str]:
         if step.public_skills and step.implementation == "block":
             problems.append(f"{where}: a catalog block cannot use a public skill")
         for name in step.public_skills:
-            if name not in chosen:
+            if name not in chosen | declared:
                 problems.append(f"{where}: select {name} as a public_skill first")
         used.update(step.public_skills)
     problems += [
@@ -124,8 +124,18 @@ def _check_public_skills(draft: CompositionDraft, selected: dict) -> list[str]:
     return problems
 
 
-def check_draft(draft: CompositionDraft, catalog: Catalog) -> list[str]:
-    """Catalog and topology problems in a draft, each prefixed with its JSON location."""
+def check_draft(
+    draft: Proposal,
+    catalog: Catalog,
+    *,
+    existing: Topology | None = None,
+    declared_skills: set[str] = frozenset(),
+) -> list[str]:
+    """Catalog and topology problems in a draft, each prefixed with its JSON location.
+
+    An update may keep using the components of the ``existing`` topology, and the public
+    skills the blueprint already declares, without selecting them again.
+    """
     problems = []
     selected = {}
     for index, selection in enumerate(draft.selections):
@@ -147,6 +157,13 @@ def check_draft(draft: CompositionDraft, catalog: Catalog) -> list[str]:
         for (kind, _), entry in selected.items()
         if kind == "motif" and entry.metadata.get("motif_kind") == "workflow"
     }
+    for step in existing.steps if existing else []:
+        if step.implementation == "block":
+            blocks.add(step.uses)
+        elif step.implementation == "motif":
+            entry = catalog.find("motif", step.uses.rpartition("@")[0])
+            if entry and entry.metadata["uses"] == step.uses:
+                workflow_motifs[step.uses] = entry
     steps = {}
     for index, step in enumerate(draft.topology.steps):
         where = f"/topology/steps/{index}"
@@ -198,10 +215,14 @@ def check_draft(draft: CompositionDraft, catalog: Catalog) -> list[str]:
     for index, step in enumerate(draft.topology.steps):
         if step.implementation == "motif" and step.id not in bound:
             problems.append(f"/topology/steps/{index}: motif step is not bound to a motif slot")
-    return problems + _check_adaptivity(draft, steps) + _check_public_skills(draft, selected)
+    return (
+        problems
+        + _check_adaptivity(draft, steps)
+        + _check_public_skills(draft, selected, set(declared_skills))
+    )
 
 
-def _fill_adaptivity(plan: BlueprintPlan, draft: CompositionDraft) -> list[str]:
+def _fill_adaptivity(plan: BlueprintPlan, draft: Proposal) -> list[str]:
     problems = []
     for key in ("dynamic", "auto_fix"):
         value = plan.workflow.get(key)
@@ -239,9 +260,13 @@ def _fill_adaptivity(plan: BlueprintPlan, draft: CompositionDraft) -> list[str]:
 
 
 def _fill_public_skills(
-    plan: BlueprintPlan, draft: CompositionDraft, catalog: Catalog
+    plan: BlueprintPlan, draft: Proposal, catalog: Catalog, before: BlueprintPlan | None
 ) -> list[str]:
-    """Only the selected skills and the packages they were reviewed with may be declared."""
+    """Only the selected skills and the packages they were reviewed with may be declared.
+
+    Records an existing blueprint already had may stay as they were, or go.
+    """
+    earlier = before.dependencies if before else {}
     wanted, packages = {}, {}
     for selection in draft.selections:
         entry = catalog.find(selection.kind, selection.id)
@@ -249,7 +274,14 @@ def _fill_public_skills(
             wanted[entry.id] = entry.metadata["dependency"]
             packages.update((item["name"], item) for item in entry.metadata["requires"])
     records = plan.dependencies.get("skills")
-    records = [item for item in records if isinstance(item, dict)] if records else []
+    records = [
+        item
+        for item in records or []
+        if isinstance(item, dict)
+        and not (
+            item.get("name") not in {**wanted, **packages} and item in earlier.get("skills", [])
+        )
+    ]
     problems = []
     for kind, expected in (("agent_skill", wanted), ("npm", packages)):
         declared = {item.get("name"): item for item in records if item.get("type") == kind}
@@ -263,7 +295,11 @@ def _fill_public_skills(
                     "/dependencies/skills: add exactly " + json.dumps(record, sort_keys=True)
                 )
     dynamic = plan.dependencies.get("dynamic_skills")
-    if isinstance(dynamic, dict) and dynamic.get("enabled") is not False:
+    if (
+        isinstance(dynamic, dict)
+        and dynamic.get("enabled") is not False
+        and dynamic != earlier.get("dynamic_skills")
+    ):
         problems.append(
             "/dependencies/dynamic_skills: remove it; only a compiled Wasm step can load skills "
             "while it runs, so declare the draft's skills under skills"
@@ -271,8 +307,17 @@ def _fill_public_skills(
     return problems
 
 
-def check_fill(plan: BlueprintPlan, draft: CompositionDraft, catalog: Catalog) -> list[str]:
-    """Differences between a filled plan and the reviewed draft it must preserve."""
+def check_fill(
+    plan: BlueprintPlan,
+    draft: Proposal,
+    catalog: Catalog,
+    *,
+    before: BlueprintPlan | None = None,
+) -> list[str]:
+    """Differences between a filled plan and the reviewed draft it must preserve.
+
+    For an update, ``before`` is the blueprint as it was.
+    """
     problems = [
         f"/{key}: must keep the explicit {key} constraint"
         for key, expected in draft.constraints.items()
@@ -281,7 +326,7 @@ def check_fill(plan: BlueprintPlan, draft: CompositionDraft, catalog: Catalog) -
     authored = {
         step.get("id"): step for step in plan.workflow.get("steps", []) if isinstance(step, dict)
     }
-    problems += _fill_adaptivity(plan, draft) + _fill_public_skills(plan, draft, catalog)
+    problems += _fill_adaptivity(plan, draft) + _fill_public_skills(plan, draft, catalog, before)
     edges = [edge for edge in plan.workflow.get("edges", []) if isinstance(edge, dict)]
     topology = {step.id: step for step in draft.topology.steps}
     if set(authored) != set(topology):

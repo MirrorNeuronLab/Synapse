@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from enum import StrEnum
+from itertools import chain, count
 from pathlib import Path
 from typing import Annotated
 
@@ -27,10 +29,31 @@ from .create import (
 )
 from .io import SynapsyError, json_text, read_text
 from .llm import load_model_config, model_client
-from .models import AuthoringOptions, BlueprintPlan, CompositionDraft, VerificationReport
+from .models import (
+    AuthoringOptions,
+    BlueprintChange,
+    BlueprintPlan,
+    CompositionDraft,
+    Proposal,
+    UpdateDraft,
+    VerificationReport,
+)
 from .reporting import markdown_report, render_report
 from .schemas import SchemaBundle
 from .skill_setup import AGENTS, setup
+from .update import (
+    Changes,
+    apply_change,
+    compose_change,
+    compose_update_draft,
+    copy_package,
+    load_update,
+    publish_update,
+    review_edits,
+    snapshot,
+    version_of,
+)
+from .update.publication import check_output
 from .verify import verify_blueprint
 
 app = typer.Typer(
@@ -98,11 +121,15 @@ def _emit(
     format: Format,
     report_path: Path | None = None,
     show_files: bool = True,
+    changes: Changes | None = None,
 ) -> None:
     if format == Format.json:
-        output = json_text(report.to_dict())
+        extra = {"changes": changes.to_dict()} if changes else {}
+        output = json_text({**report.to_dict(), **extra})
     elif format == Format.markdown:
         output = markdown_report(report)
+        if changes:
+            output += "\n## Files\n\n" + "\n".join(f"- {line}" for line in _changed(changes)) + "\n"
     else:
         output = None
     if report_path:
@@ -116,6 +143,10 @@ def _emit(
         render_report(report, _console(), show_files=show_files)
     else:
         typer.echo(output, nl=False)
+
+
+def _changed(changes: Changes) -> list[str]:
+    return [f"{label}: {name}" for label, names in changes.to_dict().items() for name in names]
 
 
 def _error(exc: Exception, format: Format = Format.text):
@@ -433,14 +464,256 @@ def create(
         _error(exc, format)
 
 
-def _emit_draft(draft: CompositionDraft, output: Path, format: Format) -> None:
+@app.command()
+def update(
+    blueprint: Annotated[Path, typer.Argument(help="Existing blueprint folder to update.")],
+    request: Annotated[str | None, typer.Argument(help="What to change. Quote it.")] = None,
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            help="Write the result to this new folder and leave the blueprint as it is; "
+            "with --plan-only, a new draft or change JSON file.",
+        ),
+    ] = None,
+    model_config: Annotated[
+        Path | None, typer.Option(help="Model config in mn-system-tests/OpenCode provider format.")
+    ] = None,
+    model: Annotated[
+        str | None, typer.Option(help="Select provider/model-id from a multi-model config.")
+    ] = None,
+    plan: Annotated[
+        Path | None,
+        typer.Option(
+            help="Reviewed update draft (carried out with --model-config) or saved change (used unchanged)."
+        ),
+    ] = None,
+    request_file: Annotated[
+        Path | None, typer.Option(help="Read a longer UTF-8 request from a file.")
+    ] = None,
+    identifier: Annotated[str | None, typer.Option("--id", help="New package identity.")] = None,
+    name: Annotated[str | None, typer.Option(help="New display name.")] = None,
+    tagline: Annotated[str | None, typer.Option(help="New purpose, 1–80 characters.")] = None,
+    dynamic: DynamicOption = None,
+    auto_fix: AutoFixOption = None,
+    allow_skill: AllowSkillOption = None,
+    workspace: Annotated[
+        Path | None, typer.Option(help="Read-only MirrorNeuron workspace for fresh discovery.")
+    ] = None,
+    catalog_config: Annotated[
+        Path | None, typer.Option(help="Explicit SDK/catalog path configuration.")
+    ] = None,
+    plan_only: Annotated[
+        bool,
+        typer.Option(
+            help="Save for review and leave the blueprint as it is: a request saves its draft, a draft saves its change."
+        ),
+    ] = False,
+    attempts: Annotated[
+        int, typer.Option(min=1, max=5, help="Maximum model responses per stage.")
+    ] = 2,
+    strict: Annotated[bool, typer.Option(help="Reject updates with warnings.")] = False,
+    compile_sdk: Annotated[
+        bool, typer.Option("--compile", help="Compile the trusted result before it is written.")
+    ] = False,
+    prepare_sdk: Annotated[
+        bool, typer.Option("--prepare", help="Also run SDK preparation, then discard its bundle.")
+    ] = False,
+    python: Annotated[
+        str | None, typer.Option("--python", help="Python with the SDK for --compile/--prepare.")
+    ] = None,
+    format: Annotated[
+        Format, typer.Option("--format", "-f", help="Result report format.")
+    ] = Format.text,
+):
+    """Change an existing blueprint. The result is verified first; only changed files are written."""
+    try:
+        proposal = load_update(plan) if plan else None
+        if request and request_file:
+            raise SynapsyError("Use a positional request or --request-file, not both")
+        request = read_text(request_file) if request_file else request
+        constraints = {
+            key: value
+            for key, value in {"id": identifier, "name": name, "tagline": tagline}.items()
+            if value is not None
+        }
+        options = AuthoringOptions(
+            dynamic=dynamic, auto_fix=auto_fix, public_skills=allow_skill or []
+        )
+        if plan and (request or constraints or options != AuthoringOptions()):
+            raise SynapsyError(
+                "A reviewed --plan is used unchanged; edit it to change the request or its options"
+            )
+        if not plan and not (request and request.strip()):
+            raise SynapsyError("Say what to change, or pass a saved --plan")
+        if isinstance(proposal, BlueprintChange):
+            if model_config or plan_only:
+                raise SynapsyError(
+                    "A saved change is applied without a model; omit --model-config and --plan-only"
+                )
+        elif not model_config:
+            raise SynapsyError(
+                "Composing an update needs --model-config. "
+                "To use your coding agent's own model, run: synapsy agent update"
+            )
+        if model and not model_config:
+            raise SynapsyError("--model requires --model-config")
+        if plan_only and (compile_sdk or prepare_sdk):
+            raise SynapsyError("--compile and --prepare do not apply to --plan-only")
+        source = blueprint.expanduser().absolute()
+        base = snapshot(source)
+        output = output.expanduser().absolute() if output else None
+        if plan_only and not output:
+            raise SynapsyError("--plan-only needs --output for the file to save")
+        if output:
+            check_output(output, source)
+        catalog = load_catalog(workspace, catalog_config)
+        schemas = SchemaBundle(catalog.sdk_root)
+        progress = _console(True)
+        with (
+            progress.status("Reading the blueprint", spinner="dots", speed=1)
+            if format == Format.text
+            else _quiet_context()
+        ) as spinner:
+
+            def note(message: str) -> None:
+                if spinner is not None:
+                    spinner.update(message)
+
+            client = model_client(load_model_config(model_config, model)) if model_config else None
+            draft = proposal if isinstance(proposal, UpdateDraft) else None
+            change = proposal if isinstance(proposal, BlueprintChange) else None
+            if proposal is None:
+                draft = compose_update_draft(
+                    source,
+                    request.strip(),
+                    client,
+                    catalog,
+                    schemas,
+                    attempts=attempts,
+                    options=options,
+                    constraints=constraints,
+                    progress=note,
+                )
+            if plan_only and proposal is None:
+                saved, result = draft, None
+            else:
+                if change is None:
+                    change = compose_change(
+                        source,
+                        draft,
+                        client,
+                        catalog,
+                        schemas,
+                        attempts=attempts,
+                        strict=strict,
+                        progress=note,
+                    )
+                saved = change if plan_only else None
+                result = _apply_update(
+                    source,
+                    base,
+                    change,
+                    draft,
+                    output,
+                    catalog,
+                    schemas,
+                    strict=strict,
+                    write=not plan_only,
+                    compile_sdk=compile_sdk,
+                    prepare_sdk=prepare_sdk,
+                    runtime_python=python,
+                )
+            if saved is not None:
+                with output.open("x", encoding="utf-8") as stream:
+                    stream.write(json_text(saved.model_dump(exclude_unset=saved is change)))
+        if result is None:
+            _emit_draft(draft, output, format)
+        else:
+            report, changes = result
+            _emit(report, format, show_files=False, changes=changes)
+            if format == Format.text:
+                for line in _changed(changes):
+                    _console().print(Text(line))
+        if format == Format.text:
+            if saved is not None:
+                done = f"Saved for review: {output}"
+            else:
+                done = f"Wrote {output}" if output else f"Updated {source}"
+            progress.print(Text(done, style="green"))
+    except CreationError as exc:
+        if exc.report:
+            _emit(exc.report, format, show_files=False)
+            if format != Format.json:
+                _console(True).print(Text(str(exc), style="red"))
+            raise typer.Exit(1) from exc
+        _error(exc, format)
+    except (SynapsyError, OSError, ValidationError) as exc:
+        _error(exc, format)
+
+
+def _apply_update(
+    source: Path,
+    base: dict[str, str],
+    change: BlueprintChange,
+    draft: UpdateDraft | None,
+    output: Path | None,
+    catalog,
+    schemas: SchemaBundle,
+    *,
+    strict: bool,
+    write: bool,
+    **sdk_options,
+) -> tuple[VerificationReport, Changes]:
+    """Apply a change to a private copy, verify it and, unless it is only a plan, write it."""
+    if change.base and change.base != version_of(base):
+        raise SynapsyError(
+            "The blueprint is not the version this change was made for; compose the update again"
+        )
+    with tempfile.TemporaryDirectory(prefix="synapsy-update-") as directory:
+        edited = Path(directory) / "blueprint"
+        if copy_package(source, edited) != base:
+            raise SynapsyError("The blueprint changed while it was read; run the update again")
+        apply_change(change, edited)
+        changes, feedback, report = review_edits(
+            edited, source, base, draft, catalog, schemas, strict=strict, **sdk_options
+        )
+        if changes is None:
+            if report is None or report.passes(strict):
+                raise SynapsyError("The change does not fit this blueprint: " + feedback)
+            raise CreationError("The update failed verification; nothing was written", report)
+        report.blueprint = str(source)
+        if write:
+            publish_update(
+                edited,
+                source,
+                base,
+                changes,
+                report,
+                request=draft.request if draft else change.summary,
+                catalog=catalog,
+                schemas=schemas,
+                draft=draft,
+                output=output,
+            )
+    return report, changes
+
+
+def _emit_draft(draft: Proposal, output: Path, format: Format) -> None:
     """Show a saved draft for review: what was reused, why, and the proposed steps."""
     if format == Format.json:
         typer.echo(
             json_text({"valid": True, "draft": draft.model_dump(), "path": str(output)}), nl=False
         )
         return
-    lines = [f"# Composition draft: {draft.problem.summary}", "", "## Selections", ""]
+    if isinstance(draft, UpdateDraft):
+        lines = [f"# Update draft: {draft.summary}", "", "## Files", ""]
+        lines += [f"- {item.action} `{item.path}`: {item.reason}" for item in draft.files]
+        lines += ["", "## Removed steps", "", "- " + (", ".join(draft.removed_steps) or "none")]
+        lines += ["", "## Added components", ""]
+    else:
+        lines = [f"# Composition draft: {draft.problem.summary}", "", "## Selections", ""]
     lines += [f"- {item.kind} `{item.reference}`: {item.reason}" for item in draft.selections]
     lines += ["", "## Topology", ""]
     for step in draft.topology.steps:
@@ -578,6 +851,76 @@ def agent_start(
         )
         folder = session or output.with_name(output.name + ".synapsy-session")
         typer.echo(json_text(agent.start(state, folder)), nl=False)
+    except (SynapsyError, OSError, ValidationError) as exc:
+        _error(exc, Format.json)
+
+
+def _free_session(blueprint: Path) -> Path:
+    """A blueprint is updated many times, so an earlier session does not block the next."""
+    first = blueprint.with_name(blueprint.name + ".synapsy-session")
+    numbered = (first.with_name(f"{first.name}-{index}") for index in count(2))
+    return next(folder for folder in chain([first], numbered) if not folder.exists())
+
+
+@agent_app.command("update")
+def agent_update(
+    blueprint: Annotated[Path, typer.Argument(help="Existing blueprint folder to update.")],
+    request: Annotated[str | None, typer.Argument(help="What to change.")] = None,
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            help="Write the result to this new folder and leave the blueprint as it is.",
+        ),
+    ] = None,
+    session: Annotated[
+        Path | None,
+        typer.Option(
+            help="New working folder; by default <blueprint>.synapsy-session, numbered if it exists."
+        ),
+    ] = None,
+    request_file: Annotated[Path | None, typer.Option(help="Read a longer request.")] = None,
+    identifier: Annotated[str | None, typer.Option("--id", help="New package identity.")] = None,
+    name: Annotated[str | None, typer.Option(help="New display name.")] = None,
+    tagline: Annotated[str | None, typer.Option(help="New purpose, 1–80 characters.")] = None,
+    dynamic: DynamicOption = None,
+    auto_fix: AutoFixOption = None,
+    allow_skill: AllowSkillOption = None,
+    workspace: Annotated[
+        Path | None, typer.Option(help="Read-only MirrorNeuron workspace.")
+    ] = None,
+    catalog_config: Annotated[
+        Path | None, typer.Option(help="Explicit SDK/catalog path configuration.")
+    ] = None,
+    attempts: Annotated[
+        int, typer.Option(min=1, max=20, help="Maximum submissions per stage.")
+    ] = 5,
+    strict: Annotated[bool, typer.Option(help="Reject updates with warnings.")] = False,
+):
+    """Start an update of an existing blueprint. You edit a copy; submit checks and applies it."""
+    try:
+        if bool(request) == bool(request_file):
+            raise SynapsyError("Provide a request or --request-file")
+        request = read_text(request_file) if request_file else request
+        source = blueprint.expanduser().absolute()
+        output = output.expanduser().absolute() if output else source
+        constraints = {"id": identifier, "name": name, "tagline": tagline}
+        state = agent.Session(
+            brief=request.strip(),
+            source=str(source),
+            output=str(output),
+            constraints={key: value for key, value in constraints.items() if value is not None},
+            options=AuthoringOptions(
+                dynamic=dynamic, auto_fix=auto_fix, public_skills=allow_skill or []
+            ),
+            workspace=str(workspace.expanduser().absolute()) if workspace else None,
+            catalog_config=str(catalog_config.expanduser().absolute()) if catalog_config else None,
+            strict=strict,
+            max_attempts=attempts,
+        )
+        folder = session or _free_session(output)
+        typer.echo(json_text(agent.start_update(state, folder)), nl=False)
     except (SynapsyError, OSError, ValidationError) as exc:
         _error(exc, Format.json)
 

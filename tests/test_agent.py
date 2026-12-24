@@ -161,6 +161,6 @@ def test_the_users_own_skill_folder_is_left_alone(tmp_path, state):
 
 def test_skill_names_only_real_commands():
     text = skill_setup.skill_files()["SKILL.md"].decode()
-    for command in (["agent", "start"], ["verify"], ["catalog"]):
+    for command in (["agent", "start"], ["agent", "update"], ["verify"], ["catalog"]):
         assert "synapsy " + " ".join(command) in text
         assert runner.invoke(app, [*command, "--help"]).exit_code == 0

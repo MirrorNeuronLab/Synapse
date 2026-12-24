@@ -6,7 +6,7 @@ These instructions apply only to `Synapse`.
 
 Synapse contains the standalone `synapsy` pip distribution and CLI in
 `src/synapsy/`, with tests in `tests/`. `README.md` and `SPEC.md` describe the
-implemented interfaces: `synapsy create`, `synapsy agent`, `synapsy verify`,
+implemented interfaces: `synapsy create`, `synapsy update`, `synapsy agent`, `synapsy verify`,
 `synapsy catalog` and `synapsy setup`. `INSTALL.md` is the page a user's agent follows.
 Typer and Rich provide the command-line interface. There is no MCP server.
 
@@ -44,6 +44,9 @@ Given a special problem, Synapse should:
 4. propose a workflow topology
 5. validate the proposed composition
 6. generate and verify a blueprint through an explicit `create` command
+
+It also updates an existing blueprint, through an explicit `update` command with the same
+stages. An update writes only the files that changed, and only after a private copy passes.
 
 The key behavior is recomposition. Synapse should reassemble existing modules to solve different problems rather than hardcoding one fixed workflow.
 Keep analysis separate from file creation. Steps 1-4 are the model's
@@ -123,6 +126,7 @@ Maintain coverage for:
   user's authoring options
 - agent sessions work without a provider, and `setup` leaves folders it does not own alone
 - LLM-capable plans use named config and do not hardcode provider credentials
+- updates preserve undrafted steps and files, refuse a blueprint that changed, and undo a failed write
 - generated packages pass verification and preserve their declared contracts
 - malformed input, unsafe paths, and provider failures produce clear diagnostics
 - wheel and sdist builds contain the standalone package and its reference data
