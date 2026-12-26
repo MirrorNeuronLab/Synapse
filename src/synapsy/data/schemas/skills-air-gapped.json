@@ -30,6 +30,7 @@
   "market_research_skill": true,
   "marketing_email_skill": true,
   "meeting_summary_skill": true,
+  "mock_connector_skill": true,
   "model_checking_skill": true,
   "nvidia_ocr_skill": true,
   "nvidia_transcribe_skill": true,

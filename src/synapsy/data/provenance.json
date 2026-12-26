@@ -22,7 +22,7 @@
     "schemas/manifest.schema.json": "818e46ee0d2951ea3493429ec03129edc8293093245df2b9ed66941410af2f0e",
     "schemas/resolved.schema.json": "b2f3013d3f54e2474f670c004b1700f1b532ed5f2d637ae04a0047077cbbb8d9",
     "schemas/sandbox-policy.schema.json": "b677d552665b3349f5005f28792b07b1cdf97bf7c597b5bdf6f23ec997206e56",
-    "schemas/skills-air-gapped.json": "086b49c58f840058fd39a5b489a4c19170b406c4aad846bcfbf522b83f8d895f",
+    "schemas/skills-air-gapped.json": "880045314cee0fe734698489dbc6afdf8c2325c54d8c72d38c3524202a283358",
     "schemas/workflow.schema.json": "3895d3ff93f9cf0bd15385d0beae79e8ce383822786e9f7e99a50592acf273f7"
   },
   "format": "MirrorNeuron blueprint v1",
