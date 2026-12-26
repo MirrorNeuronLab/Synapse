@@ -283,3 +283,52 @@ def test_ranking_matches_meaning_without_padding(catalog):
         ).lower()
         for entry in ranked
     )
+
+
+def skill_checkout(tmp_path, release_list=None):
+    """Three skills whose source carries no release number, and one that states its own."""
+    for name in ("listed", "waiting", "unknown"):
+        folder = tmp_path / f"mn-skills/{name}_skill"
+        folder.mkdir(parents=True)
+        (folder / "pyproject.toml").write_text(
+            f'[project]\nname="mn-{name}-skill"\ndynamic=["version"]\n'
+            '[tool.setuptools_scm]\nroot=".."\nfallback_version="0.0.0"\n'
+        )
+    folder = tmp_path / "mn-skills/ahead_skill"
+    folder.mkdir()
+    (folder / "pyproject.toml").write_text('[project]\nname="mn-ahead-skill"\nversion="2.0.0"\n')
+    if release_list is not None:
+        path = tmp_path / "mn-deploy/package-index/python-packages.toml"
+        path.parent.mkdir(parents=True)
+        path.write_text(release_list)
+    return load_catalog(tmp_path)
+
+
+def test_skill_versions_come_from_the_release_list(tmp_path):
+    releases = {"mn-listed-skill": "1.3.71", "mn_ahead_skill": "1.9.0", "mn-waiting-skill": "0.0.0"}
+    catalog = skill_checkout(
+        tmp_path,
+        "".join(f'[[packages]]\nname="{n}"\nversion="{v}"\n' for n, v in releases.items()),
+    )
+    versions = {entry.id: entry.version for entry in catalog.of_kind("skill")}
+    # The source of "ahead" already says 2.0.0, but only 1.9.0 can be installed.
+    assert versions == {
+        "mn-listed-skill": "1.3.71",
+        "mn-ahead-skill": "1.9.0",
+        "mn-waiting-skill": "",
+        "mn-unknown-skill": "",
+    }
+    offered = {entry.id for entry in catalog.current if entry.kind == "skill"}
+    assert offered == {"mn-listed-skill", "mn-ahead-skill"}
+
+
+def test_a_skill_without_a_known_release_is_not_offered(tmp_path):
+    catalog = skill_checkout(tmp_path)
+    offered = {entry.id: entry.version for entry in catalog.current if entry.kind == "skill"}
+    assert offered == {"mn-ahead-skill": "2.0.0"}
+
+
+@pytest.mark.parametrize("text", ["[[packages]", '[[packages]]\nname="mn-listed-skill"\n'])
+def test_a_broken_release_list_is_refused(tmp_path, text):
+    with pytest.raises(SynapsyError, match="Invalid release list"):
+        skill_checkout(tmp_path, text)

@@ -70,8 +70,12 @@ and named `mn-motifs.<name>@<version>`; they are not packages. The index's
 `workflow` graphs and `handler` components are catalog kind `motif`, verified
 against their pins; a workflow graph's slots, flows and parent slots are validated
 and kept as `metadata.graph`. Unknown future motif kinds are skipped. Skills use pyproject
-metadata and static or setuptools-scm distribution versions, separate from agent/block
-API majors. The SDK is the unified `mn-sdk` Python project (`mn-sdk/python`, or a
+metadata. Skill and `mn-sdk` versions come from the release list beside the checkout
+(`mn-deploy/package-index/python-packages.toml`), because packages are published under
+their own numbers; Git tags are never used. Without that list, only a version written in
+`pyproject.toml` counts. A package with no known release has an empty version and
+`metadata.unpublished`; it is never offered, and a draft that selects it is refused.
+These versions are separate from agent/block API majors. The SDK is the unified `mn-sdk` Python project (`mn-sdk/python`, or a
 configured `sdk` naming the checkout or that folder). Its current package entry is
 `mn-sdk`, whose `metadata.extras` and `metadata.components` come from the SDK's data-only
 catalogs. The earlier distribution names stay known with `metadata.superseded_by`; they are
@@ -99,7 +103,8 @@ Canonical identifiers resolve against the selected local Draft 2020-12 registry.
 The same SDK supplies `x-mn-compilation-defaults`, literal public `mn.blueprint.v1`
 exports and registered runners. Source directories are used when configured;
 otherwise packaged reference data is used. `scripts/sync_contracts.py` explicitly
-refreshes the snapshot and records source revisions and file hashes.
+refreshes the snapshot and records source revisions and file hashes. It takes each
+skill's documentation and requirements from the published wheel, not from the source.
 
 ## Composition contract
 

@@ -1,7 +1,7 @@
 {
   "files": {
     "authoring.json": "aef8e806a966a5cbb60cb0c39face75f46867bd7c455d785753185036f25ab8f",
-    "catalog.json": "36ad50b523a678268ac01e37db18d960bd1d88f521255512d9a6f7ae2072ae22",
+    "catalog.json": "7ac4eab7f8d70ea343ce349656c200124121db5c73dd54bbe499710a79bcc9ec",
     "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
     "schemas/dependencies.schema.json": "d415805bd0098dbe120b56459b2173bd602d69939fba04249a98a379e3c997cd",
     "schemas/execution.schema.json": "86b5ff52d859c1e415a3ae78eac4158e5ad0c5d9e2dfcea14ec69a52b518982d",
@@ -31,7 +31,7 @@
   "sources": {
     "mn-blueprints": "2c459d99ca9b747cfe7026ea25d4532f5bf2641a",
     "mn-motifs": "sha256:2ed65060701a5af674a461ded1f1a4902cf09a75bbd1407c07c0c5bdd1f6c9d0",
-    "mn-sdk": "23c5ec3a92cff592c2b4c3d73b83bd61db1a4662",
-    "mn-skills": "cbc504fcbbc16400e50bfc0ef3db8c3f0193aca9"
+    "mn-sdk": "4fb554b21bf82720c36f22c199513f3a48152292",
+    "mn-skills": "9e6c9283b62fe8e11810e49b73fb46dc905977c6"
   }
 }

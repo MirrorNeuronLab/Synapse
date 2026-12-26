@@ -389,7 +389,9 @@ Discovery runs each command and reads:
   bounded child rounds) are reusable topologies: `workflow.motifs` binds each slot to
   a step and its registered agents. Handler motifs are pinned in
   `dependencies.motifs` and selected with a worker's `with.motifs`.
-- `mn-skills/*/pyproject.toml`, distribution versions and bounded README excerpts.
+- `mn-skills/*/pyproject.toml` and bounded README excerpts. Versions come from
+  `mn-deploy/package-index/python-packages.toml` beside the checkout, so only published
+  skills are offered.
 - Skills with a `wasm/Cargo.toml` also list their WIT dependency name, component version and target on the same catalog entry.
 - The unified `mn-sdk/python` project: schemas, public authoring contracts, and the
   data-only `mn_sdk.blocks.catalog()` and component catalogs, read in an isolated
@@ -458,6 +460,10 @@ limits. Refresh bundled reference data explicitly, then review and test it:
 ```sh
 python scripts/sync_contracts.py --workspace /path/to/mirror-neuron-set
 ```
+
+This downloads the published wheel of every skill, because the bundled descriptions must
+match what a co-worker installs. A skill that was never published is skipped. Refresh
+again after skills or `mn-sdk` are released, and regenerate the golden cases.
 
 `data/provenance.json` records source revisions and content hashes. Builds produce
 installable wheels and sdists; they do not publish to a public package index.

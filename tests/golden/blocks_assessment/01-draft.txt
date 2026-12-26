@@ -1,7 +1,5 @@
 ```json
 {
-  "draft_version": "synapsy.draft.v1",
-  "brief": "Assess supplied incident evidence and publish structured findings This workflow assesses operator-supplied case data and publishes a schema-validated JSON result with findings and limitations.",
   "id": null,
   "name": null,
   "tagline": null,
@@ -9,19 +7,6 @@
     "dynamic": null,
     "auto_fix": null,
     "public_skills": []
-  },
-  "problem": {
-    "summary": "Assess supplied incident evidence and publish structured findings This workflow assesses operator-supplied case data and publishes a schema-validated JSON result with findings and limitations.",
-    "inputs": [
-      "case"
-    ],
-    "outputs": [
-      "result"
-    ],
-    "constraints": [],
-    "side_effects": [],
-    "needs_model": true,
-    "needs_code": false
   },
   "selections": [
     {
@@ -39,7 +24,7 @@
     {
       "kind": "package",
       "id": "mn-sdk",
-      "version": "0.1.5",
+      "version": "0.1.8",
       "reason": "SDK distribution"
     },
     {
@@ -73,6 +58,21 @@
     "motifs": [],
     "dynamic": null,
     "auto_fix": null
+  },
+  "draft_version": "synapsy.draft.v1",
+  "brief": "Assess supplied incident evidence and publish structured findings This workflow assesses operator-supplied case data and publishes a schema-validated JSON result with findings and limitations.",
+  "problem": {
+    "summary": "Assess supplied incident evidence and publish structured findings This workflow assesses operator-supplied case data and publishes a schema-validated JSON result with findings and limitations.",
+    "inputs": [
+      "case"
+    ],
+    "outputs": [
+      "result"
+    ],
+    "constraints": [],
+    "side_effects": [],
+    "needs_model": true,
+    "needs_code": false
   }
 }
 ```

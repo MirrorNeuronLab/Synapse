@@ -107,7 +107,7 @@ Here is the complete plan.
     "packages": [
       {
         "name": "mn-sdk",
-        "version": "0.1.5",
+        "version": "0.1.8",
         "type": "pip",
         "source": "gar",
         "extras": [

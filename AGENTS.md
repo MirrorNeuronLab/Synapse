@@ -22,6 +22,8 @@ Catalog discovery combines:
 
 Versioned references in `src/synapsy/data/` support standalone use. Refresh them
 explicitly with `scripts/sync_contracts.py`, preserving provenance and tests.
+Package versions come from the release list in `../mn-deploy`, never from Git tags or
+unreleased source. Refresh the data and the golden cases after skills or `mn-sdk` are released.
 `--keep-sdk` refreshes only the mn-motifs and mn-skills entries and keeps the
 bundled SDK data. Generated `dependencies.packages` declare `mn-sdk` once, with its
 components as `extras`. The earlier names (`mirrorneuron-python-sdk`,

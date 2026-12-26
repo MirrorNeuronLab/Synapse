@@ -144,6 +144,9 @@ def check_draft(
         if entry is None:
             problems.append(f"{where}/id: no {selection.kind} named {selection.id} in the catalog")
             continue
+        if "unpublished" in entry.metadata:
+            problems.append(f"{where}/id: {entry.id} is not published yet; select another one")
+            continue
         if selection.version != entry.version:
             expected = entry.version or "empty (the id carries the API version)"
             problems.append(f"{where}/version: catalog version of {entry.id} is {expected}")

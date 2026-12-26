@@ -5,6 +5,7 @@ import json
 import pytest
 from typer.testing import CliRunner
 
+from synapsy.catalog import Entry
 from synapsy.cli import app
 from synapsy.create import (
     CreationError,
@@ -12,6 +13,7 @@ from synapsy.create import (
     check_fill,
     compose_draft,
     compose_with_model,
+    draft_request,
     fill_draft,
 )
 from synapsy.io import SynapsyError
@@ -224,3 +226,18 @@ def test_cli_source_rules_for_drafts_and_plans(tmp_path, plan, catalog, model_cl
     )
     assert result.exit_code == 2
     assert "full --plan is used unchanged" in json.loads(result.stdout)["error"]
+
+
+def test_a_draft_cannot_select_an_unpublished_skill(plan, catalog):
+    skill = Entry(
+        "skill", "mn-waiting-skill", "", "", "", "mn-waiting-skill", {"unpublished": True}
+    )
+    catalog.entries.append(skill)
+    data = draft_for(plan, catalog).model_dump()
+    data["selections"].append(
+        {"kind": "skill", "id": skill.id, "version": "", "reason": "It fits the brief"}
+    )
+    problems = check_draft(CompositionDraft.model_validate(data), catalog)
+    assert any("mn-waiting-skill is not published yet" in problem for problem in problems)
+    request = draft_request("Assess supplied incident evidence", catalog)
+    assert skill.id not in json.dumps(request.context)

@@ -141,7 +141,7 @@
         "type": "pip",
         "source": "gar",
         "name": "mn-sdk",
-        "version": "0.1.5",
+        "version": "0.1.8",
         "extras": []
       }
     ],

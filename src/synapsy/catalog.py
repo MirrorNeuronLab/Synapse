@@ -9,7 +9,6 @@ import subprocess
 import sys
 import tomllib
 from dataclasses import asdict, dataclass, field
-from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -29,6 +28,10 @@ LEGACY_SDK_PACKAGE = "mirrorneuron-python-sdk"
 # Kinds the SDK project supplies.
 SDK_KINDS = ("package", "block", "public_skill")
 KINDS = ("agent", "motif", "skill", *SDK_KINDS, "blueprint")
+# The release list beside a source checkout. Packages are published under their own
+# numbers, so neither a Git tag nor a source version says what can be installed.
+RELEASE_LIST = Path("mn-deploy/package-index/python-packages.toml")
+NEVER_RELEASED = "0.0.0"
 
 
 @dataclass(frozen=True)
@@ -59,8 +62,12 @@ class Catalog:
 
     @property
     def current(self) -> list[Entry]:
-        """Entries a new blueprint may select, without names the SDK has superseded."""
-        return [item for item in self.entries if "superseded_by" not in item.metadata]
+        """Entries a new blueprint may select: published, and not superseded by the SDK."""
+        return [
+            item
+            for item in self.entries
+            if "superseded_by" not in item.metadata and "unpublished" not in item.metadata
+        ]
 
     def find(self, kind: str, identifier: str) -> Entry | None:
         if kind == "agent":
@@ -178,25 +185,37 @@ def sdk_project(path: Path) -> Path:
     for candidate in (path, path / "python"):
         manifest = candidate / "pyproject.toml"
         if manifest.is_file():
-            project, _ = _project(candidate)
-            if project.get("name") == SDK_PROJECT:
+            if _project(candidate).get("name") == SDK_PROJECT:
                 return candidate
     raise SynapsyError(
         f"SDK must be an {SDK_PROJECT} checkout or its python/ project folder: {path}"
     )
 
 
-@lru_cache(maxsize=64)
-def _scm_version(root: str) -> str:
-    from setuptools_scm import get_version
-
+def released_versions(checkout: Path) -> dict[str, str] | None:
+    """Published version of each distribution, or None when no release list is present."""
+    path = checkout.parent / RELEASE_LIST
+    if not path.is_file():
+        return None
     try:
-        return get_version(root=root, local_scheme="no-local-version")
-    except (LookupError, ValueError):
-        return ""
+        packages = tomllib.loads(read_text(path)).get("packages", [])
+        return {
+            canonicalize_name(item["name"]): item["version"]
+            for item in packages
+            if item["version"] != NEVER_RELEASED
+        }
+    except (tomllib.TOMLDecodeError, KeyError, TypeError) as exc:
+        raise SynapsyError(f"Invalid release list: {path}") from exc
 
 
-def _project(path: Path) -> tuple[dict[str, Any], str]:
+def _release(project: dict[str, Any], released: dict[str, str] | None) -> str:
+    """The version to install; empty when it was not published or cannot be known."""
+    if released is None:
+        return str(project.get("version", ""))
+    return released.get(canonicalize_name(str(project.get("name", ""))), "")
+
+
+def _project(path: Path) -> dict[str, Any]:
     try:
         data = tomllib.loads(read_text(path / "pyproject.toml"))
     except tomllib.TOMLDecodeError as exc:
@@ -204,11 +223,7 @@ def _project(path: Path) -> tuple[dict[str, Any], str]:
     project = data.get("project", {})
     if not isinstance(project, dict):
         raise SynapsyError(f"Expected project metadata table: {path}")
-    version = project.get("version", "")
-    if not version and "version" in project.get("dynamic", []):
-        scm = data.get("tool", {}).get("setuptools_scm", {})
-        version = _scm_version(str((path / scm.get("root", ".")).resolve()))
-    return project, str(version)
+    return project
 
 
 MOTIF_REFERENCE = re.compile(r"mn-motifs\.[a-z][a-z0-9_]*@[1-9][0-9]*")
@@ -404,8 +419,10 @@ def discover_projects(root: Path, kind: str) -> list[Entry]:
     paths = [root] if (root / "pyproject.toml").exists() else []
     paths.extend(path.parent for path in sorted(root.glob("*/pyproject.toml")))
     result = _wit_only_skills(root) if kind == "skill" else []
+    released = released_versions(root)
     for path in paths:
-        project, version = _project(path)
+        project = _project(path)
+        version = _release(project, released)
         name = project.get("name")
         if not isinstance(name, str):
             raise SynapsyError(f"Missing project name: {path}")
@@ -414,6 +431,8 @@ def discover_projects(root: Path, kind: str) -> list[Entry]:
             "entry_points": project.get("entry-points", {}),
             "requires_python": project.get("requires-python", ""),
         }
+        if not version:
+            metadata["unpublished"] = True
         module_roots = [path / "src"] if (path / "src").is_dir() else [path]
         metadata["modules"] = sorted(
             {
@@ -539,7 +558,9 @@ def discover_sdk(sdk_root: Path) -> list[Entry]:
     data = parse_json(result.stdout)
     if not isinstance(data.get("components"), list) or not isinstance(data.get("version"), str):
         raise SynapsyError(f"SDK component catalog is malformed: {components}")
-    project, version = _project(sdk_root)
+    project = _project(sdk_root)
+    checkout = sdk_root.parent if sdk_root.name == "python" else sdk_root
+    version = _release(project, released_versions(checkout))
     optional = [item for item in data["components"] if item["name"] != "common"]
     extras = set(data.get("features", [])) | {item["name"] for item in optional}
     extras.update(extra for item in optional for extra in item.get("extras", []))
@@ -555,6 +576,7 @@ def discover_sdk(sdk_root: Path) -> list[Entry]:
                 "modules": ["mn_sdk", "mn_wit_graph"],
                 "extras": sorted(extras),
                 "components": {item["name"]: item["module"] for item in optional},
+                **({} if version else {"unpublished": True}),
             },
         ),
         Entry(
@@ -635,7 +657,6 @@ def block_entries(data: Any, source: str) -> list[Entry]:
 
 
 def load_catalog(workspace: Path | None = None, config_path: Path | None = None) -> Catalog:
-    _scm_version.cache_clear()
     config = read_json(config_path) if config_path else {}
     allowed = {"sdk", "agents", "skills", "blueprints", "blocks"}
     if set(config) - allowed:

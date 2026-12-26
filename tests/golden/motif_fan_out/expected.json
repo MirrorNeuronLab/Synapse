@@ -13,10 +13,10 @@
   },
   "files": {
     "README.md": "760614b82498076737b074a565b42fcca7381736c7d29ca47b9947aca370c945",
-    "SPEC.md": "571a37fc17579f429b0522baec501b14379dff93cce01309101180ffb9d8dec2",
+    "SPEC.md": "77f25c51a48842981c9deca235134f8b753fb7c831a74ab62738efa0b0251dba",
     "config/default.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
     "contracts.json": "1a696a89fffff030e3b63bfe7119d332a5c0bbc7d9fdf315d7c485bfb1f27710",
-    "dependencies.json": "6d1c248ed8fd54c5727e95657c1a28f50a72421ecdcc4ba12e407e946d680f01",
+    "dependencies.json": "5e123863b2f71001b721f362eb89c3503d6441ab6bfe3bd4f3a310bbe8977706",
     "execution.json": "8277da2ecc6d7da04a3d2f818b19a2aee6c883fdb91a5ad69d3316627736d966",
     "manifest.json": "f2fceec12cd6dbd1c1a69eca9ab2d3d3de6ff178ac7e08c31cb9d207c9882227",
     "payloads/agents/review.py": "a7a605ef6cdf663cccfe28bb3284f3c5a827aee2f51913cecbf687a2930948b7",
@@ -36,7 +36,7 @@
   },
   "references": [
     "mn-motifs.plan_fan_out_join@1",
-    "mn-sdk@0.1.5",
+    "mn-sdk@0.1.8",
     "mn-motifs.worker_python_native@1"
   ],
   "stages": [

@@ -13,10 +13,10 @@
   },
   "files": {
     "README.md": "122415bdcc5fe2f9453c57e22156eb93f8095400f94bbe3ab2c64906695274ae",
-    "SPEC.md": "50eff0b87de42250ef051ac9a9a59ec2e7ec5c58af0052e83678b0daafa67671",
+    "SPEC.md": "510422f8411802ff48cee47d9d618e4c6a9194de68aa4b65103bd4747426f760",
     "config/default.json": "83786005c1bf78b22eb809cffdd0e9e4e54675b1700b587c06723ae03ed9cff5",
     "contracts.json": "1a696a89fffff030e3b63bfe7119d332a5c0bbc7d9fdf315d7c485bfb1f27710",
-    "dependencies.json": "5fb876c1154c222bb5974580f1f0d90fabae3297320a2ba07e0f729c273499a8",
+    "dependencies.json": "6c511348713d088d1be4e351da64eec6c76a632afd6561c4937641a457bbf092",
     "execution.json": "8bba8df1ae6378f2a39963a3146e656b5cac10d5cb119f76d657fb3434393e19",
     "extensions/mn.blocks.json": "b0ed6f28dcfa1893f47f0985cfe67f4309b27046c37e955a35dc051ad5bb94c4",
     "extensions/mn.llm.json": "e3caa4e6d1851e4f52ba3a4484b01e4165d5ddc9f8339c7749bb6bca4b97398d",
@@ -42,7 +42,7 @@
   },
   "references": [
     "mn.blocks.report_publication@1",
-    "mn-sdk@0.1.5",
+    "mn-sdk@0.1.8",
     "mn-motifs.worker_python_docker@1"
   ],
   "stages": [

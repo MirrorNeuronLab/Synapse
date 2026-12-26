@@ -1,6 +1,4 @@
 {
-  "draft_version": "synapsy.draft.v1",
-  "brief": "Plan a review, run two specialists in parallel and reconcile their results.",
   "id": null,
   "name": null,
   "tagline": null,
@@ -8,19 +6,6 @@
     "dynamic": null,
     "auto_fix": null,
     "public_skills": []
-  },
-  "problem": {
-    "summary": "Plan a review, run two specialists in parallel and reconcile their results.",
-    "inputs": [
-      "case"
-    ],
-    "outputs": [
-      "result"
-    ],
-    "constraints": [],
-    "side_effects": [],
-    "needs_model": true,
-    "needs_code": false
   },
   "selections": [
     {
@@ -32,7 +17,7 @@
     {
       "kind": "package",
       "id": "mn-sdk",
-      "version": "0.1.5",
+      "version": "0.1.8",
       "reason": "SDK distribution"
     },
     {
@@ -81,5 +66,20 @@
     ],
     "dynamic": null,
     "auto_fix": null
+  },
+  "draft_version": "synapsy.draft.v1",
+  "brief": "Plan a review, run two specialists in parallel and reconcile their results.",
+  "problem": {
+    "summary": "Plan a review, run two specialists in parallel and reconcile their results.",
+    "inputs": [
+      "case"
+    ],
+    "outputs": [
+      "result"
+    ],
+    "constraints": [],
+    "side_effects": [],
+    "needs_model": true,
+    "needs_code": false
   }
 }

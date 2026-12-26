@@ -345,10 +345,10 @@ def check_dependencies(
                     "warning",
                     "dependency.unresolved_version",
                     "dependencies",
-                    f"Catalog release cannot be resolved for {name}",
+                    f"No published release is known for {name}",
                     path,
                     location,
-                    "Use a tagged checkout or a catalog with explicit versions",
+                    "Publish it first, or use a catalog that lists its release",
                 )
             else:
                 try:
