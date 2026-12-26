@@ -83,6 +83,13 @@ session folder is no longer needed; keep it out of the user's commits.
 
 ## After it is written
 
+- If `mn` is installed, Synapsy adds the finished blueprint to the runtime's custom
+  blueprints, where `mn blueprint list` shows it. The `runtime` object in the last reply says
+  what happened: `added`, `skipped`, `no_runtime`, or `failed` with a `reason` and a `retry`
+  command. Tell the user. The blueprint itself is complete either way. If they do not want it
+  in the runtime, start the session with `--no-import`.
+- A blueprint whose ID the runtime's configured catalog already has is refused. Offer to give
+  it a new ID with `synapsy agent update ./their_blueprint 'WHAT TO CHANGE' --id NEW_ID`.
 - Run the blueprint's own tests with `python -m pytest <blueprint>/tests`.
 - If the MirrorNeuron SDK is installed, offer the real compiler:
   `synapsy verify <blueprint> --compile --prepare --python /path/to/python`. It can run the

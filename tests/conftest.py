@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,6 +11,48 @@ import pytest
 from synapsy.catalog import load_catalog
 from synapsy.create import assemble, offline_plan
 from synapsy.schemas import SchemaBundle
+
+ADDED = {"blueprint_id": "incident_review", "origin": "custom", "replaced": False}
+
+
+@pytest.fixture(autouse=True)
+def no_installed_runtime(tmp_path_factory, monkeypatch):
+    """Hide this machine's `mn`, also from subprocesses: it talks to a live runtime."""
+    for name in [name for name in os.environ if name.startswith("MN_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("MN_HOME", str(tmp_path_factory.mktemp("no-runtime")))
+    folders = os.environ.get("PATH", "").split(os.pathsep)
+    kept = [folder for folder in folders if not shutil.which("mn", path=folder or ".")]
+    monkeypatch.setenv("PATH", os.pathsep.join(kept))
+
+
+@pytest.fixture
+def fake_mn(tmp_path):
+    """Install an `mn` in the isolated home that records its call and gives a set reply."""
+    folder = Path(os.environ["MN_HOME"]) / "bin"
+    folder.mkdir()
+    record = tmp_path / "calls.jsonl"
+
+    def install(reply=None, *, code=0, stderr="", before=""):
+        stdout = json.dumps(reply) if reply is not None else ""
+        command = folder / "mn"
+        command.write_text(
+            f"#!{sys.executable}\n"
+            "import json, sys, time, zipfile\n"
+            f"{before}\n"
+            "names = sorted(zipfile.ZipFile(sys.argv[3]).namelist())\n"
+            f"open({str(record)!r}, 'a').write(json.dumps([sys.argv[1:], names]) + '\\n')\n"
+            f"sys.stdout.write({stdout!r}); sys.stderr.write({stderr!r}); sys.exit({code})\n"
+        )
+        command.chmod(0o755)
+
+    def calls():
+        lines = record.read_text().splitlines() if record.exists() else []
+        return [json.loads(line) for line in lines]
+
+    install.calls = calls
+    install({"ok": True, "data": ADDED})
+    return install
 
 
 @pytest.fixture

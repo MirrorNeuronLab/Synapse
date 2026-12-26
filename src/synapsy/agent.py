@@ -36,6 +36,7 @@ from .io import (
     read_text,
 )
 from .models import AuthoringOptions, UpdateDraft, VerificationReport
+from .runtime import add_to_runtime
 from .schemas import SchemaBundle
 from .update import (
     compare,
@@ -68,6 +69,8 @@ class Session(BaseModel):
     strict: bool = False
     max_attempts: int = Field(default=5, ge=1, le=20)
     attempts: int = 0
+    # Add the finished blueprint to an installed runtime.
+    runtime_import: bool = True
     # Set for an update: the existing blueprint, and its files when the session started.
     source: str | None = None
     base: dict[str, str] = Field(default_factory=dict)
@@ -175,12 +178,15 @@ def submit(
             submit_draft = _submit_update_draft if session.source else _submit_draft
             return submit_draft(session, folder, answer, catalog)
         submit_result = _submit_edits if session.stage == "edit" else _submit_plan
-        return submit_result(session, folder, answer, catalog, **sdk_options)
+        result = submit_result(session, folder, answer, catalog, **sdk_options)
     except CreationError as exc:
         findings = [item.__dict__ for item in exc.report.findings] if exc.report else []
         return _correct(session, folder, {"error": str(exc), "findings": findings})
     except SynapsyError as exc:
         return _correct(session, folder, {"error": str(exc)})
+    if session.stage in ("created", "updated"):
+        result["runtime"] = add_to_runtime(Path(session.output), wanted=session.runtime_import)
+    return result
 
 
 def _submit_draft(session: Session, folder: Path, answer: Path, catalog: Catalog) -> dict:

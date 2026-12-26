@@ -96,6 +96,19 @@ overwrites an existing path.
 | `--offline`                    | Write the built-in assessment workflow without a model call        |
 | `--template PATH`              | Copy a reference blueprint under a new identity                    |
 
+## Use it in your runtime
+
+If the `mn` command is installed, `create`, `update` and `agent submit` add the finished
+blueprint to the runtime's custom blueprints. It then appears in `mn blueprint list` and in
+the web interface, marked Custom. No job is started.
+
+```sh
+synapsy create 'Assess supplied evidence' --offline -o ./review --no-import   # files only
+```
+
+If the import fails, the blueprint is still written, the command still succeeds, and Synapsy
+prints the reason with the `mn blueprint import` command that tries again.
+
 ## Verify a blueprint
 
 ```sh

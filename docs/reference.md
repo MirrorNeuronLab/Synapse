@@ -78,6 +78,23 @@ The output parent must exist. `create` never overwrites an existing output path.
 accepted plan, verification report and provenance are recorded under `.synapsy/`.
 Review generated domain code and run its behavior tests before live use.
 
+### Add to the runtime
+
+When the `mn` command is installed, `create`, `update` and `agent submit` run
+`mn blueprint import` on the finished blueprint. It joins the runtime's custom blueprints and
+can then be used by its ID. The runtime keeps its own copy, so later edits to your folder
+need another import.
+
+| `runtime.status` in JSON | Meaning |
+| --- | --- |
+| `added` | The runtime has it. `replaced` is true when it took the place of an earlier import |
+| `skipped` | You passed `--no-import` |
+| `no_runtime` | No `mn` on `PATH` or in `$MN_HOME/bin` (default `~/.mn/bin`) |
+| `failed` | See `reason`. Run the command in `retry` after you correct it |
+
+A failed import does not change the exit code or the blueprint. The usual reason is that the
+runtime's configured catalog already has a blueprint with the same ID; use another `--id`.
+
 ## Update an existing blueprint
 
 An update changes a blueprint folder from a description of the change. Choose who does the
@@ -167,6 +184,7 @@ without a model. A saved change applies only to the blueprint version it was mad
 | `--workspace`, `--catalog-config` | both | Select the [catalogs](#catalogs) |
 | `--plan`, `--plan-only`, `--model` | `update` | Review stages, and select a model |
 | `--compile`, `--prepare`, `--python` | `update`, `agent submit` | [Check with the SDK](#compile-and-prepare-with-the-sdk) before writing |
+| `--no-import` | both | Do not add the result to the [installed runtime](#add-to-the-runtime) |
 | `--session PATH` | `agent update` | Choose the working folder |
 | `--format` | `update` | Print the report as `text`, `json` or `markdown`. `agent` commands always print JSON |
 

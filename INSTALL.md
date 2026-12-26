@@ -54,7 +54,9 @@ Ask the user which one to create, then follow the skill:
 5. **Change a workflow they have.** They name its folder and say what should be different. See
    [Update an existing blueprint](README.md#update-an-existing-blueprint).
 
-Synapsy writes files only. It does not start a workflow or contact any service.
+Synapsy writes the blueprint and, if the `mn` command is installed, adds a copy to the
+MirrorNeuron runtime's custom blueprints. `--no-import` leaves the runtime alone. Synapsy
+never starts a workflow.
 
 ## Upgrade or remove Synapsy
 

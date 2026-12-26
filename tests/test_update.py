@@ -321,7 +321,7 @@ def test_a_configured_model_updates_in_place(existing, workspace, model):
     assert list(contracts) == order
 
 
-def test_each_stage_can_be_reviewed_before_the_next(tmp_path, existing, workspace, model):
+def test_each_stage_can_be_reviewed_before_the_next(tmp_path, existing, workspace, model, fake_mn):
     before = everything(existing)
     common = ("--workspace", workspace)
     draft, change = tmp_path / "draft.json", tmp_path / "change.json"
@@ -331,8 +331,12 @@ def test_each_stage_can_be_reviewed_before_the_next(tmp_path, existing, workspac
     model(CHANGE)
     run("update", existing, "--plan", draft, *model.options, *common, "--plan-only", "-o", change)
     assert everything(existing) == before
+    # Only a blueprint that was written reaches the runtime.
+    assert fake_mn.calls() == []
 
-    run("update", existing, "--plan", change, *common)
+    applied = run("update", existing, "--plan", change, *common)
+    assert "Added to the runtime's custom blueprints" in " ".join(applied.output.split())
+    assert len(fake_mn.calls()) == 1
     assert json.loads((existing / "manifest.json").read_text())["version"] == "1.1.0"
     # The saved change belongs to the version it was made for.
     again = run("update", existing, "--plan", change, *common, code=2)

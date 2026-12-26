@@ -39,6 +39,7 @@ from .models import (
     VerificationReport,
 )
 from .reporting import markdown_report, render_report
+from .runtime import add_to_runtime, describe
 from .schemas import SchemaBundle
 from .skill_setup import AGENTS, setup
 from .update import (
@@ -85,6 +86,13 @@ AutoFixOption = Annotated[
         help="Require or forbid advisor-guided repair of failed steps; by default the composer decides.",
     ),
 ]
+NoImportOption = Annotated[
+    bool,
+    typer.Option(
+        "--no-import",
+        help="Do not add the finished blueprint to the installed MirrorNeuron runtime.",
+    ),
+]
 AllowSkillOption = Annotated[
     list[str] | None,
     typer.Option(
@@ -122,14 +130,19 @@ def _emit(
     report_path: Path | None = None,
     show_files: bool = True,
     changes: Changes | None = None,
+    runtime: dict | None = None,
 ) -> None:
     if format == Format.json:
         extra = {"changes": changes.to_dict()} if changes else {}
+        if runtime:
+            extra["runtime"] = runtime
         output = json_text({**report.to_dict(), **extra})
     elif format == Format.markdown:
         output = markdown_report(report)
         if changes:
             output += "\n## Files\n\n" + "\n".join(f"- {line}" for line in _changed(changes)) + "\n"
+        if runtime and (outcome := describe(runtime)):
+            output += f"\n## Runtime\n\n{outcome[0]}\n"
     else:
         output = None
     if report_path:
@@ -143,6 +156,12 @@ def _emit(
         render_report(report, _console(), show_files=show_files)
     else:
         typer.echo(output, nl=False)
+
+
+def _print_runtime(console: Console, runtime: dict | None) -> None:
+    if runtime and (outcome := describe(runtime)):
+        line, good = outcome
+        console.print(Text(line, style="green" if good else "yellow"))
 
 
 def _changed(changes: Changes) -> list[str]:
@@ -321,6 +340,7 @@ def create(
             "--python", help="Python with matching SDK/components for --compile and --prepare."
         ),
     ] = None,
+    no_import: NoImportOption = False,
     format: Annotated[
         Format, typer.Option("--format", "-f", help="Result report format.")
     ] = Format.text,
@@ -373,6 +393,7 @@ def create(
         progress = _console(True)
         draft = composition if resuming else None
         saved = "composition plan"
+        runtime = None
         with (
             progress.status("Discovering and composing blueprint", spinner="dots", speed=1)
             if format == Format.text
@@ -447,12 +468,15 @@ def create(
                     runtime_python=python,
                     draft=draft,
                 )
+                update("Adding the blueprint to the runtime")
+                runtime = add_to_runtime(output.absolute(), wanted=not no_import)
         if result is None:
             _emit_draft(draft, output, format)
         else:
-            _emit(result, format)
+            _emit(result, format, runtime=runtime)
         if format == Format.text:
             progress.print(Text(f"Saved {saved}: {output.absolute()}", style="green"))
+            _print_runtime(progress, runtime)
     except CreationError as exc:
         if exc.report:
             _emit(exc.report, format)
@@ -523,6 +547,7 @@ def update(
     python: Annotated[
         str | None, typer.Option("--python", help="Python with the SDK for --compile/--prepare.")
     ] = None,
+    no_import: NoImportOption = False,
     format: Annotated[
         Format, typer.Option("--format", "-f", help="Result report format.")
     ] = Format.text,
@@ -625,14 +650,18 @@ def update(
                     prepare_sdk=prepare_sdk,
                     runtime_python=python,
                 )
+            runtime = None
             if saved is not None:
                 with output.open("x", encoding="utf-8") as stream:
                     stream.write(json_text(saved.model_dump(exclude_unset=saved is change)))
+            else:
+                note("Adding the blueprint to the runtime")
+                runtime = add_to_runtime(output or source, wanted=not no_import)
         if result is None:
             _emit_draft(draft, output, format)
         else:
             report, changes = result
-            _emit(report, format, show_files=False, changes=changes)
+            _emit(report, format, show_files=False, changes=changes, runtime=runtime)
             if format == Format.text:
                 for line in _changed(changes):
                     _console().print(Text(line))
@@ -642,6 +671,7 @@ def update(
             else:
                 done = f"Wrote {output}" if output else f"Updated {source}"
             progress.print(Text(done, style="green"))
+            _print_runtime(progress, runtime)
     except CreationError as exc:
         if exc.report:
             _emit(exc.report, format, show_files=False)
@@ -829,6 +859,7 @@ def agent_start(
         int, typer.Option(min=1, max=20, help="Maximum submissions per stage.")
     ] = 5,
     strict: Annotated[bool, typer.Option(help="Reject plans with warnings.")] = False,
+    no_import: NoImportOption = False,
 ):
     """Start a session. No provider key is needed and no model is called."""
     try:
@@ -848,6 +879,7 @@ def agent_start(
             catalog_config=str(catalog_config.expanduser().absolute()) if catalog_config else None,
             strict=strict,
             max_attempts=attempts,
+            runtime_import=not no_import,
         )
         folder = session or output.with_name(output.name + ".synapsy-session")
         typer.echo(json_text(agent.start(state, folder)), nl=False)
@@ -897,6 +929,7 @@ def agent_update(
         int, typer.Option(min=1, max=20, help="Maximum submissions per stage.")
     ] = 5,
     strict: Annotated[bool, typer.Option(help="Reject updates with warnings.")] = False,
+    no_import: NoImportOption = False,
 ):
     """Start an update of an existing blueprint. You edit a copy; submit checks and applies it."""
     try:
@@ -918,6 +951,7 @@ def agent_update(
             catalog_config=str(catalog_config.expanduser().absolute()) if catalog_config else None,
             strict=strict,
             max_attempts=attempts,
+            runtime_import=not no_import,
         )
         folder = session or _free_session(output)
         typer.echo(json_text(agent.start_update(state, folder)), nl=False)

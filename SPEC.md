@@ -3,7 +3,8 @@
 Synapsy is a standalone Python 3.12+ distribution, import package and executable
 named `synapsy`. It composes, generates, updates and verifies canonical MirrorNeuron
 format-v1 blueprints. MirrorNeuron owns scheduling and workflow execution. Runtime
-repositories and operator catalogs are read-only inputs.
+repositories and operator catalogs are read-only inputs. A finished blueprint reaches the
+runtime only through its own `mn blueprint import` command.
 
 ## Implemented interfaces
 
@@ -26,6 +27,8 @@ repositories and operator catalogs are read-only inputs.
   `--python`, `--timeout`, `--report`, and terminal `--no-layout`.
 - `synapsy catalog`: current entries, optional kind filter and relevance ranking
   (`--search` lists only matching entries, best first).
+- `create`, `update`, `agent start` and `agent update` accept `--no-import`
+  ([Runtime import](#runtime-import)).
 - Commands accept `--workspace`, `--catalog-config`, and `--format text|json|markdown`.
 
 Typer handles parsing/help/completion; Rich handles terminal presentation. JSON
@@ -48,6 +51,7 @@ warnings without misclassifying them as SDK schema violations.
 | `update/` | Reading an existing blueprint, update drafts and changes, review and in-place writes |
 | `templates/` | Packaged test source included in generated blueprints |
 | `verify.py`, `checks/` | Deterministic checks and opt-in SDK compilation |
+| `runtime.py` | Adding a finished blueprint to an installed runtime through `mn` |
 | `reporting.py`, `cli.py` | Output and command boundaries |
 | `data/` | Versioned standalone references and provenance |
 
@@ -221,6 +225,20 @@ Synapsy calls no model and reads no provider setting here.
 `synapsy setup` copies the packaged skill to `~/.claude/skills/synapsy` and
 `~/.agents/skills/synapsy` with a content digest. It updates only its own unedited copy and
 reports edited, foreign or linked folders without changing them.
+
+## Runtime import
+
+After `create`, `update` or `agent submit` has written a blueprint, Synapsy runs
+`mn blueprint import <zip> --json`. It uses the `mn` on `PATH`, or else the one in
+`$MN_HOME/bin` (default `~/.mn/bin`). The ZIP is temporary and holds the files verification
+reads, without `.synapsy` or caches. `--plan-only`, drafts, corrections and `verify` never
+import. `--no-import` turns it off; an agent session stores that choice when it starts.
+
+The import never changes the exit code and never undoes the written blueprint. Machine-readable
+results carry a `runtime` object whose `status` is `added` (with `blueprint_id`, `origin` and
+`replaced`), `skipped`, `no_runtime`, or `failed` (with `reason` and `retry`). `origin` is
+`custom`, or `catalog` when the configured catalog already holds identical content. `mn` has
+180 seconds to answer. Synapsy starts no job. Tests hide the installed `mn`.
 
 ## Provider boundary
 
