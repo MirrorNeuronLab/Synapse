@@ -8,6 +8,8 @@ Synapse contains the standalone `synapsy` pip distribution and CLI in
 `src/synapsy/`, with tests in `tests/`. `README.md` and `SPEC.md` describe the
 implemented interfaces: `synapsy create`, `synapsy update`, `synapsy agent`, `synapsy verify`,
 `synapsy catalog` and `synapsy setup`. `INSTALL.md` is the page a user's agent follows.
+The runtime runs `synapsy.extension` for `mn synapse` and the API; `SKILL.md` teaches those
+commands only.
 Typer and Rich provide the command-line interface. There is no MCP server.
 
 Catalog discovery combines:

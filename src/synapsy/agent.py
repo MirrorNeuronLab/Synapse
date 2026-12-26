@@ -71,6 +71,8 @@ class Session(BaseModel):
     attempts: int = 0
     # Add the finished blueprint to an installed runtime.
     runtime_import: bool = True
+    # How the agent submits, when it is not through this package's own command.
+    submit_command: str | None = None
     # Set for an update: the existing blueprint, and its files when the session started.
     source: str | None = None
     base: dict[str, str] = Field(default_factory=dict)
@@ -343,7 +345,7 @@ def _ask(session: Session, folder: Path, request: ModelRequest) -> dict:
         names[title] = title.lower().replace(" ", "-") + ".json"
         (context / names[title]).write_text(json_text(value), encoding="utf-8")
     answer = _answer(session, folder)
-    command = shlex.join(["synapsy", "agent", "submit", str(folder)])
+    command = _submit_command(session, folder)
     listed = "\n".join(
         f"- `{context.name}/{name}`: {f'{subject} and what the user allows' if title == 'input' else title.lower()}"
         for title, name in names.items()
@@ -390,6 +392,10 @@ def _ask(session: Session, folder: Path, request: ModelRequest) -> dict:
     }
 
 
+def _submit_command(session: Session, folder: Path) -> str:
+    return session.submit_command or shlex.join(["synapsy", "agent", "submit", str(folder)])
+
+
 def _answer(session: Session, folder: Path) -> Path:
     return folder / (WORKING_COPY if session.stage == "edit" else ANSWERS[session.stage])
 
@@ -401,7 +407,7 @@ def _correct(session: Session, folder: Path, problems: dict) -> dict:
         "write": str(_answer(session, folder)),
         "attempts_left": session.max_attempts - session.attempts,
         "problems": problems,
-        "then": shlex.join(["synapsy", "agent", "submit", str(folder)]),
+        "then": _submit_command(session, folder),
     }
 
 

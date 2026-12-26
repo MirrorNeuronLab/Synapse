@@ -1,8 +1,11 @@
 """Agent mode: the host agent's model writes files; Synapsy asks, checks and assembles."""
 
 import json
+import re
+from importlib.resources import files
 
 import pytest
+from jsonschema import Draft202012Validator
 from typer.testing import CliRunner
 
 from synapsy import skill_setup
@@ -159,8 +162,19 @@ def test_the_users_own_skill_folder_is_left_alone(tmp_path, state):
     assert (folder / "SKILL.md").read_text() == "mine"
 
 
-def test_skill_names_only_real_commands():
+def test_the_skills_setup_guide_fits_the_bundled_schema():
     text = skill_setup.skill_files()["SKILL.md"].decode()
-    for command in (["agent", "start"], ["agent", "update"], ["verify"], ["catalog"]):
-        assert "synapsy " + " ".join(command) in text
-        assert runner.invoke(app, [*command, "--help"]).exit_code == 0
+    block = re.search(r"```json\n(.*?)```", text, re.DOTALL)
+    document = json.loads(block[1])
+    schema = json.loads((files("synapsy") / "data/schemas/extensions/ui.schema.json").read_text())
+    Draft202012Validator(schema).validate({"$schema": schema["$id"], **document})
+    [field] = document["setup_guide"]["fields"]
+    assert f'{{"config_path": "{field["path"]}"}}' in text
+
+
+def test_the_skill_uses_only_the_runtime_command():
+    text = skill_setup.skill_files()["SKILL.md"].decode()
+    used = set(re.findall(r"\bmn synapse ([a-z]+)", text)) - {"commands", "command"}
+    assert used == {"start", "update", "catalog", "verify"}
+    assert "mn extension add synapse" in text
+    assert not re.search(r"\bsynapsy (agent|verify|catalog|create|update|setup)\b", text)

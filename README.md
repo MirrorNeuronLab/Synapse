@@ -6,46 +6,42 @@ blocks. It never runs or schedules a workflow.
 
 ## Let your agent use it
 
-Paste this into Claude Code, the Code tab of the Claude desktop app, or Codex:
+Synapse is an optional extension of the MirrorNeuron runtime. Add it once, and save the skill for
+Claude and Codex:
 
-```text
-Read https://github.com/MirrorNeuronLab/Synapse/blob/main/INSTALL.md, install Synapsy, then help me create my first MirrorNeuron workflow.
+```sh
+mn extension add synapse
+mn synapse skill --install
 ```
 
-Your agent needs access to this repository. It designs the workflow with its own model,
-so you need no provider key. To set it up by hand:
+Then use `/synapsy` in Claude or `$synapsy` in Codex, or just ask for a MirrorNeuron workflow.
+Your agent designs it with its own model, so you need no provider key and no copy of this
+repository. Behind the scenes it submits a draft, then a plan:
+
+```sh
+mn synapse start 'Review incident evidence and publish a report' --id incident_review
+mn synapse submit ./incident_review.synapse-session
+```
+
+Each submission gets the same checks as `create`. Exit code 1 lists what to correct. When the plan
+passes, the blueprint joins the runtime's custom blueprints. The
+[CLI reference](https://github.com/MirrorNeuronLab/mn-docs/blob/main/cli.md#extensions-and-synapse)
+has every command.
+
+The rest of this page describes the standalone `synapsy` command, for development and CI. It
+needs no runtime:
 
 ```sh
 uv tool install 'git+https://github.com/MirrorNeuronLab/Synapse'
-synapsy setup
 ```
-
-`setup` adds one skill, in `~/.claude/skills/synapsy` and `~/.agents/skills/synapsy`. It
-never replaces a copy you edited. Then use `/synapsy` in Claude or `$synapsy` in Codex, or
-just ask for a MirrorNeuron workflow.
-
-Behind the scenes the agent works in a session folder and submits a draft, then a plan:
-
-```sh
-synapsy agent start 'Review incident evidence and publish a report' -o ./incident_review
-synapsy agent submit ./incident_review.synapsy-session
-```
-
-Each submission gets the same checks as `create`. Exit code 1 lists what to correct. The
-blueprint is written only when the plan passes.
 
 ## Update an existing blueprint
 
 Name the folder and say what to change. Synapsy can add catalog skills, blocks and motifs,
 add or remove steps, and edit code, prompts and configuration.
 
-**With your agent.** Ask for it. No provider key is needed:
-
-```text
-/synapsy Update ./review: also list the main risks, and add tests.
-```
-
-The agent runs these commands. `agent update` starts a session with a copy of the blueprint.
+**With your agent.** Ask for it, or use `mn synapse update ID 'CHANGE'` for a blueprint in the
+runtime. For a folder, the agent runs these commands. `agent update` starts a session with a copy of the blueprint.
 The first submit checks the agent's draft. The second checks the edited copy and applies it:
 
 ```sh

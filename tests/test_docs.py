@@ -12,7 +12,7 @@ from typer.main import get_command
 from synapsy.cli import app
 
 ROOT = Path(__file__).parents[1]
-PAGES = ["README.md", "INSTALL.md", "docs/reference.md", "src/synapsy/skills/synapsy/SKILL.md"]
+PAGES = ["README.md", "INSTALL.md", "docs/reference.md"]
 
 
 def documented(page: str) -> list[list[str]]:

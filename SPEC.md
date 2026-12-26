@@ -45,6 +45,7 @@ warnings without misclassifying them as SDK schema violations.
 | `schemas.py` | Local schemas, frozen defaults and public authoring API |
 | `agent.py` | Agent sessions: requests and answers as files, no model call |
 | `skill_setup.py`, `skills/` | The packaged agent skill and its installation |
+| `extension.py` | Requests of the MirrorNeuron runtime's `synapse` extension |
 | `llm.py` | Provider config and transport adapters |
 | `wiring.py` | Block default-implementation dependency table, shared by checks and planner |
 | `create/` | Plan construction, model composition, file assembly and atomic publication |
@@ -225,6 +226,21 @@ Synapsy calls no model and reads no provider setting here.
 `synapsy setup` copies the packaged skill to `~/.claude/skills/synapsy` and
 `~/.agents/skills/synapsy` with a content digest. It updates only its own unedited copy and
 reports edited, foreign or linked folders without changing them.
+
+## Runtime extension
+
+`mn extension add synapse` installs this package inside the runtime, and `mn synapse` and the REST
+API are its public interface. The runtime's native service runs `python -I -m synapsy.extension`
+once for each request, with one JSON object on stdin: `operation`, `arguments`, and `root`, a
+private folder that the service chose. stdout is `{"ok": true, "data": …}` or
+`{"ok": false, "error": …}`. Operations are `session.start`, `session.submit`, `session.read`,
+`verify`, `catalog` and `skill`.
+
+The agent can be on another computer, so requests and replies carry files as `path` with `text` or
+`base64`, and replies name no path of the runtime's machine. A session uses the functions of agent
+mode and the bundled catalog. When `root/source` exists, `session.start` updates that copy. A plan
+submission is complete: a file that it leaves out is gone. A finished reply names its `package`
+folder, and the service adds that to the custom blueprints. Verification here is static.
 
 ## Runtime import
 
