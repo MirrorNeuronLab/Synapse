@@ -13,6 +13,7 @@ from .checks.dynamics import check_dynamics
 from .checks.execution import check_execution
 from .checks.graph import check_graph
 from .checks.motifs import check_handler_motifs, check_motifs
+from .checks.policy import check_policies
 from .checks.source import check_document_values, check_source
 from .io import SynapsyError, package_files, package_path, parse_json, pointer, read_json
 from .models import VerificationReport
@@ -293,6 +294,15 @@ def verify_blueprint(
         )
     elif "dependencies" not in manifest:
         report.checks["dependencies"] = "no dependency document declared"
+    if core_valid:
+        check_policies(
+            root,
+            documents["workflow"],
+            documents["execution"],
+            catalog,
+            report,
+            paths["workflow"],
+        )
     if "contracts" in valid_roles:
         check_outputs(documents["contracts"], report, paths["contracts"])
     if blocks and core_valid and {"contracts", "dependencies"}.issubset(valid_roles):

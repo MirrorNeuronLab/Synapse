@@ -9,6 +9,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from ..catalog import Catalog
+from ..checks.policy import MOTIF, step_policies
 from ..io import SynapsyError, json_document, json_text, parse_json, read_text
 from ..models import AuthoringOptions, BlueprintPlan, CompositionDraft, Proposal, Topology
 
@@ -124,6 +125,19 @@ def _check_public_skills(draft: Proposal, selected: dict, declared: set[str]) ->
     return problems
 
 
+def _check_policies(draft: Proposal, selected: dict, existing: Topology | None) -> list[str]:
+    """Only a handler step can follow a policy, and its worker needs the component."""
+    declared = {step.id for step in existing.steps if step.policy} if existing else set()
+    problems = []
+    for index, step in enumerate(draft.topology.steps):
+        where = f"/topology/steps/{index}/policy"
+        if step.policy and step.implementation != "handler":
+            problems.append(f"{where}: only a handler step can follow a policy")
+        elif step.policy and ("motif", MOTIF) not in selected and not declared:
+            problems.append(f"{where}: select the motif {MOTIF}")
+    return problems
+
+
 def check_draft(
     draft: Proposal,
     catalog: Catalog,
@@ -222,6 +236,7 @@ def check_draft(
         problems
         + _check_adaptivity(draft, steps)
         + _check_public_skills(draft, selected, set(declared_skills))
+        + _check_policies(draft, selected, existing)
     )
 
 
@@ -310,6 +325,26 @@ def _fill_public_skills(
     return problems
 
 
+def _fill_policies(plan: BlueprintPlan, draft: Proposal) -> list[str]:
+    try:
+        followed = step_policies(plan.workflow, plan.execution)
+    except (AttributeError, KeyError, TypeError):
+        return []  # The schema findings say what is wrong with these documents.
+    problems = []
+    for step in draft.topology.steps:
+        expected, found = step.policy.name if step.policy else None, followed.get(step.id)
+        if expected == found:
+            continue
+        if expected:
+            problems.append(
+                f"/workflow/steps/{step.id}: set run.with.policy to {expected} and select "
+                f"{MOTIF}@1 in the motifs of its worker, as in the draft"
+            )
+        else:
+            problems.append(f"/workflow/steps/{step.id}: the draft has no policy for this step")
+    return problems
+
+
 def check_fill(
     plan: BlueprintPlan,
     draft: Proposal,
@@ -330,6 +365,7 @@ def check_fill(
         step.get("id"): step for step in plan.workflow.get("steps", []) if isinstance(step, dict)
     }
     problems += _fill_adaptivity(plan, draft) + _fill_public_skills(plan, draft, catalog, before)
+    problems += _fill_policies(plan, draft)
     edges = [edge for edge in plan.workflow.get("edges", []) if isinstance(edge, dict)]
     topology = {step.id: step for step in draft.topology.steps}
     if set(authored) != set(topology):

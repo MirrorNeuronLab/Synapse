@@ -144,6 +144,14 @@ class Selection(BaseModel):
         return f"{self.id}@{self.version}" if self.version and "@" not in self.id else self.id
 
 
+class PolicyUse(BaseModel):
+    """The policy that a handler step follows, and why it needs one."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", max_length=64)
+    reason: str = Field(min_length=1)
+
+
 class TopologyStep(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     id: str = Field(pattern=STEP_ID, max_length=128)
@@ -152,6 +160,7 @@ class TopologyStep(BaseModel):
     implementation: Literal["block", "motif", "handler"]
     uses: str | None = None
     public_skills: list[str] = Field(default_factory=list)
+    policy: PolicyUse | None = None
 
 
 class MotifUse(BaseModel):
@@ -270,6 +279,9 @@ class UpdateDraft(Proposal):
     )
     removed_steps: list[str] = Field(default_factory=list)
     files: list[FileChange] = Field(min_length=1)
+    improves_policy: bool = Field(
+        default=False, description="Set by Synapsy for an update from evidence; leave it out."
+    )
     read: list[str] = Field(
         default_factory=list, description="Other text files to read before editing."
     )

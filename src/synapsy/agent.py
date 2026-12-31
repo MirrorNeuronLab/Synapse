@@ -48,6 +48,7 @@ from .update import (
     snapshot,
     update_draft_request,
 )
+from .update.improvement import NEXT_STEP
 from .update.publication import check_output
 
 ANSWERS = {"draft": "draft.json", "plan": "plan.json"}
@@ -76,6 +77,8 @@ class Session(BaseModel):
     # Set for an update: the existing blueprint, and its files when the session started.
     source: str | None = None
     base: dict[str, str] = Field(default_factory=dict)
+    # Set to improve a policy from earlier runs; nothing else may change then.
+    evidence: dict | None = None
 
     def catalog(self) -> Catalog:
         return load_catalog(
@@ -123,6 +126,7 @@ def start_update(session: Session, folder: Path) -> dict:
         SchemaBundle(catalog.sdk_root),
         options=session.options,
         constraints=session.constraints,
+        evidence=session.evidence,
     )
     _create_folder(folder)
     session.base = copy_package(source, folder / WORKING_COPY)
@@ -261,10 +265,12 @@ def _submit_update_draft(session: Session, folder: Path, answer: Path, catalog: 
         catalog,
         options=session.options,
         constraints=session.constraints,
+        improves_policy=session.evidence is not None,
     )
     if draft is None:
         return _correct(session, folder, parse_json(feedback))
-    request = edit_request(draft, source, catalog, SchemaBundle(catalog.sdk_root))
+    schemas = SchemaBundle(catalog.sdk_root)
+    request = edit_request(draft, source, catalog, schemas, session.evidence)
     (folder / "accepted-draft.json").write_text(json_text(draft.model_dump()), encoding="utf-8")
     session.stage, session.attempts = "edit", 0
     return {**_ask(session, folder, request), "accepted": "draft"}
@@ -309,6 +315,9 @@ def _submit_edits(
         "not_in_draft": sorted(set(files["added"] + files["changed"]) - planned),
         **_outcome(report),
     }
+    if "loosened" in report.metrics:
+        result["loosened"] = report.metrics["loosened"]
+        result["next"] = NEXT_STEP
     if output == source and (changes.changed or changes.removed):
         result["previous_files"] = str(source / ".synapsy/previous/files")
     _finish(session, folder, "updated")

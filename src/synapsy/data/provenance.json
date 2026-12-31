@@ -2,6 +2,7 @@
   "files": {
     "authoring.json": "aef8e806a966a5cbb60cb0c39face75f46867bd7c455d785753185036f25ab8f",
     "catalog.json": "7ac4eab7f8d70ea343ce349656c200124121db5c73dd54bbe499710a79bcc9ec",
+    "policy_step.wasm": "3f7335e680c658dccd3972ef57ded3f6ce24f8d483aa92a99455aa0adfb951d0",
     "schemas/contracts.schema.json": "3a5868f8776fc458cc6400f5cdb56353d74d44d7a7a87de891629cb5a1aabf5d",
     "schemas/dependencies.schema.json": "d415805bd0098dbe120b56459b2173bd602d69939fba04249a98a379e3c997cd",
     "schemas/execution.schema.json": "86b5ff52d859c1e415a3ae78eac4158e5ad0c5d9e2dfcea14ec69a52b518982d",

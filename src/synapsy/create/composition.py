@@ -26,6 +26,7 @@ from ..schemas import SchemaBundle
 from ..wiring import describe
 from .drafting import check_draft, check_fill, check_options, parse_draft
 from .planning import parse_plan
+from .policies import POLICY_DRAFT, POLICY_INSTRUCTIONS, offers_policies
 from .publication import CreationError, validate_plan
 
 ROLE_SCHEMAS = (
@@ -113,7 +114,7 @@ def draft_request(
     schema = CompositionDraft.model_json_schema()
     return ModelRequest(
         "synapsy_draft",
-        DRAFT_INSTRUCTIONS,
+        DRAFT_INSTRUCTIONS + (POLICY_DRAFT if offers_policies(catalog) else ""),
         {"DRAFT SCHEMA": schema, "CATALOG": draft_catalog(catalog, brief, options)},
         {
             "brief": brief,
@@ -424,6 +425,8 @@ def feature_instructions(draft: Proposal) -> str:
         parts.append(AUTO_FIX_INSTRUCTIONS)
     if any(item.kind == "public_skill" for item in draft.selections):
         parts.append(PUBLIC_SKILL_INSTRUCTIONS)
+    if any(step.policy for step in draft.topology.steps):
+        parts.append(POLICY_INSTRUCTIONS)
     return "".join(parts)
 
 

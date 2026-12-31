@@ -31,6 +31,7 @@ from ..create.composition import (
 )
 from ..create.drafting import check_draft, check_fill, check_options
 from ..create.planning import package_plan
+from ..create.policies import IMPROVE_DRAFT, IMPROVE_INSTRUCTIONS, POLICY_DRAFT, offers_policies
 from ..io import (
     SynapsyError,
     json_document,
@@ -52,6 +53,12 @@ from ..models import (
 )
 from ..schemas import SchemaBundle
 from ..verify import verify_blueprint
+from .improvement import (
+    check_improvement,
+    check_improvement_files,
+    improvable_policies,
+    report_loosened,
+)
 from .package import (
     Changes,
     compare,
@@ -112,6 +119,10 @@ def _is_text(path: Path) -> bool:
     return True
 
 
+def _evidence(evidence: dict | None) -> dict:
+    return {"EVIDENCE": public_context(evidence)} if evidence is not None else {}
+
+
 def _documents(root: Path, plan: BlueprintPlan, limit: int | None = None) -> dict:
     """The manifest, role documents and extensions by path; very large ones only by size."""
     paths = ["manifest.json", *plan.document_paths.values()]
@@ -134,14 +145,21 @@ def update_draft_request(
     *,
     options: AuthoringOptions | None = None,
     constraints: dict | None = None,
+    evidence: dict | None = None,
 ) -> ModelRequest:
     options = options or AuthoringOptions()
     check_options(options, catalog)
     plan = package_plan(root)
+    instructions = UPDATE_DRAFT_INSTRUCTIONS
+    if evidence is not None:
+        instructions += IMPROVE_DRAFT
+        policies = improvable_policies(root)
+    elif offers_policies(catalog):
+        instructions += POLICY_DRAFT
     schema = UpdateDraft.model_json_schema()
     return ModelRequest(
         "synapsy_update_draft",
-        UPDATE_DRAFT_INSTRUCTIONS,
+        instructions,
         {
             "DRAFT SCHEMA": schema,
             "BLUEPRINT": public_context(
@@ -154,6 +172,7 @@ def update_draft_request(
             ),
             "FINDINGS": _findings(verify_blueprint(root, catalog=catalog, schemas=schemas)),
             "CATALOG": draft_catalog(catalog, request, options),
+            **({"POLICIES": policies, **_evidence(evidence)} if evidence is not None else {}),
         },
         {"request": request, "constraints": given(constraints), "options": options.model_dump()},
         schema,
@@ -192,6 +211,7 @@ def review_update_draft(
     *,
     options: AuthoringOptions | None = None,
     constraints: dict | None = None,
+    improves_policy: bool = False,
 ) -> tuple[UpdateDraft | None, str]:
     """A checked update draft, or located problems to correct."""
     draft = _parse(UpdateDraft, text, "update draft").model_dump()
@@ -200,6 +220,7 @@ def review_update_draft(
             **draft,
             "request": request,
             "options": (options or AuthoringOptions()).model_dump(),
+            "improves_policy": improves_policy,
             **given(constraints),
         }
     )
@@ -222,6 +243,10 @@ def check_update_draft(draft: UpdateDraft, root: Path, catalog: Catalog) -> list
         problems.append(f"/removed_steps: {identifier} is not a step of this blueprint")
     for identifier in sorted(removed & after):
         problems.append(f"/removed_steps: {identifier} is still in topology.steps")
+    if draft.improves_policy:
+        problems += check_improvement_files(draft)
+        if draft.topology != current:
+            problems.append("/topology: evidence can change a policy, not the workflow; keep it")
     files, seen = snapshot(root), set()
     for index, item in enumerate(draft.files):
         where = f"/files/{index}"
@@ -260,26 +285,41 @@ def _edit_context(
 
 
 def edit_request(
-    draft: UpdateDraft, root: Path, catalog: Catalog, schemas: SchemaBundle
+    draft: UpdateDraft,
+    root: Path,
+    catalog: Catalog,
+    schemas: SchemaBundle,
+    evidence: dict | None = None,
 ) -> ModelRequest:
     """Stage 2 for a host agent, which edits files in a working copy."""
     problems = check_update_draft(draft, root, catalog)
     if problems:
         raise SynapsyError("The update draft does not match the blueprint: " + "; ".join(problems))
+    if draft.improves_policy:
+        if evidence is None:
+            raise SynapsyError("This draft improves a policy; pass its evidence again")
+        instructions = UPDATE_TASK + IMPROVE_INSTRUCTIONS
+    else:
+        rules = HANDLER_RULES + "\n" + AUTHORING_RULES
+        instructions = UPDATE_TASK + rules + feature_instructions(draft)
     return ModelRequest(
         "synapsy_edit",
-        UPDATE_TASK + HANDLER_RULES + "\n" + AUTHORING_RULES + feature_instructions(draft),
-        _edit_context(draft, root, package_plan(root), catalog, schemas),
+        instructions,
+        {**_edit_context(draft, root, package_plan(root), catalog, schemas), **_evidence(evidence)},
         {"request": draft.request, "constraints": draft.constraints, "draft": draft.model_dump()},
         {},
     )
 
 
 def change_request(
-    draft: UpdateDraft, root: Path, catalog: Catalog, schemas: SchemaBundle
+    draft: UpdateDraft,
+    root: Path,
+    catalog: Catalog,
+    schemas: SchemaBundle,
+    evidence: dict | None = None,
 ) -> ModelRequest:
     """Stage 2 for a provider model, which answers with a BlueprintChange."""
-    request = edit_request(draft, root, catalog, schemas)
+    request = edit_request(draft, root, catalog, schemas, evidence)
     plan = package_plan(root)
     documents = _documents(root, plan)
     wanted = [item.path for item in draft.files if item.action == "change"] + draft.read
@@ -484,10 +524,13 @@ def review_edits(
         except SynapsyError as exc:
             # Verification below locates what is wrong in the documents.
             problems.append(str(exc))
+    if draft and draft.improves_policy:
+        problems += check_improvement(original, edited, changes)
     report = verify_blueprint(edited, catalog=catalog, schemas=schemas)
     if not problems and report.passes(strict) and any(sdk_options.values()):
         report = verify_blueprint(edited, catalog=catalog, schemas=schemas, **sdk_options)
     if not problems and report.passes(strict):
+        report_loosened(original, edited, changes, report)
         return changes, "", report
     severities = {"error", "warning"} if strict else {"error"}
     findings = [item.__dict__ for item in report.findings if item.severity in severities]
@@ -504,16 +547,29 @@ def compose_update_draft(
     attempts: int = 2,
     options: AuthoringOptions | None = None,
     constraints: dict | None = None,
+    evidence: dict | None = None,
     progress: Callable[[str], None] | None = None,
 ) -> UpdateDraft:
     """Stage 1 with a configured model; writes nothing."""
     asked = update_draft_request(
-        root, request, catalog, schemas, options=options, constraints=constraints
+        root,
+        request,
+        catalog,
+        schemas,
+        options=options,
+        constraints=constraints,
+        evidence=evidence,
     )
 
     def check(text: str):
         draft, feedback = review_update_draft(
-            text, root, request, catalog, options=options, constraints=constraints
+            text,
+            root,
+            request,
+            catalog,
+            options=options,
+            constraints=constraints,
+            improves_policy=evidence is not None,
         )
         return draft, feedback, None
 
@@ -531,6 +587,7 @@ def compose_change(
     *,
     attempts: int = 2,
     strict: bool = False,
+    evidence: dict | None = None,
     progress: Callable[[str], None] | None = None,
 ) -> BlueprintChange:
     """Stage 2 with a configured model: edits that verify on a private copy."""
@@ -553,7 +610,7 @@ def compose_change(
 
     return converse(
         client,
-        change_request(draft, root, catalog, schemas),
+        change_request(draft, root, catalog, schemas, evidence),
         check,
         attempts=attempts,
         label="Blueprint change",

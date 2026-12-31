@@ -65,6 +65,7 @@ fails, or the blueprint changed in the meantime, nothing is written.
 | Keep the original, write a new folder  | `-o ./review_v2` to `update` or `agent update`                |
 | Review the plan before anything changes | `--plan-only -o ./risks.draft.json` to `update`              |
 | Refuse a result that has warnings      | `--strict` to `update` or `agent update`                      |
+| Improve a policy from earlier runs     | `--evidence ./request.json` to `update` or `agent update`     |
 | Check with the installed SDK too       | `--compile --prepare --python PATH` to `update` or `agent submit` |
 
 The [update reference](docs/reference.md#update-an-existing-blueprint) covers the results,

@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from ..catalog import Catalog
 from ..checks.dependencies import version_constraint
 from ..checks.dynamics import auto_fix_enabled, dynamic_enabled
+from ..checks.policy import step_policies
 from ..io import EXCLUDED, SynapsyError, fingerprint, package_files, relative_path, walk_json
 from ..models import BlueprintPlan, Topology
 
@@ -134,6 +135,7 @@ def _topology(plan: BlueprintPlan, workflow: dict) -> Topology:
     ]
     bound = {step: item["uses"] for item in motifs for step in item["slots"].values()}
     edges = workflow.get("edges", [])
+    policies = step_policies(workflow, plan.execution)
     steps = []
     for step in workflow["steps"]:
         identifier = step["id"]
@@ -151,6 +153,9 @@ def _topology(plan: BlueprintPlan, workflow: dict) -> Topology:
                 "purpose": _purpose(step, identifier),
                 "implementation": implementation,
                 "uses": uses,
+                "policy": {"name": policies[identifier], "reason": "Already part of this blueprint"}
+                if policies.get(identifier)
+                else None,
             }
         )
     dynamic = auto_fix = None

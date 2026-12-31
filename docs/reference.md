@@ -169,12 +169,29 @@ without a model. A saved change applies only to the blueprint version it was mad
 | `1`       | The result did not pass verification. Nothing was written                   |
 | `2`       | Argument, provider or I/O error, or an answer that stayed invalid. Nothing was written |
 
+### Improve a policy from earlier runs
+
+A handler step can follow a [policy](#policies). When its runs get worse, make an
+`improvement-request` with `run_experience_skill`. It holds only the fields you share. Read it
+before you send it to a provider, then:
+
+```sh
+synapsy agent update ./review 'Handle a slow journal' --evidence ./request.json
+synapsy update ./review 'Handle a slow journal' --evidence ./request.json --model-config ./models.json
+```
+
+Such an update may change only `policy.json` and the version in `manifest.json`. The report
+lists each limit, range or option that the new version loosens, as `policy.loosened`. Synapsy
+checks the structure of the new policy, not whether it works better. Rehearse the old and the new version
+with `rehearsal_trials_skill` before you accept it.
+
 ### Options
 
 | Option | Use with | Effect |
 | --- | --- | --- |
 | `-o PATH` | both | Write the result to a new folder and leave the original as it is. With `--plan-only`, the JSON file to save |
 | `--request-file PATH` | both | Read a longer request from a file |
+| `--evidence PATH` | both | [Improve a policy](#improve-a-policy-from-earlier-runs) from an improvement request. Pass it again with a saved draft |
 | `--id`, `--name`, `--tagline` | both | Set the identity. The model does not change it |
 | `--dynamic`, `--no-dynamic` | both | Require or forbid steps added during a run |
 | `--auto-fix`, `--no-auto-fix` | both | Require or forbid an advisor model that repairs failed steps |
@@ -244,6 +261,27 @@ are restored.
 | `verification.json` | The latest verification report |
 | `previous/files/` | Files that the last update replaced or deleted. Git ignores it |
 | `plan.json`, `draft.json` | How `create` made the blueprint, if it did |
+
+## Policies
+
+A policy is a graph of approved operations with checks, alternatives and limits. One handler
+step follows it without a model, or lets a local model choose among its options. The model
+proposes one when a step has loops, waits, several ways to get a result, or changes that must
+happen once and be confirmed. You can also ask for one.
+
+| File in `payloads/config/policies/<name>/` | Holds |
+| --- | --- |
+| `policy.json` | The graph |
+| `operations.json` | What the step's code can do, and which operations change something |
+
+The step names its policy in `run.with.policy`, and its worker selects the motif
+`mn-motifs.policy_step@1`. The handler calls `run_policy_step` from `mn_sdk.blueprint.motifs`.
+Policies are offered when the selected catalog has this motif. The bundled catalog doesn't have it
+yet, so pass `--workspace` with a checkout that does.
+
+`synapsy verify` runs the rules of the motif on both files. It finds loops without a limit,
+changes that nothing proves, and endings that can't be reached. It can't tell whether the
+conditions are the right ones. Rehearse a policy before you use it.
 
 ## Public skills
 
@@ -326,6 +364,8 @@ It reports severity, rule code, file, JSON pointer or line, and an actionable fi
 - Dynamic regions, templates, limits and auto-fix; what each worker may reach (sandbox
   policy, WebAssembly grants and skill selections); runner and template names the SDK
   has renamed; and whether a worker can build its image and receives the code it runs.
+- [Policies](#policies): the graph and its operations, a policy that no step uses, a step that is
+  too short for its policy, and operations that the step's code never names.
 - Block API versions, config schemas, hooks, adapters, upstream dependencies,
   finite deadlines, publication contracts and required component declarations.
 - Versioned skills, agents and SDK components against the selected catalogs.

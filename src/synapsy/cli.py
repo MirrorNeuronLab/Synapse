@@ -54,6 +54,7 @@ from .update import (
     snapshot,
     version_of,
 )
+from .update.improvement import NEXT_STEP, load_evidence
 from .update.publication import check_output
 from .verify import verify_blueprint
 
@@ -91,6 +92,13 @@ NoImportOption = Annotated[
     typer.Option(
         "--no-import",
         help="Do not add the finished blueprint to the installed MirrorNeuron runtime.",
+    ),
+]
+EvidenceOption = Annotated[
+    Path | None,
+    typer.Option(
+        help="Improve a policy from an improvement-request of run_experience_skill; "
+        "nothing else may change."
     ),
 ]
 AllowSkillOption = Annotated[
@@ -516,6 +524,7 @@ def update(
     request_file: Annotated[
         Path | None, typer.Option(help="Read a longer UTF-8 request from a file.")
     ] = None,
+    evidence: EvidenceOption = None,
     identifier: Annotated[str | None, typer.Option("--id", help="New package identity.")] = None,
     name: Annotated[str | None, typer.Option(help="New display name.")] = None,
     tagline: Annotated[str | None, typer.Option(help="New purpose, 1–80 characters.")] = None,
@@ -573,6 +582,8 @@ def update(
         if not plan and not (request and request.strip()):
             raise SynapsyError("Say what to change, or pass a saved --plan")
         if isinstance(proposal, BlueprintChange):
+            if evidence:
+                raise SynapsyError("--evidence does not apply to a saved change")
             if model_config or plan_only:
                 raise SynapsyError(
                     "A saved change is applied without a model; omit --model-config and --plan-only"
@@ -586,6 +597,7 @@ def update(
             raise SynapsyError("--model requires --model-config")
         if plan_only and (compile_sdk or prepare_sdk):
             raise SynapsyError("--compile and --prepare do not apply to --plan-only")
+        proof = load_evidence(evidence) if evidence else None
         source = blueprint.expanduser().absolute()
         base = snapshot(source)
         output = output.expanduser().absolute() if output else None
@@ -619,6 +631,7 @@ def update(
                     attempts=attempts,
                     options=options,
                     constraints=constraints,
+                    evidence=proof,
                     progress=note,
                 )
             if plan_only and proposal is None:
@@ -633,6 +646,7 @@ def update(
                         schemas,
                         attempts=attempts,
                         strict=strict,
+                        evidence=proof,
                         progress=note,
                     )
                 saved = change if plan_only else None
@@ -665,6 +679,8 @@ def update(
             if format == Format.text:
                 for line in _changed(changes):
                     _console().print(Text(line))
+                if "loosened" in report.metrics:
+                    _console().print(Text(NEXT_STEP))
         if format == Format.text:
             if saved is not None:
                 done = f"Saved for review: {output}"
@@ -913,6 +929,7 @@ def agent_update(
         ),
     ] = None,
     request_file: Annotated[Path | None, typer.Option(help="Read a longer request.")] = None,
+    evidence: EvidenceOption = None,
     identifier: Annotated[str | None, typer.Option("--id", help="New package identity.")] = None,
     name: Annotated[str | None, typer.Option(help="New display name.")] = None,
     tagline: Annotated[str | None, typer.Option(help="New purpose, 1–80 characters.")] = None,
@@ -952,6 +969,7 @@ def agent_update(
             strict=strict,
             max_attempts=attempts,
             runtime_import=not no_import,
+            evidence=load_evidence(evidence) if evidence else None,
         )
         folder = session or _free_session(output)
         typer.echo(json_text(agent.start_update(state, folder)), nl=False)

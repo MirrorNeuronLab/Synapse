@@ -133,7 +133,9 @@ Never edit the runtime's copy yourself.
    only when the copy passes.
 6. If the blueprint changed after the session started, nothing is written. Start a new session.
 
-Report the `files` that changed and any in `not_in_draft`.
+Report the `files` that changed and any in `not_in_draft`. If the result has `loosened`, show the
+user each limit or range that a policy now widens. A changed policy needs a rehearsal and the user's
+approval before real work depends on it.
 
 ## After it is written
 

@@ -31,6 +31,8 @@ from pathlib import Path
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
 ROOT = Path(__file__).resolve().parents[1]
+# The rules for policies, which `synapsy verify` runs.
+COMPONENT = "policy_step.wasm"
 PACKAGE_INDEX = (
     "https://us-central1-python.pkg.dev/mirrorneuron-public-packages/agent-skills/simple/"
 )
@@ -165,9 +167,10 @@ def main():
             "mn-blueprints", "none"
         )
     (target / "catalog.json").write_text(json_text({"entries": serialized}))
+    shutil.copyfile(workspace / "mn-motifs/components" / COMPONENT, target / COMPONENT)
     files = {
         str(path.relative_to(target)): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in sorted(target.rglob("*.json"))
+        for path in sorted([*target.rglob("*.json"), target / COMPONENT])
         if path.name != "provenance.json"
     }
     revisions = {

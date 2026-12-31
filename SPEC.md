@@ -179,6 +179,11 @@ replans. The filled plan must keep those values and copy each skill's records un
 Instructions for a feature are sent only when the draft uses it. A filled plan cannot turn on
 `dynamic_skills`, because only a compiled Wasm step can load skills while it runs.
 
+A handler step may name a `policy` (name, reason). Its draft must select the handler motif
+`mn-motifs.policy_step`, and the filled plan must set `run.with.policy` and select the motif in
+that step's worker. `create/policies.py` holds the instructions; drafts hear about policies only
+when the catalog offers the motif, and the format is sent only when the draft uses one.
+
 Python workers build their image from `payloads/docker_worker/Dockerfile`, so generated
 blueprints include it and name the built image, never a public one. Handler references are
 module names whose module defines `run(context, **options)`.
@@ -206,6 +211,13 @@ draft; public skills and `dynamic_skills` the blueprint had may stay unchanged; 
 draft marks may be deleted; hidden, generated and excluded paths cannot be written; and the
 whole copy must pass verification, without errors that were there before. Files changed beyond
 the draft's list are allowed and reported as `not_in_draft`.
+
+With `--evidence`, an `improvement-request` of `run_experience_skill`, Synapsy sets
+`improves_policy` in the draft. The topology must then stay as it is, and `update/improvement.py`
+accepts only changed `policy.json` files, each with the same `id` and `inputs` and a new
+`version`, and a new version in `manifest.json`. The evidence reaches the model as data and is
+stored only in the agent session. Every update that changes a policy reports what the new version
+loosens as `policy.loosened` notes. Synapsy does not rehearse a policy.
 
 An in-place write first compares the blueprint with the snapshot the update started from and
 stops when it differs. It stores the replaced and deleted files in `.synapsy/previous/files`, which
@@ -347,7 +359,13 @@ Implemented checks cover:
 8. Python syntax without execution, referenced assets/hooks, hook definitions,
    public SDK import boundaries, obvious stubs, credential patterns and explicit
    sandbox documentation for shell/dynamic-code payloads.
-9. Named model configuration, README/SPEC/test presence, file layout and code counts.
+9. Policies in `payloads/config/policies/<name>/`. The rules are those of the
+   `mn-motifs.policy_step` component: the catalog's file when a local checkout supplies it,
+   otherwise `data/policy_step.wasm`. It runs in Wasmtime without imports and with memory and
+   fuel limits, on the two JSON documents only. Also checked: a step's policy exists and its
+   worker has the component, and the policy ends before the step's timeout. A policy no step
+   follows, a step that names none and an operation that no payload names are warnings.
+10. Named model configuration, README/SPEC/test presence, file layout and code counts.
 
 The static scanner never imports blueprint code or contacts providers. Presence of
 tests is not execution of tests. General semantic correctness, exhaustive security
