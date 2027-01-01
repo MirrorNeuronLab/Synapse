@@ -5,7 +5,7 @@ import json
 import pytest
 
 from synapsy.checks.motifs import check_motifs
-from synapsy.create import compose_with_model, create_blueprint, validate_plan
+from synapsy.create import CreationError, compose_with_model, create_blueprint, validate_plan
 from synapsy.models import BlueprintPlan, VerificationReport
 
 from .conftest import draft_for
@@ -309,3 +309,50 @@ def test_explicit_motifs_generate_their_edges(catalog):
 def test_invalid_explicit_motifs_are_refused(catalog, arguments, extra, code):
     _, errors = explicit(catalog, *arguments, **extra)
     assert errors == {code}
+
+
+@pytest.mark.parametrize(
+    "cases",
+    [
+        ["same", "same"],
+        [{"name": "a"}, "other"],
+        [["a"], "other"],
+    ],
+)
+def test_invalid_choice_values_with_the_correct_number_of_agents(catalog, cases):
+    # Three agents satisfy two cases plus the default. Only the case values are invalid.
+    plan = motif_plan(catalog)
+    plan.workflow["motifs"] = [
+        {
+            **pin(catalog, "mn-motifs.conditional_branch@1"),
+            "bindings": {
+                "branch": {
+                    "step": "plan",
+                    "agents": ["planner", "first", "second"],
+                    "options": {"path": "payload.mode", "cases": cases},
+                }
+            },
+        }
+    ]
+    report = VerificationReport("b", "test")
+    check_motifs(plan.workflow, plan.execution, {}, catalog, report, "workflow.json")
+    assert codes(report) == {"motif.slot"}
+    finding = next(item for item in report.findings if item.code == "motif.slot")
+    assert finding.path == "workflow.json"
+    assert finding.pointer.startswith("/motifs/0/bindings/branch")
+
+
+def test_conflicting_motif_ownership_prevents_publication(tmp_path, catalog, schemas):
+    plan = motif_plan(catalog)
+    plan.workflow["motifs"].append(
+        {
+            **pin(catalog, "mn-motifs.failure_fallback@1"),
+            "bindings": {"attempt": {"step": "work", "agents": ["first", "second"]}},
+        }
+    )
+    output = tmp_path / "conflict"
+    with pytest.raises(CreationError) as error:
+        create_blueprint(plan, output, catalog=catalog, schemas=schemas, strict=True)
+    assert "motif.duplicate_step" in codes(error.value.report)
+    assert not output.exists()
+    assert not list(tmp_path.glob(".synapsy-create-*"))
